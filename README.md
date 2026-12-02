@@ -36,6 +36,7 @@ reference, scenes, testing and the rules every game follows.
 | `packages/simulator`       | `Audience`: a deterministic simulated crowd, and chaos helpers.               |
 | `packages/scene-kit`       | How a game looks: the scene format, its checks, replays and the React parts.  |
 | `games/starter`            | Tug of War, a complete game to copy: rules, settings, scene, replay, tests.   |
+| `games/bonk-bowl`          | Bonk Bowl, one of CrowdArc's games: everyone in one ring, the last one wins.  |
 | `overlays/gift-goal`       | Gift Goal, a stream overlay: the worked example of the overlay guide.         |
 | `docs/sdk`                 | The guides. `docs/events.md` has every message shape with real examples.      |
 | `tests/sdk-docs`           | Keeps the guides honest: every signature and example in them is checked.      |

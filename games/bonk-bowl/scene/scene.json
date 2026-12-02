@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "teams": {
+    "red": { "label": "Red", "tone": "coral" },
+    "blue": { "label": "Blue", "tone": "cobalt" }
+  },
+  "round": {
+    "index": "round.index",
+    "phase": "round.phase",
+    "endsAt": "round.endsAt",
+    "winner": "round.winnerTeam",
+    "startedAt": "round.startedAt"
+  },
+  "header": {
+    "players": { "red": "teams.red.standing", "blue": "teams.blue.standing" }
+  },
+  "stage": [
+    {
+      "type": "counter",
+      "label": "Last one standing wins",
+      "items": [
+        { "label": "Standing", "value": "standing", "tone": "mint" },
+        { "label": "Bonked out", "value": "knockouts", "tone": "coral" },
+        { "label": "Waiting", "value": "waiting", "tone": "butter" },
+        { "label": "Boss health", "value": "bossHp", "tone": "cobalt" }
+      ]
+    },
+    {
+      "type": "meter",
+      "label": "Ring size",
+      "value": "ring.size",
+      "max": 100,
+      "tone": "butter",
+      "show": "percent"
+    }
+  ],
+  "howToPlay": {
+    "steps": [
+      { "say": "JOIN", "does": "type it to drop your fighter into the ring" },
+      { "say": "BONK", "does": "type it to make your fighter dash at a rival" },
+      { "say": "Stay in the ring", "does": "it shrinks: the last one standing wins" },
+      { "say": "Like or send a gift", "does": "likes heal; gifts give shields and powers" }
+    ],
+    "chips": ["JOIN", "BONK"]
+  },
+  "giftGuide": {
+    "title": "Gift powers",
+    "rows": [
+      { "gift": "Small gift", "coins": 1, "does": "Shield" },
+      { "gift": "Medium gift", "coins": 10, "does": "Grow or power dash" },
+      { "gift": "Big gift", "coins": 100, "does": "Shockwave or helpers" }
+    ],
+    "note": "One gift power every 8 seconds per viewer",
+    "when": "gifts"
+  },
+  "feed": {
+    "lines": {
+      "bonk-bowl.dropped_in": "{actor} dropped into the ring",
+      "bonk-bowl.waiting": "{actor} is waiting for a spot",
+      "bonk-bowl.bonked": "{actor} got bonked out!",
+      "bonk-bowl.shielded": "{actor} sent {giftName}: shield up!",
+      "bonk-bowl.grew": "{actor} sent {giftName} and grew huge!",
+      "bonk-bowl.power_dash": "{actor} sent {giftName}: power dash!",
+      "bonk-bowl.shockwave": "{actor} sent {giftName}: shockwave!",
+      "bonk-bowl.summoned": "{actor} sent {giftName}: two helpers drop in!",
+      "bonk-bowl.cheered": "Thanks {actor} for the {giftName}!",
+      "bonk-bowl.ring_closed": "The ring is closing: last one standing wins!",
+      "bonk-bowl.boss_entered": "Big Bonker is here! Everyone, bonk the boss!",
+      "bonk-bowl.boss_down": "{actor} landed the last bonk: the boss is down!",
+      "bonk-bowl.round_won": "{actor} is the last one standing!",
+      "bonk-bowl.team_won": "{team} wins the round!",
+      "bonk-bowl.boss_won": "Big Bonker wins this time",
+      "bonk-bowl.no_winner": "Nobody is left standing"
+    }
+  },
+  "leaderboard": { "title": "Most bonks" },
+  "moments": {
+    "roundWon": { "title": "{winner} wins!", "sub": "Round {round}", "draw": "Round over!" },
+    "gift": {
+      "effects": [
+        "bonk-bowl.shielded",
+        "bonk-bowl.grew",
+        "bonk-bowl.power_dash",
+        "bonk-bowl.shockwave",
+        "bonk-bowl.summoned"
+      ],
+      "title": "{actor} sent {giftName}",
+      "sub": "{payload.say}"
+    }
+  },
+  "controls": {
+    "join": true,
+    "buttons": [
+      {
+        "label": "BONK",
+        "send": { "action": "bonk" },
+        "cooldown": "bonk",
+        "hint": "Tap to drop in, then to dash"
+      }
+    ]
+  }
+}

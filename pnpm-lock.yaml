@@ -119,6 +119,31 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
+  games/bonk-bowl:
+    dependencies:
+      '@platform/event-contracts':
+        specifier: workspace:*
+        version: link:../../packages/event-contracts
+      '@platform/game-sdk':
+        specifier: workspace:*
+        version: link:../../packages/game-sdk
+      '@platform/scene-kit':
+        specifier: workspace:*
+        version: link:../../packages/scene-kit
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@platform/event-gateway':
+        specifier: workspace:*
+        version: link:../../packages/event-gateway
+      '@platform/game-runtime':
+        specifier: workspace:*
+        version: link:../../packages/game-runtime
+      '@platform/simulator':
+        specifier: workspace:*
+        version: link:../../packages/simulator
+
   games/starter:
     dependencies:
       '@platform/event-contracts':
