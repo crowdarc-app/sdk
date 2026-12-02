@@ -1,0 +1,669 @@
+{
+  "schemaVersion": 1,
+  "gameId": "gift-goal",
+  "gameVersion": "0.1.0",
+  "recorded": {
+    "seed": 35,
+    "viewers": 60,
+    "eventsPerSecond": 6,
+    "settings": {
+      "goals": "2",
+      "goal1Target": 400,
+      "goal1Reward": "20 push-ups",
+      "goal2Target": 900,
+      "goal2Reward": "50 squats",
+      "goal3Target": 5000,
+      "goal3Reward": "Ice bath",
+      "afterLast": "repeat",
+      "title": "Gift goal",
+      "unit": "coins",
+      "giftRules": [{ "when": { "coinsFrom": 1 }, "do": "coins", "amount": 1 }]
+    }
+  },
+  "durationMs": 47000,
+  "engineStart": 1795111200000,
+  "frames": [
+    {
+      "t": 0,
+      "status": "lobby",
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 1, "target": 400, "count": 0, "reward": "20 push-ups" },
+        "goals": 2,
+        "next": { "reward": "50 squats", "target": 900 },
+        "reached": 0,
+        "total": 0,
+        "done": false
+      }
+    },
+    { "t": 2000, "status": "running" },
+    {
+      "t": 2250,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 1, "target": 400, "count": 5, "reward": "20 push-ups" },
+        "goals": 2,
+        "next": { "reward": "50 squats", "target": 900 },
+        "reached": 0,
+        "total": 5,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:35",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 5,
+          "payload": { "size": "medium", "units": 5, "goal": 1 },
+          "actor": {
+            "actorId": "simulator:35:35",
+            "provider": "simulator",
+            "displayName": "cache_miss35",
+            "avatar": { "kind": "generated", "seed": "simulator:35:35" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 5000,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 1, "target": 400, "count": 8, "reward": "20 push-ups" },
+        "goals": 2,
+        "next": { "reward": "50 squats", "target": 900 },
+        "reached": 0,
+        "total": 8,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:6",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 3,
+          "payload": { "size": "medium", "units": 3, "goal": 1 },
+          "actor": {
+            "actorId": "simulator:35:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:35:6" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 7000,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 1, "target": 400, "count": 10, "reward": "20 push-ups" },
+        "goals": 2,
+        "next": { "reward": "50 squats", "target": 900 },
+        "reached": 0,
+        "total": 10,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:34",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 2,
+          "payload": { "size": "medium", "units": 2, "goal": 1 },
+          "actor": {
+            "actorId": "simulator:35:34",
+            "provider": "simulator",
+            "displayName": "lag_lord34",
+            "avatar": { "kind": "generated", "seed": "simulator:35:34" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 8000,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 1, "target": 400, "count": 100, "reward": "20 push-ups" },
+        "goals": 2,
+        "next": { "reward": "50 squats", "target": 900 },
+        "reached": 0,
+        "total": 100,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:19",
+          "via": "gift",
+          "giftName": "Donut",
+          "giftTier": 2,
+          "amount": 90,
+          "payload": { "size": "medium", "units": 3, "goal": 1 },
+          "actor": {
+            "actorId": "simulator:35:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:35:19" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 9500,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 1, "target": 400, "count": 102, "reward": "20 push-ups" },
+        "goals": 2,
+        "next": { "reward": "50 squats", "target": 900 },
+        "reached": 0,
+        "total": 102,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:49",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 2,
+          "payload": { "size": "medium", "units": 2, "goal": 1 },
+          "actor": {
+            "actorId": "simulator:35:49",
+            "provider": "simulator",
+            "displayName": "sudo_sam49",
+            "avatar": { "kind": "generated", "seed": "simulator:35:49" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 9750,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 1, "target": 400, "count": 117, "reward": "20 push-ups" },
+        "goals": 2,
+        "next": { "reward": "50 squats", "target": 900 },
+        "reached": 0,
+        "total": 117,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:6",
+          "via": "gift",
+          "giftName": "Heart",
+          "giftTier": 1,
+          "amount": 15,
+          "payload": { "size": "medium", "units": 3, "goal": 1 },
+          "actor": {
+            "actorId": "simulator:35:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:35:6" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 12000,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 17, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 417,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:19",
+          "via": "gift",
+          "giftName": "Crown",
+          "giftTier": 3,
+          "amount": 300,
+          "payload": { "size": "medium", "units": 3, "goal": 1 },
+          "actor": {
+            "actorId": "simulator:35:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:35:19" }
+          }
+        },
+        {
+          "type": "gift-goal.reached",
+          "actorId": "simulator:35:19",
+          "amount": 400,
+          "payload": { "number": 1, "reward": "20 push-ups", "last": false },
+          "actor": {
+            "actorId": "simulator:35:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:35:19" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 15500,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 21, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 421,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:15",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 4,
+          "payload": { "size": "medium", "units": 4, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:15",
+            "provider": "simulator",
+            "displayName": "cache_miss",
+            "avatar": { "kind": "generated", "seed": "simulator:35:15" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 18000,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 28, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 428,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:6",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 7,
+          "payload": { "size": "medium", "units": 7, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:35:6" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 19750,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 63, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 463,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:34",
+          "via": "gift",
+          "giftName": "Heart",
+          "giftTier": 1,
+          "amount": 35,
+          "payload": { "size": "medium", "units": 7, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:34",
+            "provider": "simulator",
+            "displayName": "lag_lord34",
+            "avatar": { "kind": "generated", "seed": "simulator:35:34" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 22000,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 93, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 493,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:49",
+          "via": "gift",
+          "giftName": "Donut",
+          "giftTier": 2,
+          "amount": 30,
+          "payload": { "size": "medium", "units": 1, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:49",
+            "provider": "simulator",
+            "displayName": "sudo_sam49",
+            "avatar": { "kind": "generated", "seed": "simulator:35:49" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 22500,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 97, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 497,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:15",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 4,
+          "payload": { "size": "medium", "units": 4, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:15",
+            "provider": "simulator",
+            "displayName": "cache_miss",
+            "avatar": { "kind": "generated", "seed": "simulator:35:15" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 24250,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 99, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 499,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:12",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 2,
+          "payload": { "size": "medium", "units": 2, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:12",
+            "provider": "simulator",
+            "displayName": "void_ptr",
+            "avatar": { "kind": "generated", "seed": "simulator:35:12" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 25500,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 114, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 514,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:6",
+          "via": "gift",
+          "giftName": "Heart",
+          "giftTier": 1,
+          "amount": 15,
+          "payload": { "size": "medium", "units": 3, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:35:6" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 27500,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 122, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 522,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:43",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 8,
+          "payload": { "size": "medium", "units": 8, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:43",
+            "provider": "simulator",
+            "displayName": "pixel.ghost43",
+            "avatar": { "kind": "generated", "seed": "simulator:35:43" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 34000,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 124, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 524,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:58",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 2,
+          "payload": { "size": "medium", "units": 2, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:58",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del58",
+            "avatar": { "kind": "generated", "seed": "simulator:35:58" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 35750,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 128, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 528,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:34",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 4,
+          "payload": { "size": "medium", "units": 4, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:34",
+            "provider": "simulator",
+            "displayName": "lag_lord34",
+            "avatar": { "kind": "generated", "seed": "simulator:35:34" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 40500,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 131, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 531,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:16",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 3,
+          "payload": { "size": "medium", "units": 3, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:16",
+            "provider": "simulator",
+            "displayName": "packet_pat",
+            "avatar": { "kind": "generated", "seed": "simulator:35:16" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 42500,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 133, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 533,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:16",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 2,
+          "payload": { "size": "medium", "units": 2, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:16",
+            "provider": "simulator",
+            "displayName": "packet_pat",
+            "avatar": { "kind": "generated", "seed": "simulator:35:16" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 44500,
+      "state": {
+        "title": "Gift goal",
+        "unit": "coins",
+        "goal": { "number": 2, "target": 900, "count": 141, "reward": "50 squats" },
+        "goals": 2,
+        "next": { "reward": "20 push-ups", "target": 400 },
+        "reached": 1,
+        "total": 541,
+        "done": false
+      },
+      "effects": [
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:19",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 4,
+          "payload": { "size": "medium", "units": 4, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:35:19" }
+          }
+        },
+        {
+          "type": "gift-goal.gift",
+          "actorId": "simulator:35:41",
+          "via": "gift",
+          "giftName": "Spark",
+          "giftTier": 1,
+          "amount": 4,
+          "payload": { "size": "medium", "units": 4, "goal": 2 },
+          "actor": {
+            "actorId": "simulator:35:41",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf41",
+            "avatar": { "kind": "generated", "seed": "simulator:35:41" }
+          }
+        }
+      ]
+    }
+  ]
+}

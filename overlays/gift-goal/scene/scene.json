@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "overlay",
+  "stage": [
+    {
+      "type": "goal",
+      "title": "{title}",
+      "value": "goal.count",
+      "max": "goal.target",
+      "reward": "{goal.reward}",
+      "unit": "{unit}",
+      "note": "Goal {goal.number|int} of {goals|int}"
+    },
+    { "type": "gifters", "title": "Top gifters", "limit": 3 }
+  ],
+  "alerts": {
+    "effects": ["gift-goal.gift"],
+    "title": "{actor} sent {giftName}",
+    "sub": "+{amount|int} to the goal"
+  },
+  "celebrate": {
+    "effects": ["gift-goal.reached"],
+    "title": "Goal reached!",
+    "sub": "{payload.reward}"
+  },
+  "feed": {
+    "lines": {
+      "gift-goal.thanks": "Thanks {actor} for the {giftName}!"
+    }
+  }
+}

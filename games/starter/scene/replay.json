@@ -1,0 +1,5766 @@
+{
+  "schemaVersion": 1,
+  "gameId": "tug-of-war",
+  "gameVersion": "0.1.0",
+  "recorded": {
+    "seed": 29,
+    "viewers": 48,
+    "eventsPerSecond": 8,
+    "settings": {
+      "roundSec": 45,
+      "winLine": 60,
+      "pullStrength": "normal",
+      "helpSmallerTeam": true,
+      "giftPower": true,
+      "giftRules": [
+        { "when": { "coinsFrom": 1, "coinsTo": 99 }, "do": "pull", "amount": 4 },
+        { "when": { "coinsFrom": 100, "coinsTo": 999 }, "do": "pull", "amount": 6 },
+        { "when": { "coinsFrom": 1000 }, "do": "pull", "amount": 8 }
+      ]
+    }
+  },
+  "durationMs": 50000,
+  "engineStart": 1794938400000,
+  "frames": [
+    {
+      "t": 0,
+      "status": "lobby",
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "waiting",
+          "startedAt": null,
+          "endsAt": null,
+          "winner": null
+        },
+        "rope": 0,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 0, "pulls": 0 }, "blue": { "players": 0, "pulls": 0 } }
+      }
+    },
+    {
+      "t": 4000,
+      "status": "running",
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 0,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 0, "pulls": 0 }, "blue": { "players": 0, "pulls": 0 } }
+      },
+      "effects": [
+        { "type": "tug-of-war.round_started", "payload": { "round": 1, "endsAt": 1794938449000 } }
+      ]
+    },
+    {
+      "t": 4250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 0,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 1, "pulls": 0 }, "blue": { "players": 1, "pulls": 0 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:38",
+          "actor": {
+            "actorId": "simulator:29:38",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del38",
+            "avatar": { "kind": "generated", "seed": "simulator:29:38" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:5",
+          "actor": {
+            "actorId": "simulator:29:5",
+            "provider": "simulator",
+            "displayName": "kernel_k",
+            "avatar": { "kind": "generated", "seed": "simulator:29:5" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 4500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 2, "pulls": 0 }, "blue": { "players": 2, "pulls": 1 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:37",
+          "actor": {
+            "actorId": "simulator:29:37",
+            "provider": "simulator",
+            "displayName": "syn_flood37",
+            "avatar": { "kind": "generated", "seed": "simulator:29:37" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:3",
+          "actor": {
+            "actorId": "simulator:29:3",
+            "provider": "simulator",
+            "displayName": "pixel.ghost",
+            "avatar": { "kind": "generated", "seed": "simulator:29:3" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:3",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:3",
+            "provider": "simulator",
+            "displayName": "pixel.ghost",
+            "avatar": { "kind": "generated", "seed": "simulator:29:3" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 4750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 2, "pulls": 0 }, "blue": { "players": 3, "pulls": 1 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:6",
+          "actor": {
+            "actorId": "simulator:29:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:29:6" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 5000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 3, "pulls": 1 }, "blue": { "players": 3, "pulls": 2 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:34",
+          "actor": {
+            "actorId": "simulator:29:34",
+            "provider": "simulator",
+            "displayName": "lag_lord34",
+            "avatar": { "kind": "generated", "seed": "simulator:29:34" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:34",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:34",
+            "provider": "simulator",
+            "displayName": "lag_lord34",
+            "avatar": { "kind": "generated", "seed": "simulator:29:34" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:5",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:5",
+            "provider": "simulator",
+            "displayName": "kernel_k",
+            "avatar": { "kind": "generated", "seed": "simulator:29:5" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 5250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 4, "pulls": 1 }, "blue": { "players": 4, "pulls": 3 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:15",
+          "actor": {
+            "actorId": "simulator:29:15",
+            "provider": "simulator",
+            "displayName": "cache_miss",
+            "avatar": { "kind": "generated", "seed": "simulator:29:15" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:19",
+          "actor": {
+            "actorId": "simulator:29:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:29:19" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:19",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:29:19" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 5500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -1,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 4, "pulls": 2 }, "blue": { "players": 5, "pulls": 3 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:38",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:38",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del38",
+            "avatar": { "kind": "generated", "seed": "simulator:29:38" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:27",
+          "actor": {
+            "actorId": "simulator:29:27",
+            "provider": "simulator",
+            "displayName": "ph4ntom27",
+            "avatar": { "kind": "generated", "seed": "simulator:29:27" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 5750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 0.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 5, "pulls": 3 }, "blue": { "players": 6, "pulls": 3 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:10",
+          "actor": {
+            "actorId": "simulator:29:10",
+            "provider": "simulator",
+            "displayName": "bit_witch",
+            "avatar": { "kind": "generated", "seed": "simulator:29:10" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:8",
+          "actor": {
+            "actorId": "simulator:29:8",
+            "provider": "simulator",
+            "displayName": "root_cause",
+            "avatar": { "kind": "generated", "seed": "simulator:29:8" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:8",
+          "via": "comment",
+          "amount": 1.2,
+          "actor": {
+            "actorId": "simulator:29:8",
+            "provider": "simulator",
+            "displayName": "root_cause",
+            "avatar": { "kind": "generated", "seed": "simulator:29:8" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 6000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 0.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 6, "pulls": 3 }, "blue": { "players": 6, "pulls": 3 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:13",
+          "actor": {
+            "actorId": "simulator:29:13",
+            "provider": "simulator",
+            "displayName": "rgb_ninja",
+            "avatar": { "kind": "generated", "seed": "simulator:29:13" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 6250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 2.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 7, "pulls": 4 }, "blue": { "players": 7, "pulls": 3 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:11",
+          "actor": {
+            "actorId": "simulator:29:11",
+            "provider": "simulator",
+            "displayName": "dark.mode",
+            "avatar": { "kind": "generated", "seed": "simulator:29:11" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:35",
+          "actor": {
+            "actorId": "simulator:29:35",
+            "provider": "simulator",
+            "displayName": "cache_miss35",
+            "avatar": { "kind": "generated", "seed": "simulator:29:35" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:35",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:35",
+            "provider": "simulator",
+            "displayName": "cache_miss35",
+            "avatar": { "kind": "generated", "seed": "simulator:29:35" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 6500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 8, "pulls": 5 }, "blue": { "players": 8, "pulls": 3 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:29",
+          "actor": {
+            "actorId": "simulator:29:29",
+            "provider": "simulator",
+            "displayName": "sudo_sam29",
+            "avatar": { "kind": "generated", "seed": "simulator:29:29" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:29",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:29",
+            "provider": "simulator",
+            "displayName": "sudo_sam29",
+            "avatar": { "kind": "generated", "seed": "simulator:29:29" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:46",
+          "actor": {
+            "actorId": "simulator:29:46",
+            "provider": "simulator",
+            "displayName": "neo_trace46",
+            "avatar": { "kind": "generated", "seed": "simulator:29:46" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 6750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 6.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 9, "pulls": 6 }, "blue": { "players": 8, "pulls": 3 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:45",
+          "actor": {
+            "actorId": "simulator:29:45",
+            "provider": "simulator",
+            "displayName": "kernel_k45",
+            "avatar": { "kind": "generated", "seed": "simulator:29:45" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:45",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:45",
+            "provider": "simulator",
+            "displayName": "kernel_k45",
+            "avatar": { "kind": "generated", "seed": "simulator:29:45" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 7000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 9, "pulls": 6 }, "blue": { "players": 9, "pulls": 4 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:11",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:11",
+            "provider": "simulator",
+            "displayName": "dark.mode",
+            "avatar": { "kind": "generated", "seed": "simulator:29:11" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:9",
+          "actor": {
+            "actorId": "simulator:29:9",
+            "provider": "simulator",
+            "displayName": "sudo_sam",
+            "avatar": { "kind": "generated", "seed": "simulator:29:9" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 7250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 11, "pulls": 6 }, "blue": { "players": 9, "pulls": 4 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:33",
+          "actor": {
+            "actorId": "simulator:29:33",
+            "provider": "simulator",
+            "displayName": "rgb_ninja33",
+            "avatar": { "kind": "generated", "seed": "simulator:29:33" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:47",
+          "actor": {
+            "actorId": "simulator:29:47",
+            "provider": "simulator",
+            "displayName": "ph4ntom47",
+            "avatar": { "kind": "generated", "seed": "simulator:29:47" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 7500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -2.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 11, "pulls": 7 }, "blue": { "players": 10, "pulls": 5 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:13",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:13",
+            "provider": "simulator",
+            "displayName": "rgb_ninja",
+            "avatar": { "kind": "generated", "seed": "simulator:29:13" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "gift",
+          "amount": 8.8,
+          "giftTier": 5,
+          "giftName": "Orbit",
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 7750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 12, "pulls": 7 }, "blue": { "players": 10, "pulls": 6 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:22",
+          "actor": {
+            "actorId": "simulator:29:22",
+            "provider": "simulator",
+            "displayName": "zer0day22",
+            "avatar": { "kind": "generated", "seed": "simulator:29:22" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:9",
+          "via": "comment",
+          "amount": 1.2,
+          "actor": {
+            "actorId": "simulator:29:9",
+            "provider": "simulator",
+            "displayName": "sudo_sam",
+            "avatar": { "kind": "generated", "seed": "simulator:29:9" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 8000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 12, "pulls": 8 }, "blue": { "players": 10, "pulls": 6 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:8",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:8",
+            "provider": "simulator",
+            "displayName": "root_cause",
+            "avatar": { "kind": "generated", "seed": "simulator:29:8" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 8250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 13, "pulls": 9 }, "blue": { "players": 10, "pulls": 6 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:41",
+          "actor": {
+            "actorId": "simulator:29:41",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf41",
+            "avatar": { "kind": "generated", "seed": "simulator:29:41" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:22",
+          "via": "gift",
+          "amount": 4,
+          "giftTier": 1,
+          "giftName": "Spark",
+          "actor": {
+            "actorId": "simulator:29:22",
+            "provider": "simulator",
+            "displayName": "zer0day22",
+            "avatar": { "kind": "generated", "seed": "simulator:29:22" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 8500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 4.1,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 13, "pulls": 10 }, "blue": { "players": 10, "pulls": 7 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:45",
+          "via": "gift",
+          "amount": 6,
+          "giftTier": 3,
+          "giftName": "Crown",
+          "actor": {
+            "actorId": "simulator:29:45",
+            "provider": "simulator",
+            "displayName": "kernel_k45",
+            "avatar": { "kind": "generated", "seed": "simulator:29:45" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:3",
+          "via": "comment",
+          "amount": 3.9,
+          "actor": {
+            "actorId": "simulator:29:3",
+            "provider": "simulator",
+            "displayName": "pixel.ghost",
+            "avatar": { "kind": "generated", "seed": "simulator:29:3" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 8750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 2.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 14, "pulls": 10 }, "blue": { "players": 10, "pulls": 8 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:21",
+          "actor": {
+            "actorId": "simulator:29:21",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf21",
+            "avatar": { "kind": "generated", "seed": "simulator:29:21" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:19",
+          "via": "comment",
+          "amount": 1.4,
+          "actor": {
+            "actorId": "simulator:29:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:29:19" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 9000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 2.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 15, "pulls": 10 }, "blue": { "players": 11, "pulls": 8 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:23",
+          "actor": {
+            "actorId": "simulator:29:23",
+            "provider": "simulator",
+            "displayName": "pixel.ghost23",
+            "avatar": { "kind": "generated", "seed": "simulator:29:23" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:1",
+          "actor": {
+            "actorId": "simulator:29:1",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf",
+            "avatar": { "kind": "generated", "seed": "simulator:29:1" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 9500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 0.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 15, "pulls": 10 }, "blue": { "players": 12, "pulls": 9 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:25",
+          "actor": {
+            "actorId": "simulator:29:25",
+            "provider": "simulator",
+            "displayName": "kernel_k25",
+            "avatar": { "kind": "generated", "seed": "simulator:29:25" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:25",
+          "via": "comment",
+          "amount": 2.5,
+          "actor": {
+            "actorId": "simulator:29:25",
+            "provider": "simulator",
+            "displayName": "kernel_k25",
+            "avatar": { "kind": "generated", "seed": "simulator:29:25" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 9750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 15, "pulls": 11 }, "blue": { "players": 12, "pulls": 10 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:33",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:33",
+            "provider": "simulator",
+            "displayName": "rgb_ninja33",
+            "avatar": { "kind": "generated", "seed": "simulator:29:33" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:46",
+          "via": "comment",
+          "amount": 1.2,
+          "actor": {
+            "actorId": "simulator:29:46",
+            "provider": "simulator",
+            "displayName": "neo_trace46",
+            "avatar": { "kind": "generated", "seed": "simulator:29:46" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 10000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 15, "pulls": 12 }, "blue": { "players": 12, "pulls": 10 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:47",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:47",
+            "provider": "simulator",
+            "displayName": "ph4ntom47",
+            "avatar": { "kind": "generated", "seed": "simulator:29:47" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 10250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 15, "pulls": 13 }, "blue": { "players": 13, "pulls": 10 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:22",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:22",
+            "provider": "simulator",
+            "displayName": "zer0day22",
+            "avatar": { "kind": "generated", "seed": "simulator:29:22" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:16",
+          "actor": {
+            "actorId": "simulator:29:16",
+            "provider": "simulator",
+            "displayName": "packet_pat",
+            "avatar": { "kind": "generated", "seed": "simulator:29:16" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 10500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 9,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 15, "pulls": 14 }, "blue": { "players": 13, "pulls": 10 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:8",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:8",
+            "provider": "simulator",
+            "displayName": "root_cause",
+            "avatar": { "kind": "generated", "seed": "simulator:29:8" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 10750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 10,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 15, "pulls": 15 }, "blue": { "players": 14, "pulls": 10 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:21",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:21",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf21",
+            "avatar": { "kind": "generated", "seed": "simulator:29:21" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:17",
+          "actor": {
+            "actorId": "simulator:29:17",
+            "provider": "simulator",
+            "displayName": "syn_flood",
+            "avatar": { "kind": "generated", "seed": "simulator:29:17" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 11000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 6.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 15, "pulls": 15 }, "blue": { "players": 14, "pulls": 11 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:19",
+          "via": "comment",
+          "amount": 3.2,
+          "actor": {
+            "actorId": "simulator:29:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:29:19" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 11250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 9.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 16, "pulls": 16 }, "blue": { "players": 15, "pulls": 11 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:42",
+          "actor": {
+            "actorId": "simulator:29:42",
+            "provider": "simulator",
+            "displayName": "zer0day42",
+            "avatar": { "kind": "generated", "seed": "simulator:29:42" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:7",
+          "actor": {
+            "actorId": "simulator:29:7",
+            "provider": "simulator",
+            "displayName": "ph4ntom",
+            "avatar": { "kind": "generated", "seed": "simulator:29:7" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:7",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:7",
+            "provider": "simulator",
+            "displayName": "ph4ntom",
+            "avatar": { "kind": "generated", "seed": "simulator:29:7" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 11500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 11.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 16, "pulls": 17 }, "blue": { "players": 15, "pulls": 11 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:15",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:15",
+            "provider": "simulator",
+            "displayName": "cache_miss",
+            "avatar": { "kind": "generated", "seed": "simulator:29:15" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 11750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 14.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 16, "pulls": 18 }, "blue": { "players": 15, "pulls": 11 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:1",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:1",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf",
+            "avatar": { "kind": "generated", "seed": "simulator:29:1" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 12000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 14.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 17, "pulls": 18 }, "blue": { "players": 15, "pulls": 11 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:4",
+          "actor": {
+            "actorId": "simulator:29:4",
+            "provider": "simulator",
+            "displayName": "hexa_gon",
+            "avatar": { "kind": "generated", "seed": "simulator:29:4" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 12250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 12.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 18 }, "blue": { "players": 15, "pulls": 12 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:31",
+          "actor": {
+            "actorId": "simulator:29:31",
+            "provider": "simulator",
+            "displayName": "dark.mode31",
+            "avatar": { "kind": "generated", "seed": "simulator:29:31" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:27",
+          "via": "comment",
+          "amount": 2.4,
+          "actor": {
+            "actorId": "simulator:29:27",
+            "provider": "simulator",
+            "displayName": "ph4ntom27",
+            "avatar": { "kind": "generated", "seed": "simulator:29:27" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 12500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 13.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 19 }, "blue": { "players": 15, "pulls": 12 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:47",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:47",
+            "provider": "simulator",
+            "displayName": "ph4ntom47",
+            "avatar": { "kind": "generated", "seed": "simulator:29:47" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 12750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 9.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 19 }, "blue": { "players": 15, "pulls": 14 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:16",
+          "via": "comment",
+          "amount": 2.4,
+          "actor": {
+            "actorId": "simulator:29:16",
+            "provider": "simulator",
+            "displayName": "packet_pat",
+            "avatar": { "kind": "generated", "seed": "simulator:29:16" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 1.2,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 13000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 9.6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 20 }, "blue": { "players": 16, "pulls": 15 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:38",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:38",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del38",
+            "avatar": { "kind": "generated", "seed": "simulator:29:38" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:12",
+          "actor": {
+            "actorId": "simulator:29:12",
+            "provider": "simulator",
+            "displayName": "void_ptr",
+            "avatar": { "kind": "generated", "seed": "simulator:29:12" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:12",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:12",
+            "provider": "simulator",
+            "displayName": "void_ptr",
+            "avatar": { "kind": "generated", "seed": "simulator:29:12" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 13250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 6.1,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 21 }, "blue": { "players": 16, "pulls": 16 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:1",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:1",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf",
+            "avatar": { "kind": "generated", "seed": "simulator:29:1" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:11",
+          "via": "gift",
+          "amount": 4.5,
+          "giftTier": 1,
+          "giftName": "Heart",
+          "actor": {
+            "actorId": "simulator:29:11",
+            "provider": "simulator",
+            "displayName": "dark.mode",
+            "avatar": { "kind": "generated", "seed": "simulator:29:11" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 13500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 8.1,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 22 }, "blue": { "players": 17, "pulls": 16 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:13",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:13",
+            "provider": "simulator",
+            "displayName": "rgb_ninja",
+            "avatar": { "kind": "generated", "seed": "simulator:29:13" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:20",
+          "actor": {
+            "actorId": "simulator:29:20",
+            "provider": "simulator",
+            "displayName": "nullbyte20",
+            "avatar": { "kind": "generated", "seed": "simulator:29:20" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 13750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 22 }, "blue": { "players": 17, "pulls": 17 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:46",
+          "via": "comment",
+          "amount": 2.1,
+          "actor": {
+            "actorId": "simulator:29:46",
+            "provider": "simulator",
+            "displayName": "neo_trace46",
+            "avatar": { "kind": "generated", "seed": "simulator:29:46" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 14000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 4.9,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 22 }, "blue": { "players": 17, "pulls": 18 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:25",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:25",
+            "provider": "simulator",
+            "displayName": "kernel_k25",
+            "avatar": { "kind": "generated", "seed": "simulator:29:25" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 14250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 23 }, "blue": { "players": 17, "pulls": 19 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:3",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:3",
+            "provider": "simulator",
+            "displayName": "pixel.ghost",
+            "avatar": { "kind": "generated", "seed": "simulator:29:3" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:21",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:21",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf21",
+            "avatar": { "kind": "generated", "seed": "simulator:29:21" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 14500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 3.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 23 }, "blue": { "players": 17, "pulls": 20 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 2.1,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 14750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 4.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 24 }, "blue": { "players": 17, "pulls": 20 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:22",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:22",
+            "provider": "simulator",
+            "displayName": "zer0day22",
+            "avatar": { "kind": "generated", "seed": "simulator:29:22" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 15000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 6.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 25 }, "blue": { "players": 17, "pulls": 20 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:1",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:1",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf",
+            "avatar": { "kind": "generated", "seed": "simulator:29:1" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 15250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 3.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 25 }, "blue": { "players": 17, "pulls": 22 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:5",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:5",
+            "provider": "simulator",
+            "displayName": "kernel_k",
+            "avatar": { "kind": "generated", "seed": "simulator:29:5" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:9",
+          "via": "comment",
+          "amount": 2.1,
+          "actor": {
+            "actorId": "simulator:29:9",
+            "provider": "simulator",
+            "displayName": "sudo_sam",
+            "avatar": { "kind": "generated", "seed": "simulator:29:9" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 15750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 1.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 26 }, "blue": { "players": 17, "pulls": 23 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:42",
+          "via": "comment",
+          "amount": 3.2,
+          "actor": {
+            "actorId": "simulator:29:42",
+            "provider": "simulator",
+            "displayName": "zer0day42",
+            "avatar": { "kind": "generated", "seed": "simulator:29:42" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:31",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:31",
+            "provider": "simulator",
+            "displayName": "dark.mode31",
+            "avatar": { "kind": "generated", "seed": "simulator:29:31" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 16000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 28 }, "blue": { "players": 17, "pulls": 23 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:41",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:41",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf41",
+            "avatar": { "kind": "generated", "seed": "simulator:29:41" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:8",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:8",
+            "provider": "simulator",
+            "displayName": "root_cause",
+            "avatar": { "kind": "generated", "seed": "simulator:29:8" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 16250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 28 }, "blue": { "players": 18, "pulls": 23 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:43",
+          "actor": {
+            "actorId": "simulator:29:43",
+            "provider": "simulator",
+            "displayName": "pixel.ghost43",
+            "avatar": { "kind": "generated", "seed": "simulator:29:43" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 16750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 11.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 30 }, "blue": { "players": 18, "pulls": 23 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:1",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:1",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf",
+            "avatar": { "kind": "generated", "seed": "simulator:29:1" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:4",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:4",
+            "provider": "simulator",
+            "displayName": "hexa_gon",
+            "avatar": { "kind": "generated", "seed": "simulator:29:4" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 17000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 8.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 30 }, "blue": { "players": 18, "pulls": 24 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:9",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:9",
+            "provider": "simulator",
+            "displayName": "sudo_sam",
+            "avatar": { "kind": "generated", "seed": "simulator:29:9" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 17250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 3.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 30 }, "blue": { "players": 18, "pulls": 26 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:12",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:12",
+            "provider": "simulator",
+            "displayName": "void_ptr",
+            "avatar": { "kind": "generated", "seed": "simulator:29:12" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:19",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:29:19" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 17500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 18, "pulls": 31 }, "blue": { "players": 18, "pulls": 26 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:7",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:7",
+            "provider": "simulator",
+            "displayName": "ph4ntom",
+            "avatar": { "kind": "generated", "seed": "simulator:29:7" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 17750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 2.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 31 }, "blue": { "players": 18, "pulls": 27 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:5",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:5",
+            "provider": "simulator",
+            "displayName": "kernel_k",
+            "avatar": { "kind": "generated", "seed": "simulator:29:5" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:14",
+          "actor": {
+            "actorId": "simulator:29:14",
+            "provider": "simulator",
+            "displayName": "lag_lord",
+            "avatar": { "kind": "generated", "seed": "simulator:29:14" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 18000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 0.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 31 }, "blue": { "players": 19, "pulls": 28 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:26",
+          "actor": {
+            "actorId": "simulator:29:26",
+            "provider": "simulator",
+            "displayName": "neo_trace26",
+            "avatar": { "kind": "generated", "seed": "simulator:29:26" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:26",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:26",
+            "provider": "simulator",
+            "displayName": "neo_trace26",
+            "avatar": { "kind": "generated", "seed": "simulator:29:26" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 18250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 0.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 31 }, "blue": { "players": 20, "pulls": 28 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:18",
+          "actor": {
+            "actorId": "simulator:29:18",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del",
+            "avatar": { "kind": "generated", "seed": "simulator:29:18" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 18500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -3.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 31 }, "blue": { "players": 20, "pulls": 30 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:11",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:11",
+            "provider": "simulator",
+            "displayName": "dark.mode",
+            "avatar": { "kind": "generated", "seed": "simulator:29:11" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:27",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:27",
+            "provider": "simulator",
+            "displayName": "ph4ntom27",
+            "avatar": { "kind": "generated", "seed": "simulator:29:27" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 18750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -7.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 31 }, "blue": { "players": 20, "pulls": 32 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:18",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:18",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del",
+            "avatar": { "kind": "generated", "seed": "simulator:29:18" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:20",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:20",
+            "provider": "simulator",
+            "displayName": "nullbyte20",
+            "avatar": { "kind": "generated", "seed": "simulator:29:20" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 19000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -5.6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 32 }, "blue": { "players": 20, "pulls": 32 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:41",
+          "via": "comment",
+          "amount": 2.1,
+          "actor": {
+            "actorId": "simulator:29:41",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf41",
+            "avatar": { "kind": "generated", "seed": "simulator:29:41" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 19250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -4.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 33 }, "blue": { "players": 20, "pulls": 33 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:7",
+          "via": "comment",
+          "amount": 3.2,
+          "actor": {
+            "actorId": "simulator:29:7",
+            "provider": "simulator",
+            "displayName": "ph4ntom",
+            "avatar": { "kind": "generated", "seed": "simulator:29:7" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 19500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -2.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 34 }, "blue": { "players": 20, "pulls": 34 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:3",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:3",
+            "provider": "simulator",
+            "displayName": "pixel.ghost",
+            "avatar": { "kind": "generated", "seed": "simulator:29:3" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:1",
+          "via": "comment",
+          "amount": 3.2,
+          "actor": {
+            "actorId": "simulator:29:1",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf",
+            "avatar": { "kind": "generated", "seed": "simulator:29:1" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 19750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -3.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 34 }, "blue": { "players": 20, "pulls": 35 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:26",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:26",
+            "provider": "simulator",
+            "displayName": "neo_trace26",
+            "avatar": { "kind": "generated", "seed": "simulator:29:26" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 20000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -2.1,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 35 }, "blue": { "players": 20, "pulls": 35 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:8",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:8",
+            "provider": "simulator",
+            "displayName": "root_cause",
+            "avatar": { "kind": "generated", "seed": "simulator:29:8" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 20250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -4.1,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 35 }, "blue": { "players": 20, "pulls": 36 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:6",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:29:6" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 20500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 36 }, "blue": { "players": 20, "pulls": 36 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:21",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:21",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf21",
+            "avatar": { "kind": "generated", "seed": "simulator:29:21" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 20750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 36 }, "blue": { "players": 20, "pulls": 37 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:9",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:9",
+            "provider": "simulator",
+            "displayName": "sudo_sam",
+            "avatar": { "kind": "generated", "seed": "simulator:29:9" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 21000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -5.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 37 }, "blue": { "players": 20, "pulls": 38 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:13",
+          "via": "comment",
+          "amount": 3.2,
+          "actor": {
+            "actorId": "simulator:29:13",
+            "provider": "simulator",
+            "displayName": "rgb_ninja",
+            "avatar": { "kind": "generated", "seed": "simulator:29:13" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:12",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:12",
+            "provider": "simulator",
+            "displayName": "void_ptr",
+            "avatar": { "kind": "generated", "seed": "simulator:29:12" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 21250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -4.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 38 }, "blue": { "players": 20, "pulls": 38 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:4",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:4",
+            "provider": "simulator",
+            "displayName": "hexa_gon",
+            "avatar": { "kind": "generated", "seed": "simulator:29:4" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 21500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 2.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 39 }, "blue": { "players": 20, "pulls": 39 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:10",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:10",
+            "provider": "simulator",
+            "displayName": "bit_witch",
+            "avatar": { "kind": "generated", "seed": "simulator:29:10" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:4",
+          "via": "gift",
+          "amount": 8.4,
+          "giftTier": 4,
+          "giftName": "Galaxy",
+          "actor": {
+            "actorId": "simulator:29:4",
+            "provider": "simulator",
+            "displayName": "hexa_gon",
+            "avatar": { "kind": "generated", "seed": "simulator:29:4" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 21750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5.9,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 40 }, "blue": { "players": 20, "pulls": 39 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:45",
+          "via": "comment",
+          "amount": 3.2,
+          "actor": {
+            "actorId": "simulator:29:45",
+            "provider": "simulator",
+            "displayName": "kernel_k45",
+            "avatar": { "kind": "generated", "seed": "simulator:29:45" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 22250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 41 }, "blue": { "players": 20, "pulls": 39 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:21",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:21",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf21",
+            "avatar": { "kind": "generated", "seed": "simulator:29:21" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 22500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 6.1,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 42 }, "blue": { "players": 20, "pulls": 40 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:9",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:9",
+            "provider": "simulator",
+            "displayName": "sudo_sam",
+            "avatar": { "kind": "generated", "seed": "simulator:29:9" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:7",
+          "via": "comment",
+          "amount": 2.1,
+          "actor": {
+            "actorId": "simulator:29:7",
+            "provider": "simulator",
+            "displayName": "ph4ntom",
+            "avatar": { "kind": "generated", "seed": "simulator:29:7" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 22750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 4.1,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 42 }, "blue": { "players": 21, "pulls": 41 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:6",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:29:6" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:28",
+          "actor": {
+            "actorId": "simulator:29:28",
+            "provider": "simulator",
+            "displayName": "root_cause28",
+            "avatar": { "kind": "generated", "seed": "simulator:29:28" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 23000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 7.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 43 }, "blue": { "players": 21, "pulls": 41 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:4",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:4",
+            "provider": "simulator",
+            "displayName": "hexa_gon",
+            "avatar": { "kind": "generated", "seed": "simulator:29:4" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 23250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 44 }, "blue": { "players": 21, "pulls": 42 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:3",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:3",
+            "provider": "simulator",
+            "displayName": "pixel.ghost",
+            "avatar": { "kind": "generated", "seed": "simulator:29:3" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:8",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:8",
+            "provider": "simulator",
+            "displayName": "root_cause",
+            "avatar": { "kind": "generated", "seed": "simulator:29:8" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 23500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 45 }, "blue": { "players": 21, "pulls": 43 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:22",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:22",
+            "provider": "simulator",
+            "displayName": "zer0day22",
+            "avatar": { "kind": "generated", "seed": "simulator:29:22" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 23750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 46 }, "blue": { "players": 21, "pulls": 44 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:18",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:18",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del",
+            "avatar": { "kind": "generated", "seed": "simulator:29:18" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:21",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:21",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf21",
+            "avatar": { "kind": "generated", "seed": "simulator:29:21" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 24000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 8.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 47 }, "blue": { "players": 21, "pulls": 44 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:1",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:1",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf",
+            "avatar": { "kind": "generated", "seed": "simulator:29:1" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 24250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 6.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 48 }, "blue": { "players": 21, "pulls": 45 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:11",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:11",
+            "provider": "simulator",
+            "displayName": "dark.mode",
+            "avatar": { "kind": "generated", "seed": "simulator:29:11" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:37",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:37",
+            "provider": "simulator",
+            "displayName": "syn_flood37",
+            "avatar": { "kind": "generated", "seed": "simulator:29:37" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 24500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 4.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 48 }, "blue": { "players": 21, "pulls": 46 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:25",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:25",
+            "provider": "simulator",
+            "displayName": "kernel_k25",
+            "avatar": { "kind": "generated", "seed": "simulator:29:25" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 25000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 1.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 48 }, "blue": { "players": 21, "pulls": 47 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:46",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:46",
+            "provider": "simulator",
+            "displayName": "neo_trace46",
+            "avatar": { "kind": "generated", "seed": "simulator:29:46" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 25250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -2.6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 19, "pulls": 48 }, "blue": { "players": 21, "pulls": 49 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:10",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:10",
+            "provider": "simulator",
+            "displayName": "bit_witch",
+            "avatar": { "kind": "generated", "seed": "simulator:29:10" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:5",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:5",
+            "provider": "simulator",
+            "displayName": "kernel_k",
+            "avatar": { "kind": "generated", "seed": "simulator:29:5" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 25500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 0.6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 20, "pulls": 50 }, "blue": { "players": 21, "pulls": 49 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:24",
+          "actor": {
+            "actorId": "simulator:29:24",
+            "provider": "simulator",
+            "displayName": "hexa_gon24",
+            "avatar": { "kind": "generated", "seed": "simulator:29:24" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:24",
+          "via": "comment",
+          "amount": 2.1,
+          "actor": {
+            "actorId": "simulator:29:24",
+            "provider": "simulator",
+            "displayName": "hexa_gon24",
+            "avatar": { "kind": "generated", "seed": "simulator:29:24" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:15",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:15",
+            "provider": "simulator",
+            "displayName": "cache_miss",
+            "avatar": { "kind": "generated", "seed": "simulator:29:15" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 25750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 2.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 20, "pulls": 51 }, "blue": { "players": 21, "pulls": 49 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:7",
+          "via": "comment",
+          "amount": 2.1,
+          "actor": {
+            "actorId": "simulator:29:7",
+            "provider": "simulator",
+            "displayName": "ph4ntom",
+            "avatar": { "kind": "generated", "seed": "simulator:29:7" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 26000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 1.8,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 20, "pulls": 52 }, "blue": { "players": 21, "pulls": 50 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:16",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:16",
+            "provider": "simulator",
+            "displayName": "packet_pat",
+            "avatar": { "kind": "generated", "seed": "simulator:29:16" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:21",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:21",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf21",
+            "avatar": { "kind": "generated", "seed": "simulator:29:21" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 26250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 20, "pulls": 53 }, "blue": { "players": 21, "pulls": 50 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:14",
+          "via": "comment",
+          "amount": 3.2,
+          "actor": {
+            "actorId": "simulator:29:14",
+            "provider": "simulator",
+            "displayName": "lag_lord",
+            "avatar": { "kind": "generated", "seed": "simulator:29:14" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 26500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 4.1,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 20, "pulls": 54 }, "blue": { "players": 21, "pulls": 51 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:13",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:13",
+            "provider": "simulator",
+            "displayName": "rgb_ninja",
+            "avatar": { "kind": "generated", "seed": "simulator:29:13" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 27000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 8.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 20, "pulls": 56 }, "blue": { "players": 21, "pulls": 51 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:34",
+          "via": "comment",
+          "amount": 3.2,
+          "actor": {
+            "actorId": "simulator:29:34",
+            "provider": "simulator",
+            "displayName": "lag_lord34",
+            "avatar": { "kind": "generated", "seed": "simulator:29:34" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:31",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:31",
+            "provider": "simulator",
+            "displayName": "dark.mode31",
+            "avatar": { "kind": "generated", "seed": "simulator:29:31" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 27250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 6.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 21, "pulls": 56 }, "blue": { "players": 21, "pulls": 52 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:32",
+          "actor": {
+            "actorId": "simulator:29:32",
+            "provider": "simulator",
+            "displayName": "void_ptr32",
+            "avatar": { "kind": "generated", "seed": "simulator:29:32" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:3",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:3",
+            "provider": "simulator",
+            "displayName": "pixel.ghost",
+            "avatar": { "kind": "generated", "seed": "simulator:29:3" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 27500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 3.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 21, "pulls": 56 }, "blue": { "players": 22, "pulls": 53 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:11",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:11",
+            "provider": "simulator",
+            "displayName": "dark.mode",
+            "avatar": { "kind": "generated", "seed": "simulator:29:11" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:36",
+          "actor": {
+            "actorId": "simulator:29:36",
+            "provider": "simulator",
+            "displayName": "packet_pat36",
+            "avatar": { "kind": "generated", "seed": "simulator:29:36" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 27750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 3.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 22, "pulls": 56 }, "blue": { "players": 22, "pulls": 53 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:44",
+          "actor": {
+            "actorId": "simulator:29:44",
+            "provider": "simulator",
+            "displayName": "hexa_gon44",
+            "avatar": { "kind": "generated", "seed": "simulator:29:44" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 28000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 1.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 22, "pulls": 56 }, "blue": { "players": 22, "pulls": 54 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:19",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:29:19" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 28250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 0.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 23, "pulls": 56 }, "blue": { "players": 22, "pulls": 55 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:40",
+          "actor": {
+            "actorId": "simulator:29:40",
+            "provider": "simulator",
+            "displayName": "nullbyte40",
+            "avatar": { "kind": "generated", "seed": "simulator:29:40" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:23",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:23",
+            "provider": "simulator",
+            "displayName": "pixel.ghost23",
+            "avatar": { "kind": "generated", "seed": "simulator:29:23" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 28500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -0.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 23, "pulls": 57 }, "blue": { "players": 22, "pulls": 56 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:26",
+          "via": "comment",
+          "amount": 3.1,
+          "actor": {
+            "actorId": "simulator:29:26",
+            "provider": "simulator",
+            "displayName": "neo_trace26",
+            "avatar": { "kind": "generated", "seed": "simulator:29:26" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:14",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:14",
+            "provider": "simulator",
+            "displayName": "lag_lord",
+            "avatar": { "kind": "generated", "seed": "simulator:29:14" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 28750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 2.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 23, "pulls": 58 }, "blue": { "players": 22, "pulls": 56 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:22",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:22",
+            "provider": "simulator",
+            "displayName": "zer0day22",
+            "avatar": { "kind": "generated", "seed": "simulator:29:22" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 29250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": 0.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 23, "pulls": 58 }, "blue": { "players": 22, "pulls": 57 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:6",
+          "via": "comment",
+          "amount": 2.1,
+          "actor": {
+            "actorId": "simulator:29:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:29:6" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 29500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -2.9,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 23, "pulls": 58 }, "blue": { "players": 22, "pulls": 58 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:16",
+          "via": "comment",
+          "amount": 3.1,
+          "actor": {
+            "actorId": "simulator:29:16",
+            "provider": "simulator",
+            "displayName": "packet_pat",
+            "avatar": { "kind": "generated", "seed": "simulator:29:16" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 29750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 23, "pulls": 58 }, "blue": { "players": 22, "pulls": 59 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:5",
+          "via": "comment",
+          "amount": 2.1,
+          "actor": {
+            "actorId": "simulator:29:5",
+            "provider": "simulator",
+            "displayName": "kernel_k",
+            "avatar": { "kind": "generated", "seed": "simulator:29:5" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 30500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 24, "pulls": 59 }, "blue": { "players": 22, "pulls": 59 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:13",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:13",
+            "provider": "simulator",
+            "displayName": "rgb_ninja",
+            "avatar": { "kind": "generated", "seed": "simulator:29:13" }
+          }
+        },
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:2",
+          "actor": {
+            "actorId": "simulator:29:2",
+            "provider": "simulator",
+            "displayName": "zer0day",
+            "avatar": { "kind": "generated", "seed": "simulator:29:2" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 30750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -3.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 24, "pulls": 60 }, "blue": { "players": 22, "pulls": 60 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:4",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:4",
+            "provider": "simulator",
+            "displayName": "hexa_gon",
+            "avatar": { "kind": "generated", "seed": "simulator:29:4" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 31000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -4.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 24, "pulls": 61 }, "blue": { "players": 22, "pulls": 61 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:2",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:2",
+            "provider": "simulator",
+            "displayName": "zer0day",
+            "avatar": { "kind": "generated", "seed": "simulator:29:2" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:6",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:29:6" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 31250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -5.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 24, "pulls": 61 }, "blue": { "players": 23, "pulls": 62 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "blue",
+          "actorId": "simulator:29:39",
+          "actor": {
+            "actorId": "simulator:29:39",
+            "provider": "simulator",
+            "displayName": "byte_me39",
+            "avatar": { "kind": "generated", "seed": "simulator:29:39" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:12",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:12",
+            "provider": "simulator",
+            "displayName": "void_ptr",
+            "avatar": { "kind": "generated", "seed": "simulator:29:12" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 31500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -4.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 24, "pulls": 62 }, "blue": { "players": 23, "pulls": 62 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:24",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:24",
+            "provider": "simulator",
+            "displayName": "hexa_gon24",
+            "avatar": { "kind": "generated", "seed": "simulator:29:24" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 31750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -7.6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 24, "pulls": 62 }, "blue": { "players": 23, "pulls": 64 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:20",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:20",
+            "provider": "simulator",
+            "displayName": "nullbyte20",
+            "avatar": { "kind": "generated", "seed": "simulator:29:20" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:11",
+          "via": "comment",
+          "amount": 2.1,
+          "actor": {
+            "actorId": "simulator:29:11",
+            "provider": "simulator",
+            "displayName": "dark.mode",
+            "avatar": { "kind": "generated", "seed": "simulator:29:11" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 32000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -9.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 24, "pulls": 63 }, "blue": { "players": 23, "pulls": 65 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:22",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:22",
+            "provider": "simulator",
+            "displayName": "zer0day22",
+            "avatar": { "kind": "generated", "seed": "simulator:29:22" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:10",
+          "via": "comment",
+          "amount": 3.1,
+          "actor": {
+            "actorId": "simulator:29:10",
+            "provider": "simulator",
+            "displayName": "bit_witch",
+            "avatar": { "kind": "generated", "seed": "simulator:29:10" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 32250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -8.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 24, "pulls": 64 }, "blue": { "players": 23, "pulls": 65 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:34",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:34",
+            "provider": "simulator",
+            "displayName": "lag_lord34",
+            "avatar": { "kind": "generated", "seed": "simulator:29:34" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 32500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -12,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 64 }, "blue": { "players": 23, "pulls": 66 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.joined",
+          "teamId": "red",
+          "actorId": "simulator:29:30",
+          "actor": {
+            "actorId": "simulator:29:30",
+            "provider": "simulator",
+            "displayName": "bit_witch30",
+            "avatar": { "kind": "generated", "seed": "simulator:29:30" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:36",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:36",
+            "provider": "simulator",
+            "displayName": "packet_pat36",
+            "avatar": { "kind": "generated", "seed": "simulator:29:36" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 32750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -11,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 65 }, "blue": { "players": 23, "pulls": 66 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:7",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:7",
+            "provider": "simulator",
+            "displayName": "ph4ntom",
+            "avatar": { "kind": "generated", "seed": "simulator:29:7" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 33000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -14.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 65 }, "blue": { "players": 23, "pulls": 67 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 33250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -18.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 65 }, "blue": { "players": 23, "pulls": 69 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:5",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:5",
+            "provider": "simulator",
+            "displayName": "kernel_k",
+            "avatar": { "kind": "generated", "seed": "simulator:29:5" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:18",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:18",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del",
+            "avatar": { "kind": "generated", "seed": "simulator:29:18" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 33500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -20.9,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 65 }, "blue": { "players": 23, "pulls": 70 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:20",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:20",
+            "provider": "simulator",
+            "displayName": "nullbyte20",
+            "avatar": { "kind": "generated", "seed": "simulator:29:20" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 33750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -24.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 65 }, "blue": { "players": 23, "pulls": 71 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:10",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:10",
+            "provider": "simulator",
+            "displayName": "bit_witch",
+            "avatar": { "kind": "generated", "seed": "simulator:29:10" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 34250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -21.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 66 }, "blue": { "players": 23, "pulls": 71 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:38",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:38",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del38",
+            "avatar": { "kind": "generated", "seed": "simulator:29:38" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 34750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -23.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 67 }, "blue": { "players": 23, "pulls": 72 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:39",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:39",
+            "provider": "simulator",
+            "displayName": "byte_me39",
+            "avatar": { "kind": "generated", "seed": "simulator:29:39" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:2",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:2",
+            "provider": "simulator",
+            "displayName": "zer0day",
+            "avatar": { "kind": "generated", "seed": "simulator:29:2" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 35000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -20.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 68 }, "blue": { "players": 23, "pulls": 72 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:4",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:4",
+            "provider": "simulator",
+            "displayName": "hexa_gon",
+            "avatar": { "kind": "generated", "seed": "simulator:29:4" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 35250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -18.6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 69 }, "blue": { "players": 23, "pulls": 73 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:7",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:7",
+            "provider": "simulator",
+            "displayName": "ph4ntom",
+            "avatar": { "kind": "generated", "seed": "simulator:29:7" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:36",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:36",
+            "provider": "simulator",
+            "displayName": "packet_pat36",
+            "avatar": { "kind": "generated", "seed": "simulator:29:36" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 35500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -19.9,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 70 }, "blue": { "players": 23, "pulls": 74 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:1",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:1",
+            "provider": "simulator",
+            "displayName": "cyb3r_wolf",
+            "avatar": { "kind": "generated", "seed": "simulator:29:1" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:17",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:17",
+            "provider": "simulator",
+            "displayName": "syn_flood",
+            "avatar": { "kind": "generated", "seed": "simulator:29:17" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 35750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -17.9,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 71 }, "blue": { "players": 23, "pulls": 74 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:40",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:40",
+            "provider": "simulator",
+            "displayName": "nullbyte40",
+            "avatar": { "kind": "generated", "seed": "simulator:29:40" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 36000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -24.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 71 }, "blue": { "players": 23, "pulls": 76 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:26",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:26",
+            "provider": "simulator",
+            "displayName": "neo_trace26",
+            "avatar": { "kind": "generated", "seed": "simulator:29:26" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:5",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:5",
+            "provider": "simulator",
+            "displayName": "kernel_k",
+            "avatar": { "kind": "generated", "seed": "simulator:29:5" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 36500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -19.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 73 }, "blue": { "players": 23, "pulls": 76 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:22",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:22",
+            "provider": "simulator",
+            "displayName": "zer0day22",
+            "avatar": { "kind": "generated", "seed": "simulator:29:22" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:30",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:30",
+            "provider": "simulator",
+            "displayName": "bit_witch30",
+            "avatar": { "kind": "generated", "seed": "simulator:29:30" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 36750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -19.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 74 }, "blue": { "players": 23, "pulls": 77 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:24",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:24",
+            "provider": "simulator",
+            "displayName": "hexa_gon24",
+            "avatar": { "kind": "generated", "seed": "simulator:29:24" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:9",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:9",
+            "provider": "simulator",
+            "displayName": "sudo_sam",
+            "avatar": { "kind": "generated", "seed": "simulator:29:9" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 37000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -17.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 75 }, "blue": { "players": 23, "pulls": 77 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:7",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:7",
+            "provider": "simulator",
+            "displayName": "ph4ntom",
+            "avatar": { "kind": "generated", "seed": "simulator:29:7" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 37250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -19.9,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 75 }, "blue": { "players": 23, "pulls": 78 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:19",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:19",
+            "provider": "simulator",
+            "displayName": "byte_me",
+            "avatar": { "kind": "generated", "seed": "simulator:29:19" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 37500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -22.2,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 76 }, "blue": { "players": 23, "pulls": 79 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:34",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:34",
+            "provider": "simulator",
+            "displayName": "lag_lord34",
+            "avatar": { "kind": "generated", "seed": "simulator:29:34" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:17",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:17",
+            "provider": "simulator",
+            "displayName": "syn_flood",
+            "avatar": { "kind": "generated", "seed": "simulator:29:17" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 37750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -25.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 76 }, "blue": { "players": 23, "pulls": 80 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:5",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:5",
+            "provider": "simulator",
+            "displayName": "kernel_k",
+            "avatar": { "kind": "generated", "seed": "simulator:29:5" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 38000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -24.6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 77 }, "blue": { "players": 23, "pulls": 81 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:11",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:11",
+            "provider": "simulator",
+            "displayName": "dark.mode",
+            "avatar": { "kind": "generated", "seed": "simulator:29:11" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:2",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:2",
+            "provider": "simulator",
+            "displayName": "zer0day",
+            "avatar": { "kind": "generated", "seed": "simulator:29:2" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 38250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -26.9,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 78 }, "blue": { "players": 23, "pulls": 82 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:31",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:31",
+            "provider": "simulator",
+            "displayName": "dark.mode31",
+            "avatar": { "kind": "generated", "seed": "simulator:29:31" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 38500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -31.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 78 }, "blue": { "players": 23, "pulls": 84 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:3",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:3",
+            "provider": "simulator",
+            "displayName": "pixel.ghost",
+            "avatar": { "kind": "generated", "seed": "simulator:29:3" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:28",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:28",
+            "provider": "simulator",
+            "displayName": "root_cause28",
+            "avatar": { "kind": "generated", "seed": "simulator:29:28" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 38750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -35.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 78 }, "blue": { "players": 23, "pulls": 86 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:18",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:18",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del",
+            "avatar": { "kind": "generated", "seed": "simulator:29:18" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:6",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:29:6" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 39250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -32.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 80 }, "blue": { "players": 23, "pulls": 86 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:22",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:22",
+            "provider": "simulator",
+            "displayName": "zer0day22",
+            "avatar": { "kind": "generated", "seed": "simulator:29:22" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:13",
+          "via": "comment",
+          "amount": 2,
+          "actor": {
+            "actorId": "simulator:29:13",
+            "provider": "simulator",
+            "displayName": "rgb_ninja",
+            "avatar": { "kind": "generated", "seed": "simulator:29:13" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 39500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -29.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 81 }, "blue": { "players": 23, "pulls": 86 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:40",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:40",
+            "provider": "simulator",
+            "displayName": "nullbyte40",
+            "avatar": { "kind": "generated", "seed": "simulator:29:40" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 39750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -30,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 82 }, "blue": { "players": 23, "pulls": 87 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:37",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:37",
+            "provider": "simulator",
+            "displayName": "syn_flood37",
+            "avatar": { "kind": "generated", "seed": "simulator:29:37" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 40000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -33.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 83 }, "blue": { "players": 23, "pulls": 88 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:29",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:29",
+            "provider": "simulator",
+            "displayName": "sudo_sam29",
+            "avatar": { "kind": "generated", "seed": "simulator:29:29" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "gift",
+          "amount": 4.3,
+          "giftTier": 1,
+          "giftName": "Spark",
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 40250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -36.6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 83 }, "blue": { "players": 23, "pulls": 90 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:17",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:17",
+            "provider": "simulator",
+            "displayName": "syn_flood",
+            "avatar": { "kind": "generated", "seed": "simulator:29:17" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:11",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:11",
+            "provider": "simulator",
+            "displayName": "dark.mode",
+            "avatar": { "kind": "generated", "seed": "simulator:29:11" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 40500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -33.6,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 84 }, "blue": { "players": 23, "pulls": 90 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:2",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:2",
+            "provider": "simulator",
+            "displayName": "zer0day",
+            "avatar": { "kind": "generated", "seed": "simulator:29:2" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 40750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -34.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 84 }, "blue": { "players": 23, "pulls": 91 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:3",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:3",
+            "provider": "simulator",
+            "displayName": "pixel.ghost",
+            "avatar": { "kind": "generated", "seed": "simulator:29:3" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 41000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -38,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 84 }, "blue": { "players": 23, "pulls": 92 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:42",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:42",
+            "provider": "simulator",
+            "displayName": "zer0day42",
+            "avatar": { "kind": "generated", "seed": "simulator:29:42" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 41250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -43.4,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 84 }, "blue": { "players": 23, "pulls": 94 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:11",
+          "via": "gift",
+          "amount": 4.3,
+          "giftTier": 1,
+          "giftName": "Spark",
+          "actor": {
+            "actorId": "simulator:29:11",
+            "provider": "simulator",
+            "displayName": "dark.mode",
+            "avatar": { "kind": "generated", "seed": "simulator:29:11" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:12",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:12",
+            "provider": "simulator",
+            "displayName": "void_ptr",
+            "avatar": { "kind": "generated", "seed": "simulator:29:12" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 41500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -45.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 85 }, "blue": { "players": 23, "pulls": 95 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:20",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:20",
+            "provider": "simulator",
+            "displayName": "nullbyte20",
+            "avatar": { "kind": "generated", "seed": "simulator:29:20" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:15",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:15",
+            "provider": "simulator",
+            "displayName": "cache_miss",
+            "avatar": { "kind": "generated", "seed": "simulator:29:15" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 41750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -47.9,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 85 }, "blue": { "players": 23, "pulls": 96 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 2.2,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 42000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -49,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 85 }, "blue": { "players": 23, "pulls": 97 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:43",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:43",
+            "provider": "simulator",
+            "displayName": "pixel.ghost43",
+            "avatar": { "kind": "generated", "seed": "simulator:29:43" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 42250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -46,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 86 }, "blue": { "players": 23, "pulls": 97 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:4",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:4",
+            "provider": "simulator",
+            "displayName": "hexa_gon",
+            "avatar": { "kind": "generated", "seed": "simulator:29:4" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 42500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -45,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 87 }, "blue": { "players": 23, "pulls": 97 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:8",
+          "via": "comment",
+          "amount": 1,
+          "actor": {
+            "actorId": "simulator:29:8",
+            "provider": "simulator",
+            "displayName": "root_cause",
+            "avatar": { "kind": "generated", "seed": "simulator:29:8" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 42750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -49.3,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 87 }, "blue": { "players": 23, "pulls": 98 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:12",
+          "via": "gift",
+          "amount": 4.3,
+          "giftTier": 1,
+          "giftName": "Heart",
+          "actor": {
+            "actorId": "simulator:29:12",
+            "provider": "simulator",
+            "displayName": "void_ptr",
+            "avatar": { "kind": "generated", "seed": "simulator:29:12" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 43000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -53.7,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 87 }, "blue": { "players": 23, "pulls": 100 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:10",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:10",
+            "provider": "simulator",
+            "displayName": "bit_witch",
+            "avatar": { "kind": "generated", "seed": "simulator:29:10" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:6",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:6",
+            "provider": "simulator",
+            "displayName": "neo_trace",
+            "avatar": { "kind": "generated", "seed": "simulator:29:6" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 43250,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -57,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 87 }, "blue": { "players": 23, "pulls": 101 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:18",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:18",
+            "provider": "simulator",
+            "displayName": "ctrl_alt_del",
+            "avatar": { "kind": "generated", "seed": "simulator:29:18" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 43500,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -55.1,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 88 }, "blue": { "players": 23, "pulls": 102 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "red",
+          "actorId": "simulator:29:34",
+          "via": "comment",
+          "amount": 3,
+          "actor": {
+            "actorId": "simulator:29:34",
+            "provider": "simulator",
+            "displayName": "lag_lord34",
+            "avatar": { "kind": "generated", "seed": "simulator:29:34" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:36",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:36",
+            "provider": "simulator",
+            "displayName": "packet_pat36",
+            "avatar": { "kind": "generated", "seed": "simulator:29:36" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 43750,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "active",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": null
+        },
+        "rope": -59.5,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 88 }, "blue": { "players": 23, "pulls": 104 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:0",
+          "via": "comment",
+          "amount": 3.3,
+          "actor": {
+            "actorId": "simulator:29:0",
+            "provider": "simulator",
+            "displayName": "nullbyte",
+            "avatar": { "kind": "generated", "seed": "simulator:29:0" }
+          }
+        },
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:12",
+          "via": "comment",
+          "amount": 1.1,
+          "actor": {
+            "actorId": "simulator:29:12",
+            "provider": "simulator",
+            "displayName": "void_ptr",
+            "avatar": { "kind": "generated", "seed": "simulator:29:12" }
+          }
+        }
+      ]
+    },
+    {
+      "t": 44000,
+      "state": {
+        "round": {
+          "index": 1,
+          "phase": "ended",
+          "startedAt": 1794938404000,
+          "endsAt": 1794938449000,
+          "winner": "blue"
+        },
+        "rope": -60,
+        "winAt": 60,
+        "gifts": true,
+        "teams": { "red": { "players": 25, "pulls": 88 }, "blue": { "players": 23, "pulls": 105 } }
+      },
+      "effects": [
+        {
+          "type": "tug-of-war.pulled",
+          "teamId": "blue",
+          "actorId": "simulator:29:3",
+          "via": "comment",
+          "amount": 0.5,
+          "actor": {
+            "actorId": "simulator:29:3",
+            "provider": "simulator",
+            "displayName": "pixel.ghost",
+            "avatar": { "kind": "generated", "seed": "simulator:29:3" }
+          }
+        },
+        {
+          "type": "tug-of-war.round_ended",
+          "payload": { "round": 1, "winner": "blue", "rope": -60 }
+        }
+      ]
+    }
+  ]
+}

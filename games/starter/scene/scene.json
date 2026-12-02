@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "teams": {
+    "red": { "label": "Red", "tone": "coral" },
+    "blue": { "label": "Blue", "tone": "cobalt" }
+  },
+  "header": {
+    "score": { "red": "teams.red.pulls", "blue": "teams.blue.pulls", "label": "pulls" },
+    "players": { "red": "teams.red.players", "blue": "teams.blue.players" }
+  },
+  "stage": [
+    {
+      "type": "tug",
+      "label": "First to the line wins",
+      "value": "rope",
+      "limit": "winAt",
+      "positive": "red"
+    }
+  ],
+  "howToPlay": {
+    "steps": [
+      { "say": "RED or BLUE", "does": "type it to join a team" },
+      { "say": "PULL", "does": "type it to pull the rope your way" },
+      { "say": "SEND A GIFT", "does": "a gift pulls much harder" }
+    ],
+    "chips": ["RED", "BLUE", "PULL"]
+  },
+  "giftGuide": {
+    "title": "Gifts pull harder",
+    "rows": [
+      { "gift": "Rose", "coins": 1, "does": "Big pull" },
+      { "gift": "Bigger gifts", "coins": 100, "does": "Bigger pull" },
+      { "gift": "Top gifts", "coins": 1000, "does": "Biggest pull" }
+    ],
+    "note": "One gift pull per player every 10 seconds",
+    "when": "gifts"
+  },
+  "feed": {
+    "lines": {
+      "tug-of-war.joined": "{actor} joined {team}",
+      "tug-of-war.pulled": "{actor} pulled for {team}",
+      "tug-of-war.pulled:gift": "{actor} sent {giftName}: big pull for {team}",
+      "tug-of-war.cheered": "Thanks {actor} for the {giftName}!",
+      "tug-of-war.surged": "{actor} sent {giftName}: {team} pulls double for {amount} s",
+      "tug-of-war.anchored": "{actor} sent {giftName}: an anchor slows the other team for {amount} s"
+    }
+  },
+  "moments": {
+    "roundWon": { "title": "{winner} wins!", "sub": "Round {round}", "draw": "It's a draw!" },
+    "gift": {
+      "effects": ["tug-of-war.pulled"],
+      "title": "{actor} sent {giftName}",
+      "sub": "Big pull for {team}"
+    }
+  },
+  "controls": {
+    "join": true,
+    "buttons": [
+      {
+        "label": "PULL",
+        "send": { "action": "pull" },
+        "cooldown": "pull",
+        "hint": "Tap to pull for your team"
+      }
+    ]
+  }
+}

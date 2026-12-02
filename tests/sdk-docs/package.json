@@ -1,0 +1,23 @@
+{
+  "name": "@platform/sdk-docs-check",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "sync": "node scripts/sync.ts"
+  },
+  "dependencies": {
+    "@games/starter": "workspace:*",
+    "@platform/event-contracts": "workspace:*",
+    "@platform/event-gateway": "workspace:*",
+    "@platform/game-runtime": "workspace:*",
+    "@platform/game-sdk": "workspace:*",
+    "@platform/simulator": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0"
+  }
+}

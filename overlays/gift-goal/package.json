@@ -1,0 +1,25 @@
+{
+  "name": "@overlays/gift-goal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./hosted": "./src/hosted.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "replay": "node sim/replay-cli.ts > scene/replay.json && biome format --write scene/replay.json"
+  },
+  "dependencies": {
+    "@platform/event-contracts": "workspace:*",
+    "@platform/game-sdk": "workspace:*",
+    "@platform/scene-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/event-gateway": "workspace:*",
+    "@platform/game-runtime": "workspace:*",
+    "@platform/simulator": "workspace:*"
+  }
+}

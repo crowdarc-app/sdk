@@ -1,0 +1,9 @@
+packages:
+  - "packages/*"
+  - "games/*"
+  - "overlays/*"
+  - "tests/*"
+
+# Dependency build scripts stay off unless listed as true.
+allowBuilds:
+  esbuild: false

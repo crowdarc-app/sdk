@@ -1,0 +1,1197 @@
+/*
+ * The scene kit's look (ADR-025): the website's "Playroom" (cream, cobalt, coral, mint, butter;
+ * Source Serif for titles, Figtree for everything else), sized for a 1080-wide 9:16 frame that a
+ * phone shows at about a third of its size. No text is smaller than 26 design pixels. Colours come
+ * from apps/web/src/ui/tokens.css when the page loads it (the --ca-* variables), with the same
+ * values as fallbacks so the kit draws correctly on its own.
+ */
+
+.sk-root {
+  --sk-cream: var(--ca-cream, #fef6ec);
+  --sk-sand: var(--ca-sand, #f6eddf);
+  --sk-butter: var(--ca-butter, #f8e7a4);
+  --sk-butter-strong: var(--ca-butter-strong, #f4d96c);
+  --sk-cobalt: var(--ca-cobalt, #254fda);
+  --sk-cobalt-deep: var(--ca-cobalt-deep, #1a3aa8);
+  --sk-coral: var(--ca-coral, #ec6a4c);
+  --sk-mint: var(--ca-mint, #7ccaa6);
+  --sk-ink: var(--ca-ink, #1d2433);
+  --sk-muted: var(--ca-muted, #555b66);
+  --sk-line: var(--ca-line, rgb(29 36 51 / 13%));
+  --sk-serif: var(--ca-serif, "Source Serif 4 Variable", Georgia, "Times New Roman", serif);
+  --sk-sans: var(--ca-sans, "Figtree Variable", "Trebuchet MS", system-ui, sans-serif);
+  --sk-ease: var(--ca-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+  --sk-spring: var(--ca-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+  --sk-shadow: 0 14px 34px rgb(29 36 51 / 10%), inset 0 -5px 0 rgb(29 36 51 / 6%);
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sk-cream);
+  color: var(--sk-ink);
+  font-family: var(--sk-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.sk-root.contained {
+  position: absolute;
+}
+.sk-root[data-transparent] {
+  background: transparent;
+}
+.sk-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+/* ---- tones ----------------------------------------------------------------------------------- */
+.sk-tone-coral {
+  --tone: var(--sk-coral);
+  --tone-deep: #c4492c;
+  --tone-soft: #fbdcd3;
+  --tone-ink: #fff;
+}
+.sk-tone-cobalt {
+  --tone: var(--sk-cobalt);
+  --tone-deep: var(--sk-cobalt-deep);
+  --tone-soft: #d8e0fb;
+  --tone-ink: #fff;
+}
+.sk-tone-mint {
+  --tone: var(--sk-mint);
+  --tone-deep: #3f8c69;
+  --tone-soft: #dbf1e6;
+  --tone-ink: var(--sk-ink);
+}
+.sk-tone-butter {
+  --tone: var(--sk-butter-strong);
+  --tone-deep: #9c7b12;
+  --tone-soft: var(--sk-butter);
+  --tone-ink: var(--sk-ink);
+}
+.sk-tone-ink {
+  --tone: var(--sk-ink);
+  --tone-deep: #0d121c;
+  --tone-soft: #dcdee3;
+  --tone-ink: #fff;
+}
+.sk-ink-coral {
+  color: #c4492c;
+}
+.sk-ink-cobalt {
+  color: var(--sk-cobalt-deep);
+}
+.sk-ink-mint {
+  color: #3f8c69;
+}
+.sk-ink-butter {
+  color: #9c7b12;
+}
+.sk-ink-ink {
+  color: var(--sk-ink);
+}
+
+/* ---- the stage ------------------------------------------------------------------------------- */
+.sk-stage {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: var(--sk-h);
+  padding: var(--sk-top) var(--sk-x) var(--sk-bottom);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sk-stage,
+.sk-stage *,
+.sk-stage *::before,
+.sk-stage *::after {
+  box-sizing: border-box;
+}
+/* Soft clay shapes in the room, behind everything (not over a camera). */
+.sk-root:not([data-transparent]) .sk-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(420px 420px at 0% 18%, rgb(248 231 164 / 70%), transparent 70%),
+    radial-gradient(520px 520px at 100% 62%, rgb(124 202 166 / 30%), transparent 70%),
+    radial-gradient(380px 380px at 12% 96%, rgb(236 106 76 / 14%), transparent 70%);
+}
+
+/* ---- header ---------------------------------------------------------------------------------- */
+.sk-header {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sk-game-name {
+  margin: 0 0 -2px;
+  text-align: center;
+  font: 800 28px / 1 var(--sk-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sk-muted);
+}
+.sk-header-row {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+}
+.sk-team {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 12px 16px;
+  border-radius: 30px;
+  background: var(--tone);
+  color: var(--tone-ink);
+  box-shadow:
+    inset 0 -7px 0 rgb(0 0 0 / 13%),
+    0 12px 26px rgb(29 36 51 / 14%);
+}
+.sk-team-name {
+  font: 800 36px / 1 var(--sk-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sk-team-score {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  /* Never wider than its card, whatever the number (the fit below keeps it readable). */
+  max-width: 100%;
+  overflow: hidden;
+}
+.sk-team-score b {
+  font: 800 80px / 1 var(--sk-sans);
+  font-variant-numeric: tabular-nums;
+}
+.sk-team-score small {
+  font: 700 28px / 1 var(--sk-sans);
+  opacity: 0.85;
+}
+/* Long scores (set by the header for both cards): the unit under the number, smaller numbers. */
+.sk-header-row[data-score-fit] .sk-team-score {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.sk-header-row[data-score-fit="small"] .sk-score-value {
+  font-size: 64px;
+}
+.sk-header-row[data-score-fit="tiny"] .sk-score-value {
+  font-size: 50px;
+}
+.sk-team-players {
+  font: 700 28px / 1.1 var(--sk-sans);
+  opacity: 0.92;
+}
+.sk-clock {
+  flex: 0 0 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: var(--sk-shadow);
+}
+/* A game without two crews (`solo`): the clock alone, centred, a little wider. */
+.sk-header[data-solo] .sk-header-row {
+  justify-content: center;
+}
+.sk-header[data-solo] .sk-clock {
+  flex: 0 0 300px;
+  padding: 14px 0;
+}
+.sk-clock b {
+  font: 800 66px / 1 var(--sk-sans);
+  font-variant-numeric: tabular-nums;
+}
+.sk-clock span {
+  font: 800 26px / 1.1 var(--sk-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sk-muted);
+  /* "Round 1 done" is wider than the clock: two centred lines inside it, never over the teams. */
+  max-width: calc(100% - 20px);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ---- feed ------------------------------------------------------------------------------------ */
+.sk-feed-slot {
+  flex: none;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sk-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sk-feed li {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 34px / 1.2 var(--sk-sans);
+  background: rgb(255 255 255 / 94%);
+  padding: 4px 22px 6px 16px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgb(29 36 51 / 8%);
+  animation: sk-slide 240ms var(--sk-ease);
+}
+.sk-feed li::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  height: 18px;
+  margin: -4px 12px 0 0;
+  border-radius: 50%;
+  background: var(--dot, var(--sk-mint));
+}
+.sk-feed li:nth-child(n + 2) {
+  opacity: 0.74;
+}
+.sk-feed li.gift {
+  background: var(--sk-butter-strong);
+}
+.sk-feed li.hint {
+  background: var(--sk-butter);
+}
+.sk-feed li.hint::before {
+  content: "!";
+  width: 30px;
+  height: 30px;
+  text-align: center;
+  font: 800 24px / 30px var(--sk-sans);
+  color: #fff;
+  background: var(--sk-ink);
+}
+.sk-dot-coral {
+  --dot: var(--sk-coral);
+}
+.sk-dot-cobalt {
+  --dot: var(--sk-cobalt);
+}
+.sk-dot-mint {
+  --dot: var(--sk-mint);
+}
+.sk-dot-butter {
+  --dot: var(--sk-butter-strong);
+}
+.sk-dot-ink {
+  --dot: var(--sk-ink);
+}
+
+/* ---- the middle: feed and widgets, and the cards on top of them ------------------------------ */
+.sk-middle {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sk-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.sk-widgets {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* Shrunk by the kit when a scene's widgets are taller than the room it has (SceneStage). */
+  transform: scale(var(--sk-fit, 1));
+  transform-origin: 50% 50%;
+}
+.sk-widget {
+  background: #fff;
+  border-radius: 34px;
+  padding: 26px 30px 30px;
+  box-shadow: var(--sk-shadow);
+}
+.sk-widgets[data-count="3"] .sk-widget,
+.sk-widgets[data-count="4"] .sk-widget {
+  padding: 16px 24px 20px;
+}
+.sk-widget-label {
+  margin: 0 0 16px;
+  font: 600 42px / 1.1 var(--sk-serif);
+  text-align: center;
+}
+
+/* tug: the rope runs between two end caps, the win lines; the knot shows who is ahead */
+.sk-tug-track {
+  position: relative;
+  height: 124px;
+  border-radius: 62px;
+  background: var(--sk-sand);
+  box-shadow: inset 0 6px 12px rgb(29 36 51 / 8%);
+}
+.sk-tug-end {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 16%;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  overflow: hidden;
+  font: 800 30px / 1 var(--sk-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--tone);
+  color: var(--tone-ink);
+  box-shadow: inset 0 -6px 0 rgb(0 0 0 / 14%);
+}
+.sk-tug-end.left {
+  left: 0;
+  border-radius: 62px 10px 10px 62px;
+  padding-left: 14px;
+}
+.sk-tug-end.right {
+  right: 0;
+  border-radius: 10px 62px 62px 10px;
+  padding-right: 14px;
+}
+.sk-tug-rope {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  height: 28px;
+  margin-top: -14px;
+  border-radius: 14px;
+  background: repeating-linear-gradient(-55deg, #d6b479 0 14px, #b88f52 14px 28px);
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 14%);
+}
+.sk-tug-centre {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  bottom: 12px;
+  width: 8px;
+  margin-left: -4px;
+  border-radius: 4px;
+  background: var(--sk-ink);
+  opacity: 0.22;
+}
+.sk-tug-knot {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 108px;
+  height: 108px;
+  margin: -54px 0 0 -54px;
+  border-radius: 50%;
+  background: var(--sk-butter-strong);
+  border: 10px solid #fff;
+  box-shadow:
+    0 12px 24px rgb(29 36 51 / 26%),
+    inset 0 -8px 0 rgb(0 0 0 / 14%);
+  transition:
+    left 320ms var(--sk-ease),
+    background-color 300ms var(--sk-ease);
+}
+.sk-tug-knot.lead {
+  background: var(--tone);
+}
+.sk-tug-lead {
+  margin: 18px 0 0;
+  text-align: center;
+  font: 600 46px / 1.1 var(--sk-serif);
+}
+.sk-tug-lead b {
+  font: 800 46px / 1 var(--sk-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* lanes */
+.sk-lanes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sk-lane {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) 1fr 130px;
+  align-items: center;
+  gap: 16px;
+}
+.sk-lane-label {
+  font: 700 34px / 1.1 var(--sk-sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sk-lane-track,
+.sk-meter-track,
+.sk-card-track,
+.sk-boss-hp {
+  display: block;
+  height: 46px;
+  border-radius: 23px;
+  background: var(--sk-sand);
+  overflow: hidden;
+  box-shadow: inset 0 4px 8px rgb(29 36 51 / 8%);
+}
+.sk-lane-track i,
+.sk-meter-track i,
+.sk-card-track i,
+.sk-boss-hp i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+  transition: width 320ms var(--sk-ease);
+}
+.sk-lane-value {
+  font: 800 36px / 1 var(--sk-sans);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sk-lanes-list[data-count="6"],
+.sk-lanes-list[data-count="7"],
+.sk-lanes-list[data-count="8"] {
+  gap: 8px;
+}
+.sk-lanes-list[data-count="6"] .sk-lane-track,
+.sk-lanes-list[data-count="7"] .sk-lane-track,
+.sk-lanes-list[data-count="8"] .sk-lane-track {
+  height: 32px;
+}
+.sk-lanes-list[data-count="7"] .sk-lane-label,
+.sk-lanes-list[data-count="8"] .sk-lane-label {
+  font-size: 28px;
+}
+
+/* grid */
+.sk-grid-cells {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.sk-cell {
+  position: relative;
+  overflow: hidden;
+  min-height: 112px;
+  border-radius: 24px;
+  background: var(--sk-sand);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  transition: background-color 300ms var(--sk-ease);
+}
+.sk-cell.owned {
+  background: var(--tone);
+  color: var(--tone-ink);
+}
+.sk-cell-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgb(255 255 255 / 28%);
+}
+.sk-cell-name {
+  position: relative;
+  font: 800 30px / 1 var(--sk-sans);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sk-cell-value {
+  position: relative;
+  font: 700 28px / 1 var(--sk-sans);
+}
+
+/* meter */
+.sk-meter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.sk-meter .sk-widget-label {
+  margin: 0;
+  text-align: left;
+}
+.sk-meter-value {
+  font: 800 38px / 1 var(--sk-sans);
+  font-variant-numeric: tabular-nums;
+}
+.sk-meter-track {
+  height: 60px;
+  border-radius: 30px;
+}
+
+/* bars */
+.sk-bars-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 300px;
+  display: flex;
+  gap: 20px;
+}
+.sk-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.sk-bar-value {
+  font: 800 40px / 1 var(--sk-sans);
+  font-variant-numeric: tabular-nums;
+}
+.sk-bar-track {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 150px;
+  border-radius: 24px;
+  background: var(--sk-sand);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.sk-bar-track i {
+  display: block;
+  width: 100%;
+  border-radius: 24px;
+  background: var(--tone);
+  transition: height 320ms var(--sk-ease);
+}
+.sk-bar-label {
+  font: 700 30px / 1.1 var(--sk-sans);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* boss */
+.sk-boss-body {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.sk-boss-art {
+  flex: none;
+  width: 260px;
+  height: 260px;
+  display: block;
+}
+.sk-boss-art svg {
+  width: 100%;
+  height: 100%;
+}
+.sk-boss-art.hit {
+  animation: sk-shake 320ms var(--sk-ease);
+}
+.sk-boss-art.down {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.sk-boss-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sk-boss-name {
+  font: 600 52px / 1.05 var(--sk-serif);
+}
+.sk-boss-hp {
+  height: 56px;
+}
+.sk-boss-hp i {
+  background: var(--sk-mint);
+}
+.sk-boss-hp i[data-low] {
+  background: var(--sk-coral);
+}
+.sk-boss-numbers {
+  font: 800 34px / 1 var(--sk-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* counter */
+.sk-counter-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 16px;
+}
+.sk-count {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 10px;
+  border-radius: 26px;
+  background: var(--tone-soft);
+}
+.sk-count b {
+  font: 800 84px / 1 var(--sk-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--tone-deep);
+}
+.sk-count span {
+  font: 700 28px / 1.1 var(--sk-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* cards */
+.sk-cards-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.sk-cards-row[data-count="3"],
+.sk-cards-row[data-count="5"],
+.sk-cards-row[data-count="6"] {
+  grid-template-columns: repeat(3, 1fr);
+}
+.sk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px 20px;
+  border-radius: 26px;
+  background: var(--tone-soft);
+  border: 5px solid transparent;
+  transition: border-color 300ms var(--sk-ease);
+}
+.sk-card.lead {
+  border-color: var(--tone);
+  box-shadow: 0 10px 24px rgb(29 36 51 / 14%);
+}
+.sk-card-label {
+  font: 800 32px / 1.1 var(--sk-sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sk-card-value {
+  font: 800 64px / 1 var(--sk-sans);
+  color: var(--tone-deep);
+  font-variant-numeric: tabular-nums;
+}
+.sk-card-track {
+  height: 22px;
+  background: rgb(255 255 255 / 70%);
+}
+
+/* ---- cards on top: needs players, how to play, moments --------------------------------------- */
+.sk-needs {
+  flex: none;
+  white-space: nowrap;
+  font: 800 34px / 1 var(--sk-sans);
+  padding: 10px 26px 12px;
+  border-radius: 999px;
+  background: var(--tone);
+  color: var(--tone-ink);
+  box-shadow: 0 8px 20px rgb(29 36 51 / 18%);
+  animation: sk-pulse 1.6s ease-in-out infinite;
+}
+.sk-coach {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 3;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 34px 36px 38px;
+  border-radius: 38px;
+  background: var(--sk-ink);
+  color: #fff;
+  box-shadow: 0 26px 60px rgb(29 36 51 / 34%);
+  animation: sk-pop 420ms var(--sk-spring);
+}
+.sk-kicker {
+  font: 800 28px / 1 var(--sk-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sk-butter);
+}
+.sk-coach-title {
+  font: 600 80px / 1 var(--sk-serif);
+}
+.sk-coach-title em {
+  font-style: italic;
+  color: var(--sk-butter-strong);
+}
+.sk-coach-teams {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+.sk-coach-team {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 12px;
+  border-radius: 26px;
+  background: var(--tone);
+  color: var(--tone-ink);
+  box-shadow: inset 0 -6px 0 rgb(0 0 0 / 14%);
+}
+.sk-coach-team b {
+  font: 800 52px / 1 var(--sk-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.sk-coach-team small {
+  font: 700 30px / 1 var(--sk-sans);
+}
+.sk-coach-note {
+  font: 600 36px / 1.25 var(--sk-sans);
+  text-align: center;
+}
+.sk-coach-note b {
+  color: var(--sk-butter-strong);
+}
+.sk-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  counter-reset: sk-step;
+}
+.sk-steps li {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  column-gap: 20px;
+  align-items: center;
+  counter-increment: sk-step;
+}
+.sk-steps li::before {
+  content: counter(sk-step);
+  grid-row: span 2;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 38px / 1 var(--sk-sans);
+  background: var(--sk-butter-strong);
+  color: var(--sk-ink);
+}
+.sk-steps b {
+  font: 800 46px / 1.05 var(--sk-sans);
+  letter-spacing: 0.02em;
+}
+.sk-steps span {
+  font: 600 32px / 1.2 var(--sk-sans);
+  color: rgb(255 255 255 / 82%);
+}
+
+.sk-moment {
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  top: 50%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 34px 38px;
+  text-align: center;
+  border-radius: 42px;
+  background: var(--tone);
+  color: var(--tone-ink);
+  box-shadow:
+    0 30px 70px rgb(29 36 51 / 34%),
+    inset 0 -9px 0 rgb(0 0 0 / 14%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.6);
+  transition:
+    opacity 260ms var(--sk-ease),
+    transform 440ms var(--sk-spring);
+}
+.sk-moment:empty {
+  display: none;
+}
+.sk-moment.show {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+.sk-moment.calm,
+.sk-moment.calm.show {
+  transform: translateY(-50%);
+}
+.sk-moment-kicker {
+  font: 800 28px / 1 var(--sk-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.86;
+}
+.sk-moment-title {
+  max-width: 100%;
+  font: 600 96px / 1 var(--sk-serif);
+  overflow-wrap: anywhere;
+}
+.sk-moment[data-kind="gift"] .sk-moment-title {
+  font-size: 66px;
+}
+.sk-moment-sub {
+  font: 700 38px / 1.2 var(--sk-sans);
+}
+.sk-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.sk-confetti i {
+  position: absolute;
+  top: 40%;
+  left: calc(var(--i) * 7% + 2%);
+  width: 20px;
+  height: 34px;
+  border-radius: 7px;
+  background: var(--sk-butter-strong);
+  animation: sk-burst 1.4s var(--sk-ease) forwards;
+  animation-delay: calc(var(--i) * 25ms);
+}
+.sk-confetti i:nth-child(3n) {
+  background: var(--sk-mint);
+}
+.sk-confetti i:nth-child(3n + 1) {
+  background: #fff;
+}
+
+/* ---- bottom: gift guide or leaderboard, and the commands ------------------------------------- */
+.sk-bottom {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sk-panel {
+  background: #fff;
+  border-radius: 30px;
+  padding: 16px 22px 18px;
+  box-shadow: var(--sk-shadow);
+  animation: sk-in 300ms var(--sk-ease);
+}
+.sk-panel h3 {
+  margin: 0 0 10px;
+  font: 600 36px / 1.1 var(--sk-serif);
+  text-align: center;
+}
+.sk-gifts h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 16px;
+}
+.sk-gifts h3 small {
+  font: 600 26px / 1.2 var(--sk-sans);
+  color: var(--sk-muted);
+}
+.sk-gifts ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 12px;
+}
+.sk-gifts li {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 12px;
+  border-radius: 22px;
+  background: var(--sk-sand);
+}
+.sk-coins {
+  flex: none;
+  display: inline-block;
+  font: 800 26px / 1 var(--sk-sans);
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  background: var(--sk-butter-strong);
+}
+.sk-coins::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin: 0 6px -1px 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 4px #c9a630;
+}
+/* The coins and the gift's name share a line when they fit; the name goes under them if not. */
+.sk-gift-name {
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  font: 700 28px / 1.1 var(--sk-sans);
+}
+.sk-gift-label {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sk-gifts b {
+  font: 800 32px / 1.1 var(--sk-sans);
+}
+.sk-board ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sk-board li {
+  display: grid;
+  grid-template-columns: 44px 52px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  font: 700 32px / 1 var(--sk-sans);
+}
+.sk-rank {
+  text-align: center;
+  font-weight: 800;
+  color: var(--sk-muted);
+}
+.sk-initial {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sk-butter);
+  font: 800 28px / 1 var(--sk-sans);
+}
+.sk-board-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 30px;
+  background: var(--sk-ink);
+  color: #fff;
+}
+.sk-chips-label {
+  font: 800 28px / 1 var(--sk-sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sk-butter);
+  margin-right: 4px;
+}
+.sk-chip {
+  font: 800 40px / 1 var(--sk-sans);
+  letter-spacing: 0.04em;
+  padding: 10px 24px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sk-ink);
+}
+.sk-chip.team {
+  background: var(--tone);
+  color: var(--tone-ink);
+}
+
+/* ---- the player page's buttons, notices, guides ---------------------------------------------- */
+.sk-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 0 var(--sk-x) 44px;
+}
+.sk-notice {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--sk-top) + 240px);
+  z-index: 8;
+  transform: translateX(-50%);
+  max-width: calc(100% - 2 * var(--sk-x));
+  padding: 14px 30px;
+  border-radius: 999px;
+  background: var(--sk-ink);
+  color: #fff;
+  font: 700 32px / 1.25 var(--sk-sans);
+  text-align: center;
+}
+.sk-notice.bad {
+  width: calc(100% - 2 * var(--sk-x));
+  border-radius: 30px;
+  background: var(--sk-coral);
+}
+.sk-guides i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  font: 700 28px / 1 var(--sk-sans);
+  color: #fff;
+  background: rgb(29 36 51 / 36%);
+  outline: 3px dashed rgb(255 255 255 / 70%);
+  outline-offset: -3px;
+}
+.sk-guides .top {
+  top: 0;
+  height: 240px;
+}
+.sk-guides .bottom {
+  bottom: 0;
+  height: 640px;
+}
+
+/* ---- denser stages: more widgets, smaller type (never under 26 px) ---------------------------- */
+.sk-widgets[data-count="3"] .sk-widget-label,
+.sk-widgets[data-count="4"] .sk-widget-label {
+  font-size: 34px;
+  margin-bottom: 10px;
+}
+.sk-counter-row[data-count="4"] .sk-count b {
+  font-size: 60px;
+}
+
+/* ---- motion ---------------------------------------------------------------------------------- */
+@keyframes sk-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes sk-slide {
+  from {
+    transform: translateX(-24px);
+  }
+}
+@keyframes sk-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.85);
+  }
+}
+@keyframes sk-pulse {
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes sk-shake {
+  20% {
+    transform: translateX(-14px) rotate(-3deg);
+  }
+  45% {
+    transform: translateX(12px) rotate(2deg);
+  }
+  70% {
+    transform: translateX(-6px);
+  }
+}
+@keyframes sk-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc((var(--i) - 7) * 22px), -420px) rotate(calc(var(--i) * 60deg));
+  }
+}
+
+/* Calm mode (plan §12.3), and viewers who asked for less motion: no shaking, no bursts, no pulses,
+   slower and quieter changes. */
+.sk-stage[data-calm] *,
+.sk-stage[data-calm] *::before {
+  animation: none;
+}
+.sk-stage[data-calm] .sk-tug-knot {
+  transition-duration: 700ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-stage:where(:not([data-preview-full-motion] *)) *,
+  .sk-stage:where(:not([data-preview-full-motion] *)) *::before {
+    animation: none;
+    transition-duration: 1ms;
+  }
+}
