@@ -1,6 +1,8 @@
 import {
   type GameEffect,
   GameEffectSchema,
+  GiftGuideRowSchema,
+  MAX_GIFT_RULES,
   type SessionStatus,
   SessionStatusSchema,
 } from '@platform/event-contracts';
@@ -36,6 +38,8 @@ export const ReplaySchema = z
       seed: z.number().int().min(0),
       viewers: z.number().int().min(1).max(5_000),
       eventsPerSecond: z.number().min(0).max(500),
+      /** Resolved guide at recording time. An empty guide deliberately hides the defaults. */
+      giftGuide: z.array(GiftGuideRowSchema).max(MAX_GIFT_RULES).optional(),
       settings: z.record(z.string(), z.unknown()),
     }),
     durationMs: z.number().int().min(1_000).max(MAX_REPLAY_MS),
