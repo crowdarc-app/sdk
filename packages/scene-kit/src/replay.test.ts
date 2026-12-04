@@ -17,6 +17,30 @@ const replay = (): Replay =>
   });
 
 describe('ReplaySchema', () => {
+  it('preserves a recorded gift guide, including an explicitly empty guide', () => {
+    const r = replay();
+    const row = {
+      when: '10–99 coins',
+      coins: 10,
+      coinsTo: 99,
+      action: 'priority',
+      does: 'Ring the bell',
+      amount: 1,
+      size: 'medium',
+    };
+    for (const giftGuide of [[], [row]]) {
+      const parsed = ReplaySchema.parse({ ...r, recorded: { ...r.recorded, giftGuide } });
+      expect(parsed.recorded.giftGuide).toEqual(giftGuide);
+    }
+    expect(r.recorded.giftGuide).toBeUndefined();
+    expect(
+      ReplaySchema.safeParse({
+        ...r,
+        recorded: { ...r.recorded, giftGuide: [{ does: 'invalid' }] },
+      }).success,
+    ).toBe(false);
+  });
+
   it('needs a first frame at 0 with the state and status', () => {
     const r = replay();
     expect(ReplaySchema.safeParse({ ...r, frames: [{ t: 0, state: {} }] }).success).toBe(false);

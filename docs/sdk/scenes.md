@@ -288,6 +288,8 @@ fails when your rules change until you record it again; the server refuses a rep
 another version of the game. Pick a seed whose round is worth watching: both sides ahead at some
 point, a few gifts, a winner.
 
+A configurable preview can run the game with the host's draft settings and record its actual state and effects. Set `recorded.settings` to the values used for that simulation. To show the same gift instructions as the match, pass the result of `giftGuide(rules, actions)` in the optional `recorded.giftGuide` field. An empty array hides the guide. Older replays omit the field and use the scene's default guide. Camera placement and audio mixing belong to the presentation and can change as the same round plays.
+
 ## Hooking it up
 
 Today games are hosted by the platform, so the last step is the platform's: the game's hosted entry
