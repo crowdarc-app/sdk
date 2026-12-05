@@ -17,6 +17,9 @@ by file.
 - A gift pulls 4, 6 or 8 by tier (1, 100 and 1,000 coins and up per unit), never more, and at most
   one gift per player counts every 10 seconds. A gift sent sooner is thanked on screen and adds
   nothing. With gifts switched off, everything else works the same.
+- On the stream the scene kit draws the gift guide from the match's rows, and none when the
+  creator turns "Show gift guide on screen" off: the game needs no code for it, and its gifts
+  keep working the same.
 - On the website and in the app, the same two moves are buttons (`{ action: 'join', team }` and
   `{ action: 'pull' }` as `web.action` payloads).
 - Likes, follows, shares and ordinary chat do nothing.

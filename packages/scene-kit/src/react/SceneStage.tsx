@@ -63,6 +63,8 @@ export interface SceneStageProps {
   version?: number;
   /** How long the how-to-play card stays when a round opens (default 12 s; shorter in a replay). */
   howToPlayMs?: number;
+  /** Optional game-owned playfield inside the shared safe area. */
+  playfield?: ReactNode;
   /** Anything else on top (a replay's label). */
   children?: ReactNode;
 }
@@ -139,19 +141,21 @@ export function SceneStage(props: SceneStageProps) {
           )}
         </div>
         <main className="sk-main" ref={main}>
-          <div className="sk-widgets" data-count={scene.stage.length} ref={widgets}>
-            {scene.stage.map((w, i) => (
-              <SceneWidget
-                // biome-ignore lint/suspicious/noArrayIndexKey: a scene's stage is fixed
-                key={i}
-                widget={w}
-                state={state}
-                teams={teams}
-                calm={calm}
-                hits={props.hits ?? 0}
-              />
-            ))}
-          </div>
+          {props.playfield ?? (
+            <div className="sk-widgets" data-count={scene.stage.length} ref={widgets}>
+              {scene.stage.map((w, i) => (
+                <SceneWidget
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a scene's stage is fixed
+                  key={i}
+                  widget={w}
+                  state={state}
+                  teams={teams}
+                  calm={calm}
+                  hits={props.hits ?? 0}
+                />
+              ))}
+            </div>
+          )}
         </main>
         <Coach card={card} scene={scene} teams={teams} counts={counts} />
         <MomentBanner key={props.moment?.id ?? 0} moment={props.moment} teams={teams} calm={calm} />

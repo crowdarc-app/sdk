@@ -5,6 +5,7 @@ export * from './effects.ts';
 export * from './game-action.ts';
 export * from './gift.ts';
 export * from './gift-catalog.ts';
+export * from './gift-guide.ts';
 export * from './gift-rules.ts';
 export * from './host-camera.ts';
 export * from './live-event.ts';

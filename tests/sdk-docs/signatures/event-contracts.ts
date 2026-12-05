@@ -515,6 +515,43 @@ export type _resolveGift = Expect<Equal<typeof resolveGift, typeof C.resolveGift
 export type _giftGuide = Expect<Equal<typeof giftGuide, typeof C.giftGuide>>;
 export type _giftRulesOf = Expect<Equal<typeof giftRulesOf, typeof C.giftRulesOf>>;
 
+// #region gift-guide
+/**
+ * "Show gift guide on screen": a toggle the platform adds to every game's form (key
+ * `showGiftGuide`, on by default, in the gift rules' group). Off, `session.settings.giftGuide` is
+ * an empty list: draw no gift guide. The gifts themselves keep working exactly as their rules say.
+ */
+declare const giftGuideSetting: ToggleSetting;
+/** A form with the switch added (a game that already owns `showGiftGuide` keeps its field). */
+declare function withGiftGuideSetting(fields: readonly Setting[]): Setting[];
+/** The switch's key in this form, or undefined when the form has none. */
+declare function giftGuideFieldKey(fields: readonly Setting[]): string | undefined;
+/** Whether the stream shows the gift guide with these values: on unless turned off. */
+declare function showsGiftGuide(
+  values: Readonly<Record<string, unknown>>,
+  fields?: readonly Setting[],
+): boolean;
+// #endregion gift-guide
+export type _giftGuideSetting = Expect<Same<typeof giftGuideSetting, typeof C.giftGuideSetting>>;
+export type _withGiftGuideSetting = Expect<
+  Same<Parameters<typeof withGiftGuideSetting>, Parameters<typeof C.withGiftGuideSetting>>
+>;
+export type _withGiftGuideSettingOut = Expect<
+  Same<ReturnType<typeof withGiftGuideSetting>, ReturnType<typeof C.withGiftGuideSetting>>
+>;
+export type _giftGuideFieldKey = Expect<
+  Same<Parameters<typeof giftGuideFieldKey>, Parameters<typeof C.giftGuideFieldKey>>
+>;
+export type _giftGuideFieldKeyOut = Expect<
+  Equal<ReturnType<typeof giftGuideFieldKey>, ReturnType<typeof C.giftGuideFieldKey>>
+>;
+export type _showsGiftGuide = Expect<
+  Same<Parameters<typeof showsGiftGuide>, Parameters<typeof C.showsGiftGuide>>
+>;
+export type _showsGiftGuideOut = Expect<
+  Equal<ReturnType<typeof showsGiftGuide>, ReturnType<typeof C.showsGiftGuide>>
+>;
+
 // #region capabilities
 /** The manifest fields the capability functions read. */
 type CapabilityFields = Pick<

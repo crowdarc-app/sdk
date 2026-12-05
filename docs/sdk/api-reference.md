@@ -894,6 +894,40 @@ for generated games). Also: `clampGiftAmount`, `describeGiftWhen`, `describeGift
 `GiftsSettingSchema`, `GiftSizeSchema`. Limits: `MAX_GIFT_RULES` (24), `MAX_GIFT_ACTIONS` (12),
 `MAX_GIFT_COINS`, `GIFT_NAME_MAX` (40), `GIFT_CAPTION_MAX` (36), and `GIFT_THANKS` (`'thanks'`).
 
+#### The gift guide switch: `giftGuideSetting`, `showsGiftGuide`
+
+Every game's form gets one more platform setting, "Show gift guide on screen" (`showGiftGuide`, a
+toggle, on by default), next to its gift rules. Many creators show gift goals with TikTok's own
+LIVE tools and want the actions without the legend. Off, the platform sends
+`session.settings.giftGuide` as an **empty list**, and an empty list means: draw no gift guide.
+Nothing else changes: gifts still resolve through the rules, score, show their moments and effects,
+and count in the end-of-LIVE summary. The switch changes a match that is already on at once.
+
+<!-- snippet: tests/sdk-docs/signatures/event-contracts.ts#gift-guide -->
+```ts
+/**
+ * "Show gift guide on screen": a toggle the platform adds to every game's form (key
+ * `showGiftGuide`, on by default, in the gift rules' group). Off, `session.settings.giftGuide` is
+ * an empty list: draw no gift guide. The gifts themselves keep working exactly as their rules say.
+ */
+declare const giftGuideSetting: ToggleSetting;
+/** A form with the switch added (a game that already owns `showGiftGuide` keeps its field). */
+declare function withGiftGuideSetting(fields: readonly Setting[]): Setting[];
+/** The switch's key in this form, or undefined when the form has none. */
+declare function giftGuideFieldKey(fields: readonly Setting[]): string | undefined;
+/** Whether the stream shows the gift guide with these values: on unless turned off. */
+declare function showsGiftGuide(
+  values: Readonly<Record<string, unknown>>,
+  fields?: readonly Setting[],
+): boolean;
+```
+
+Your game does not need to read the switch (a built-in game's `create(values)` does not even
+receive it). The scene kit hides its gift guide on its own (`guideOn` reads the empty list). If
+your game ever draws a gift list itself, draw it only when the rows it gets are not empty, and
+never list gifts in how-to-play steps or notes. Also in `@platform/game-sdk`: `giftGuideSetting`,
+`showsGiftGuide`. The platform's form uses `withGiftGuideSetting` and `giftGuideFieldKey`.
+
 `GIFT_CATALOG` lists common TikTok gifts (`CatalogGift`: `id`, `name`, `coins` per unit, as of
 November 2026; names and values only, no pictures) for the editor. Only Rose carries TikTok's own
 id (5655); the others have a `catalog:` id, so their rules match the LIVE's gift by name. A coin

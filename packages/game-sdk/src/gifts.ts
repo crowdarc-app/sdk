@@ -9,8 +9,10 @@ export {
   type GiftRule,
   type GiftSize,
   giftGuide,
+  giftGuideSetting,
   giftRulesOf,
   MAX_GIFT_RULES,
   type ResolvedGift,
   resolveGift,
+  showsGiftGuide,
 } from '@platform/event-contracts';

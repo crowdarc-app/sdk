@@ -168,7 +168,9 @@ export const SessionSettingsMessageSchema = z.strictObject({
   calm: z.boolean(),
   /**
    * What gifts do in this match, from the creator's gift rules (ADR-034, `giftGuide`): the rows
-   * the stream's gift guide draws. Absent when the game has no `gifts` setting.
+   * the stream's gift guide draws. Absent when the game has no `gifts` setting. An empty list:
+   * draw no gift guide (the creator turned "Show gift guide on screen" off, or no gift does
+   * anything); the gifts themselves still work.
    */
   giftGuide: z.array(GiftGuideRowSchema).max(MAX_GIFT_RULES).optional(),
 });
@@ -259,6 +261,8 @@ export const ResyncRequestMessageSchema = z.strictObject({
 export const ClientViewMessageSchema = z.strictObject({
   type: z.literal('client.view'),
   ...base,
+  /** Browser LIVE also draws this view while composing its preview. */
+  browserLive: z.literal(true).optional(),
   /** Device pixels the 1080 × 1920 design frame covers. */
   frameWidth: z.number().int().min(0).max(20_000),
   frameHeight: z.number().int().min(0).max(20_000),
