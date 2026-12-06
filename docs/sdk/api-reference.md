@@ -950,6 +950,12 @@ your game ever draws a gift list itself, draw it only when the rows it gets are 
 never list gifts in how-to-play steps or notes. Also in `@platform/game-sdk`: `giftGuideSetting`,
 `showsGiftGuide`. The platform's form uses `withGiftGuideSetting` and `giftGuideFieldKey`.
 
+A stream overlay's form gets no switch from the platform: most overlays draw no list of which gift
+does what (a gift's own alert or reaction is not a guide). An overlay that does list its gifts on
+screen puts the same setting in its own fields, after its gift rules
+(`{ ...giftGuideSetting, group: 'Stage lighting' }`), and its page draws no list while the
+`giftGuide` it gets is an empty list. The live switch and the empty list then work as for a game.
+
 `GIFT_CATALOG` lists common TikTok gifts (`CatalogGift`: `id`, `name`, `coins` per unit, as of
 November 2026; names and values only, no pictures) for the editor. Only Rose carries TikTok's own
 id (5655); the others have a `catalog:` id, so their rules match the LIVE's gift by name. A coin
