@@ -306,6 +306,28 @@ Use `top` to list the leaders, `entryOf` to find a viewer, and `resetRound` when
 enabled, the round entries. `restore` uses the board's configured time zone to reload daily wins
 for the current day.
 
+### Steering: `SteerStream`, `steerBatchSchema`, `STEER_LIMITS`
+
+For a game the creator plays from the web in real time (in CrowdArc's FânFest the creator walks a
+meadow and mows it).
+The creator's page samples its controls every frame and sends them as ordinary creator actions
+(`POST /api/v1/sessions/:id/control`, rate-limited per session); the reducer replays the samples,
+so the state stays deterministic and a replay or reconnect needs nothing else.
+
+- `SteerSample` is `[dtMs, moveX, moveY, yaw, pitch, buttons]`; `SteerBatch` is `{ seq, samples }`.
+  `seq` grows by one per batch; a reducer ignores a batch at or below the last one it applied.
+- `STEER_LIMITS`: at most 24 samples a batch, 100 ms a sample, 800 ms a batch, yaw within ±π
+  (`wrapAngle`), pitch within ±1.4, 8 button bits. `steerBatchSchema` checks all of them: use it
+  in `validateAction` and in the hosted game's `creatorActions`.
+- `SteerStream` on the page, made with `SteerStreamOptions` (`send(batch)`, a promise the page
+  resolves when the server accepted the batch; `intervalMs`, default 120; `now`). Call
+  `sample(dtMs, input)` every frame with a `SteerInput` (`moveX`, `moveY`, `yaw`, `pitch`,
+  `buttons`): it clamps and rounds with `steerRound`, splits long frames, and queues nothing while
+  the host stands still. `flush()` sends what is queued now (one batch in flight at most; what
+  builds up meanwhile goes in the next). `lastSeq` is the last batch number sent, `failing` the
+  batches refused or lost in a row, `pending(appliedSeq)` the samples the state has not applied yet
+  (replay them over the state's host for prediction), and `reset()` starts a new round.
+
 ---
 
 ## `@platform/event-contracts`
@@ -1106,6 +1128,8 @@ type ServerMessageType =
 Game broadcasts receive `session.camera` on connect and resync. Its `camera` value follows `HostCameraSchema`. The `HostCamera` and `CameraRect` types and the pure `hostCameraRect`, `placeHostCamera` and `defaultHostCamera` helpers are available to native and builder SDK games. The event contracts package also exports `hostCameraFields` for the Studio form, `withHostCamera` to add it without overwriting game-owned fields, and `readHostCamera` to resolve validated settings. Form editors can look up a collision-safe key with `hostCameraFieldKey`, iterate `hostCameraProperties`, and merge `hostCameraLayoutValues` into a game’s existing settings on release. See [Host camera](scenes.md#host-camera) for source and composition details.
 
 Game broadcasts receive `session.audio` after a snapshot. Its `BroadcastSettings` value is validated by `BroadcastSettingsSchema`. The `language` field uses `BroadcastLanguage` (`ro` or `en`). The `soundEffects` and `giftVoice` switches operate independently. `defaultBroadcast` selects Romanian with both channels on. Use `broadcastSettings` to fill missing preferences from a settings object and `broadcastFields` for their host form definitions. A `session.gift` receipt carries the gift name once even if the game emits several effects.
+
+Two optional levels sit beside the switches: `effectsVolume` (the game's sounds) and `voiceVolume` (the spoken thank-yous), each 0..1 in `BroadcastSettings`. An absent level means 1, today's loudness, so settings saved before the levels existed sound the same. The platform adds them to every game's form as 0–100 % sliders (`broadcastLevelFields`, steps of 5 %, default 100 %), each right after its switch (`broadcastFormFields` is the whole ordered list); `broadcastSettings` reads those percentages, clamps them and returns shares, leaving a level out at 100 %. `broadcastLevel` (`broadcastLevel(settings, 'effects' | 'voice')`) gives the share to apply, and `broadcastLevelPercent` the same level as the form's 0–100 value. The platform's players apply the effects level to the game's sounds and the voice level to the thank-yous, under the page's own volume and mute.
 
 Schemas: `SessionStatusSchema`, `StatePatchOpSchema`, `ServerMessageSchema` (and one per message,
 below). `diffState` skips unchanged branches by reference, which is why reducers must copy on

@@ -12,4 +12,5 @@ export * from './define-game.ts';
 export * from './gifts.ts';
 export * from './rng.ts';
 export * from './standing-board.ts';
+export * from './steer.ts';
 export * from './types.ts';
