@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { competitionFormatOf, competitionSetting } from './competition.ts';
 import { GameManifestSchema } from './manifest.ts';
 import { NameFilter } from './name-filter.ts';
 import {
@@ -199,7 +200,12 @@ describe('validateSettings', () => {
 
   it('refuses values out of range or off the step, in plain words', () => {
     expect(problems({ roundSec: 120 })).toEqual([
-      { key: 'roundSec', message: '“Round length” must be between 3 minutes and 30 minutes.' },
+      {
+        key: 'roundSec',
+        message: '“Round length” must be between 3 minutes and 30 minutes.',
+        code: 'duration_range',
+        values: { label: 'Round length', min: 180, max: 1_800 },
+      },
     ]);
     expect(problems({ roundSec: 1_860 })[0]?.message).toMatch(/between 3 minutes and 30 minutes/);
     expect(problems({ roundSec: 190 })[0]?.message).toBe(
@@ -227,7 +233,12 @@ describe('validateSettings', () => {
 
   it('refuses a setting the game does not have', () => {
     expect(problems({ roundSec: 300, roundMinutes: 5 })).toEqual([
-      { key: 'roundMinutes', message: 'This game has no setting called “roundMinutes”.' },
+      {
+        key: 'roundMinutes',
+        message: 'This game has no setting called “roundMinutes”.',
+        code: 'unknown_setting',
+        values: { key: 'roundMinutes' },
+      },
     ]);
     // An inherited name is not a setting either.
     expect(problems(JSON.parse('{"__proto__": 1}'))[0]?.key).toBe('__proto__');
@@ -241,7 +252,7 @@ describe('validateSettings', () => {
   it('refuses input that is not a list of names and values', () => {
     for (const input of [[], 'roundSec=300', 7, true])
       expect(problems(input)).toEqual([
-        { key: '', message: 'Settings must be a list of names and values.' },
+        { key: '', message: 'Settings must be a list of names and values.', code: 'not_settings' },
       ]);
   });
 
@@ -344,4 +355,22 @@ describe('formatDuration', () => {
   ])('%i s is %s', (sec, words) => {
     expect(formatDuration(sec)).toBe(words);
   });
+});
+
+it('validates an opted-in competition field and keeps the configured fallback for old settings', () => {
+  const field = competitionSetting({
+    group: 'Rules',
+    soloHelp: 'Individual wins',
+    teamsHelp: 'Team wins',
+    default: 'teams',
+  });
+  expect(SettingsSpecSchema.safeParse({ fields: [field] }).success).toBe(true);
+  for (const invalid of [
+    { ...field, key: 'side' },
+    { ...field, options: field.options.slice(1) },
+  ]) {
+    expect(SettingsSpecSchema.safeParse({ fields: [invalid] }).success).toBe(false);
+  }
+  expect(competitionFormatOf({}, 'teams')).toBe('teams');
+  expect(competitionFormatOf({ mode: 'obsolete' })).toBe('solo');
 });

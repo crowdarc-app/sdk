@@ -1,6 +1,8 @@
 export * from './broadcast-audio.ts';
+export * from './chat-commands.ts';
 export * from './common.ts';
 export * from './compatibility.ts';
+export * from './competition.ts';
 export * from './effects.ts';
 export * from './game-action.ts';
 export * from './gift.ts';
@@ -16,4 +18,5 @@ export * from './patch.ts';
 export * from './profile.ts';
 export * from './protocol.ts';
 export * from './provider.ts';
+export * from './round-length.ts';
 export * from './settings.ts';

@@ -8,11 +8,13 @@ import {
   itemsOf,
   num,
   resolve,
+  type SceneLang,
   share,
   str,
   type View,
 } from '../bind.ts';
 import type { SceneSpec, Tone, Widget, WidgetOf } from '../spec.ts';
+import { useSceneLang } from './lang.ts';
 
 /**
  * The widgets a scene can place on its stage. Each reads the state only through the scene's paths
@@ -31,7 +33,8 @@ export interface WidgetProps<T extends Widget['type']> {
   hits?: number;
 }
 
-const fmt = (n: number | null) => (n === null ? '–' : formatValue(n, null));
+const fmt = (n: number | null, lang: SceneLang) =>
+  n === null ? '–' : formatValue(n, null, undefined, lang);
 
 /** The tone a team, an explicit tone, or nothing gives. */
 function toneOf(teams: Teams, team: TeamId | null | undefined, tone?: Tone): Tone {
@@ -53,7 +56,8 @@ function Frame({
   teams: Teams;
   children: ReactNode;
 }) {
-  const title = label ? fill(label, state, teams) : '';
+  const lang = useSceneLang();
+  const title = label ? fill(label, state, teams, lang) : '';
   return (
     <section className={`sk-widget sk-${kind}`} data-widget={kind}>
       {title && <h2 className="sk-widget-label">{title}</h2>}
@@ -69,6 +73,7 @@ const KNOT_FROM = 17;
 const KNOT_SPAN = 0.66;
 
 export function Tug({ widget, state, teams }: WidgetProps<'tug'>) {
+  const lang = useSceneLang();
   const value = num(state, widget.value) ?? 0;
   const limit = Math.max(1e-9, Math.abs(num(state, widget.limit) ?? 1));
   // Red is drawn left. A positive value favours `positive`: towards its side.
@@ -93,9 +98,11 @@ export function Tug({ widget, state, teams }: WidgetProps<'tug'>) {
       <p className="sk-tug-lead" data-leader={leader ?? 'none'}>
         {leader ? (
           <>
-            <b className={`sk-ink-${teams[leader].tone}`}>{teams[leader].label}</b> leads by{' '}
-            {formatValue(gap, null)}
+            <b className={`sk-ink-${teams[leader].tone}`}>{teams[leader].label}</b>{' '}
+            {lang === 'ro' ? 'conduce cu' : 'leads by'} {formatValue(gap, null, teams, lang)}
           </>
+        ) : lang === 'ro' ? (
+          'La egalitate'
         ) : (
           'Dead even'
         )}
@@ -107,6 +114,7 @@ export function Tug({ widget, state, teams }: WidgetProps<'tug'>) {
 // ---- lanes -----------------------------------------------------------------------------------
 
 export function Lanes({ widget, state, teams }: WidgetProps<'lanes'>) {
+  const lang = useSceneLang();
   const items = itemsOf(widget.lanes, state, teams);
   const max = num(state, widget.max);
   return (
@@ -124,7 +132,7 @@ export function Lanes({ widget, state, teams }: WidgetProps<'lanes'>) {
               <span className="sk-lane-track">
                 <i style={{ width: `${share(item.value, max) * 100}%` }} />
               </span>
-              <span className="sk-lane-value">{fmt(item.value)}</span>
+              <span className="sk-lane-value">{fmt(item.value, lang)}</span>
             </li>
           );
         })}
@@ -136,6 +144,7 @@ export function Lanes({ widget, state, teams }: WidgetProps<'lanes'>) {
 // ---- grid ------------------------------------------------------------------------------------
 
 export function Grid({ widget, state, teams }: WidgetProps<'grid'>) {
+  const lang = useSceneLang();
   const list = resolve(state, widget.each);
   const entries: [string, unknown][] = Array.isArray(list)
     ? list.map((v, i) => [String(i), v])
@@ -169,7 +178,7 @@ export function Grid({ widget, state, teams }: WidgetProps<'grid'>) {
               <span className="sk-cell-name">
                 {typeof name === 'string' || typeof name === 'number' ? String(name) : key}
               </span>
-              {v !== null && <span className="sk-cell-value">{fmt(v)}</span>}
+              {v !== null && <span className="sk-cell-value">{fmt(v, lang)}</span>}
             </li>
           );
         })}
@@ -181,6 +190,7 @@ export function Grid({ widget, state, teams }: WidgetProps<'grid'>) {
 // ---- meter -----------------------------------------------------------------------------------
 
 export function Meter({ widget, state, teams }: WidgetProps<'meter'>) {
+  const lang = useSceneLang();
   const value = num(state, widget.value);
   const max = num(state, widget.max);
   const part = share(value, max);
@@ -189,10 +199,12 @@ export function Meter({ widget, state, teams }: WidgetProps<'meter'>) {
   return (
     <section className={`sk-widget sk-meter sk-tone-${tone}`} data-widget="meter">
       <header className="sk-meter-head">
-        <h2 className="sk-widget-label">{fill(widget.label, state, teams)}</h2>
+        <h2 className="sk-widget-label">{fill(widget.label, state, teams, lang)}</h2>
         {show !== 'none' && (
           <span className="sk-meter-value">
-            {show === 'percent' ? `${Math.round(part * 100)}%` : `${fmt(value)} / ${fmt(max)}`}
+            {show === 'percent'
+              ? `${Math.round(part * 100)}%`
+              : `${fmt(value, lang)} / ${fmt(max, lang)}`}
           </span>
         )}
       </header>
@@ -206,6 +218,7 @@ export function Meter({ widget, state, teams }: WidgetProps<'meter'>) {
 // ---- bars ------------------------------------------------------------------------------------
 
 export function Bars({ widget, state, teams }: WidgetProps<'bars'>) {
+  const lang = useSceneLang();
   const items = itemsOf(widget.bars, state, teams);
   const top = Math.max(0, ...items.map((i) => i.value ?? 0));
   return (
@@ -219,7 +232,7 @@ export function Bars({ widget, state, teams }: WidgetProps<'bars'>) {
           );
           return (
             <li key={item.key} className={`sk-bar sk-tone-${tone}`}>
-              <span className="sk-bar-value">{fmt(item.value)}</span>
+              <span className="sk-bar-value">{fmt(item.value, lang)}</span>
               <span className="sk-bar-track">
                 <i style={{ height: `${top > 0 ? share(item.value, top) * 100 : 0}%` }} />
               </span>
@@ -235,6 +248,7 @@ export function Bars({ widget, state, teams }: WidgetProps<'bars'>) {
 // ---- boss ------------------------------------------------------------------------------------
 
 export function Boss({ widget, state, teams, calm, hits = 0 }: WidgetProps<'boss'>) {
+  const lang = useSceneLang();
   const hp = num(state, widget.hp);
   const max = num(state, widget.maxHp);
   const part = share(hp, max);
@@ -249,12 +263,12 @@ export function Boss({ widget, state, teams, calm, hits = 0 }: WidgetProps<'boss
           <BossArt look={widget.look} />
         </span>
         <div className="sk-boss-info">
-          <span className="sk-boss-name">{fill(widget.name, state, teams)}</span>
+          <span className="sk-boss-name">{fill(widget.name, state, teams, lang)}</span>
           <span className="sk-boss-hp">
             <i style={{ width: `${part * 100}%` }} data-low={part < 0.25 ? '' : undefined} />
           </span>
           <span className="sk-boss-numbers">
-            {fmt(hp)} / {fmt(max)}
+            {fmt(hp, lang)} / {fmt(max, lang)}
           </span>
         </div>
       </div>
@@ -322,6 +336,7 @@ function BossArt({ look }: { look: WidgetOf<'boss'>['look'] }) {
 // ---- counter ---------------------------------------------------------------------------------
 
 export function Counter({ widget, state, teams }: WidgetProps<'counter'>) {
+  const lang = useSceneLang();
   return (
     <Frame kind="counter" label={widget.label} state={state} teams={teams}>
       <ul className="sk-counter-row" data-count={widget.items.length}>
@@ -330,7 +345,7 @@ export function Counter({ widget, state, teams }: WidgetProps<'counter'>) {
           const tone = toneOf(teams, item.team, item.tone);
           return (
             <li key={item.label} className={`sk-count sk-tone-${tone}`}>
-              <b>{formatValue(v, item.format ?? null, teams) || '–'}</b>
+              <b>{formatValue(v, item.format ?? null, teams, lang) || '–'}</b>
               <span>{item.label}</span>
             </li>
           );
@@ -343,10 +358,11 @@ export function Counter({ widget, state, teams }: WidgetProps<'counter'>) {
 // ---- cards -----------------------------------------------------------------------------------
 
 export function Cards({ widget, state, teams }: WidgetProps<'cards'>) {
+  const lang = useSceneLang();
   const items: (ItemView & { tone?: Tone })[] = Array.isArray(widget.cards)
     ? widget.cards.map((c) => ({
         key: c.key,
-        label: fill(c.label, state, teams),
+        label: fill(c.label, state, teams, lang),
         value: c.value === undefined ? null : num(state, c.value),
         team: c.team ?? null,
         ...(c.tone && { tone: c.tone }),
@@ -370,7 +386,7 @@ export function Cards({ widget, state, teams }: WidgetProps<'cards'>) {
               <span className="sk-card-label">{item.label}</span>
               {show !== 'none' && (
                 <b className="sk-card-value">
-                  {show === 'percent' ? `${Math.round(part * 100)}%` : fmt(item.value)}
+                  {show === 'percent' ? `${Math.round(part * 100)}%` : fmt(item.value, lang)}
                 </b>
               )}
               <span className="sk-card-track">

@@ -16,7 +16,8 @@
         { "when": { "coinsFrom": 1, "coinsTo": 99 }, "do": "pull", "amount": 4 },
         { "when": { "coinsFrom": 100, "coinsTo": 999 }, "do": "pull", "amount": 6 },
         { "when": { "coinsFrom": 1000 }, "do": "pull", "amount": 8 }
-      ]
+      ],
+      "commands": { "red": "red", "blue": "blue", "pull": "pull" }
     }
   },
   "durationMs": 50000,

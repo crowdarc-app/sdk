@@ -5,13 +5,21 @@ import {
   placeHostCamera,
 } from '@platform/event-contracts';
 
+/** The page says it is Romanian (`<html lang="ro">`): the host camera's words follow it. */
+export function pageIsRomanian(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.lang === 'ro';
+}
+
 /** Mounted only on an editable preview, never in the broadcast picture. */
 export function cameraEditor(
   parent: HTMLElement,
   read: () => HostCamera,
   preview: (camera: HostCamera | null) => void,
   commit: (camera: HostCamera) => void,
+  /** `ro`: Romanian words (default: the page's `<html lang>`). */
+  options: { ro?: boolean } = {},
 ) {
+  const ro = options.ro ?? pageIsRomanian();
   const box = document.createElement('div');
   box.className = 'host-camera-editor';
   Object.assign(box.style, { position: 'absolute', zIndex: '12', pointerEvents: 'none' });
@@ -21,7 +29,8 @@ export function cameraEditor(
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-label', name);
-    button.title = name + ' · drag or use the arrow keys';
+    button.title =
+      name + (ro ? ' · trage sau folosește săgețile' : ' · drag or use the arrow keys');
     Object.assign(button.style, {
       position: 'absolute',
       margin: '0',
@@ -37,14 +46,14 @@ export function cameraEditor(
     box.append(button);
     return button;
   };
-  const move = handle('Move host camera', 'grab');
+  const move = handle(ro ? 'Mută camera gazdei' : 'Move host camera', 'grab');
   Object.assign(move.style, {
     inset: '0',
     width: '100%',
     height: '100%',
     background: 'transparent',
   });
-  const resize = handle('Resize host camera', 'nwse-resize');
+  const resize = handle(ro ? 'Redimensionează camera gazdei' : 'Resize host camera', 'nwse-resize');
   resize.textContent = '⤡';
   Object.assign(resize.style, {
     display: 'grid',

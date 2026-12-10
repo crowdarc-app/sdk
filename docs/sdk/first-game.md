@@ -378,6 +378,11 @@ export const SETTINGS: SettingsSpec = {
       actions: [...GIFT_ACTIONS],
       default: [...DEFAULT_GIFT_RULES],
     },
+    chatCommandsField([
+      { id: 'red', label: 'Join the Red crew', words: ['rosu'], args: true },
+      { id: 'blue', label: 'Join the Blue crew', words: ['albastru'], args: true },
+      { id: 'pull', label: 'Pull the rope', words: ['heave', 'tug', 'trage'], args: true },
+    ]),
   ],
 };
 

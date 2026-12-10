@@ -52,7 +52,22 @@ describe('SceneStage', () => {
     expect(html).toContain('Round 2');
     expect(html).toContain('<b class="sk-ink-coral">Red</b> leads by 40');
     expect(html).toContain('class="sk-chips"');
-    expect(html).toContain('Gifts pull harder');
+    // Mid-round the gift guide would cover the play: only the commands stay.
+    expect(html).not.toContain('Gifts pull harder');
+  });
+
+  it('shows the gift guide and the leaderboard only before the start and between rounds', () => {
+    const actor = { actorId: 'tiktok:ana', provider: 'tiktok' as const, displayName: 'Ana' };
+    const board = [{ rank: 1, actor, damage: 12, hits: 4, giftDamage: 0, captures: 0 }];
+    const waiting = { ...TUG_STATE, round: { ...TUG_STATE.round, phase: 'waiting' } };
+    const ended = { ...TUG_STATE, round: { ...TUG_STATE.round, phase: 'ended' } };
+    expect(draw(TUG, TUG_STATE, { status: 'lobby' })).toContain('Gifts pull harder');
+    expect(draw(TUG, waiting)).toContain('Gifts pull harder');
+    expect(draw(TUG, ended)).toContain('Gifts pull harder');
+    const boardScene = { ...TUG, leaderboard: { title: 'Top pullers' } };
+    expect(draw(boardScene, ended, { board })).toContain('Top pullers');
+    expect(draw(boardScene, TUG_STATE, { board })).not.toContain('Top pullers');
+    expect(draw(boardScene, TUG_STATE, { board })).not.toContain('Gifts pull harder');
   });
 
   it('draws a game without two crews (`solo`): the clock alone, no team pick before the start', () => {
@@ -93,7 +108,10 @@ describe('SceneStage', () => {
   });
 
   it('hides the gift guide when gifts are off', () => {
-    expect(draw(TUG, { ...TUG_STATE, gifts: false })).not.toContain('Gifts pull harder');
+    expect(draw(TUG, TUG_STATE, { status: 'lobby' })).toContain('Gifts pull harder');
+    expect(draw(TUG, { ...TUG_STATE, gifts: false }, { status: 'lobby' })).not.toContain(
+      'Gifts pull harder',
+    );
   });
 
   it('shows the lobby card before the start, how to play when a round opens', () => {

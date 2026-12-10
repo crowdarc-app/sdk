@@ -25,24 +25,43 @@ import type { SceneSpec } from '../spec.ts';
 type Teams = NonNullable<SceneSpec['teams']>;
 const TEAMS: TeamId[] = ['red', 'blue'];
 
-const players = (n: number | null) => (n === null ? '' : `${n} ${n === 1 ? 'player' : 'players'}`);
+const players = (n: number | null, ro = false) =>
+  n === null
+    ? ''
+    : ro
+      ? `${n === 1 ? '1 jucător' : `${n} ${n % 100 === 0 || n % 100 >= 20 ? 'de ' : ''}jucători`}`
+      : `${n} ${n === 1 ? 'player' : 'players'}`;
 
 /** What the clock says, in a streamer's words. */
 export function clockLine(
   status: SessionStatus | null,
   round: RoundView | null,
   engineNow: number | null,
+  ro = false,
 ): { big: string; small: string } {
-  if (status === null) return { big: '··', small: 'Connecting' };
-  if (status === 'lobby') return { big: 'Soon', small: 'Starting' };
-  if (status === 'paused') return { big: 'II', small: 'Paused' };
-  if (status === 'ended') return { big: 'End', small: 'Match over' };
-  if (status === 'interrupted') return { big: '··', small: 'Stopped' };
-  if (!round) return { big: 'Live', small: 'Playing' };
-  if (round.phase === 'waiting') return { big: 'Go!', small: `Round ${round.index}` };
-  if (round.phase === 'ended') return { big: 'Next', small: `Round ${round.index} done` };
+  if (status === null) return { big: '··', small: ro ? 'Conectare' : 'Connecting' };
+  if (status === 'lobby')
+    return { big: ro ? 'Curând' : 'Soon', small: ro ? 'Începem' : 'Starting' };
+  if (status === 'paused') return { big: 'II', small: ro ? 'Pauză' : 'Paused' };
+  if (status === 'ended')
+    return { big: ro ? 'Final' : 'End', small: ro ? 'Meci încheiat' : 'Match over' };
+  if (status === 'interrupted') return { big: '··', small: ro ? 'Oprit' : 'Stopped' };
+  if (!round) return { big: 'Live', small: ro ? 'În joc' : 'Playing' };
+  if (round.phase === 'waiting')
+    return {
+      big: ro ? 'Start!' : 'Go!',
+      small: ro ? `Runda ${round.index}` : `Round ${round.index}`,
+    };
+  if (round.phase === 'ended')
+    return {
+      big: ro ? 'Final' : 'Next',
+      small: ro ? `Runda ${round.index} încheiată` : `Round ${round.index} done`,
+    };
   const left = roundRemainingMs(round, engineNow);
-  return { big: left === null ? 'Live' : clock(left), small: `Round ${round.index}` };
+  return {
+    big: left === null ? 'Live' : clock(left),
+    small: ro ? `Runda ${round.index}` : `Round ${round.index}`,
+  };
 }
 
 export function Header({
@@ -53,6 +72,7 @@ export function Header({
   round,
   engineNow,
   gameName,
+  ro = false,
 }: {
   scene: SceneSpec;
   teams: Teams;
@@ -61,14 +81,18 @@ export function Header({
   round: RoundView | null;
   engineNow: number | null;
   gameName: string;
+  ro?: boolean;
 }) {
-  const time = clockLine(status, round, engineNow);
+  const time = clockLine(status, round, engineNow, ro);
   const score = scene.header?.score;
   const counts = scene.header?.players;
   const shown = Object.fromEntries(
     TEAMS.map((team) => [
       team,
-      score ? formatValue(resolve(state, score[team]), score.format ?? null, teams) || '0' : '',
+      score
+        ? formatValue(resolve(state, score[team]), score.format ?? null, teams, ro ? 'ro' : 'en') ||
+          '0'
+        : '',
     ]),
   ) as Record<(typeof TEAMS)[number], string>;
   // A score and its unit side by side fit up to three characters ("999 crew points"); longer, the
@@ -103,7 +127,9 @@ export function Header({
                 <small>{score.label}</small>
               </span>
             )}
-            {counts && <span className="sk-team-players">{players(num(state, counts[team]))}</span>}
+            {counts && (
+              <span className="sk-team-players">{players(num(state, counts[team]), ro)}</span>
+            )}
           </div>
         ))}
         <div className="sk-clock" style={{ order: 1 }} data-status={status ?? 'none'}>
@@ -115,15 +141,23 @@ export function Header({
   );
 }
 
-export function Feed({ lines, teams }: { lines: readonly FeedLine[]; teams: Teams }) {
+export function Feed({
+  lines,
+  teams,
+  ro = false,
+}: {
+  lines: readonly FeedLine[];
+  teams: Teams;
+  ro?: boolean;
+}) {
   return (
-    <ul className="sk-feed" aria-label="What just happened">
+    <ul className="sk-feed" aria-label={ro ? 'Ultimele acțiuni' : 'What just happened'}>
       {lines.map((l) => (
         <li
           key={l.id}
           className={`${l.team ? `sk-dot-${teams[l.team].tone}` : ''}${l.hint ? ' hint' : ''}${l.gift ? ' gift' : ''}`}
         >
-          {l.text}
+          {ro ? (l.textRo ?? l.text) : l.text}
         </li>
       ))}
     </ul>
@@ -139,24 +173,33 @@ export function GiftGuide({
   rows,
   state,
   teams,
+  ro = false,
 }: {
   guide: SceneSpec['giftGuide'];
   rows: readonly GuideRow[];
   state: View | null;
   teams: Teams;
+  /** Romanian: the coin ranges' word and digits (`1.000+ monede`); the rows' own words come translated. */
+  ro?: boolean;
 }) {
   return (
-    <section className="sk-panel sk-gifts" aria-label="What gifts do">
+    <section className="sk-panel sk-gifts" aria-label={ro ? 'Ce fac cadourile' : 'What gifts do'}>
       <h3>
-        {guide?.title ?? 'Gifts help your team'}
+        {guide?.title ?? (ro ? 'Cadourile îți ajută echipa' : 'Gifts help your team')}
         {guide?.note && <small>{fill(guide.note, state, teams)}</small>}
       </h3>
       <ol>
         {rows.map((row) => (
           <li key={`${row.coins}-${row.label}-${row.does}`} data-size={row.size}>
             <span className="sk-gift-name">
-              {row.coins !== null && <span className="sk-coins">{row.coins}</span>}
-              <span className="sk-gift-label">{row.label}</span>
+              {row.coins !== null && (
+                <span className="sk-coins">
+                  {ro ? row.coins.replace(/(\d),(\d{3})/g, '$1.$2') : row.coins}
+                </span>
+              )}
+              <span className="sk-gift-label">
+                {ro && row.label === 'coins' ? 'monede' : row.label}
+              </span>
             </span>
             <b>{row.does}</b>
           </li>
@@ -171,9 +214,17 @@ function Initial({ actor }: { actor: ActorProfile }) {
   return <span className="sk-initial">{letter}</span>;
 }
 
-export function Leaderboard({ title, entries }: { title: string; entries: LeaderboardEntry[] }) {
+export function Leaderboard({
+  title,
+  entries,
+  ro = false,
+}: {
+  title: string;
+  entries: LeaderboardEntry[];
+  ro?: boolean;
+}) {
   return (
-    <section className="sk-panel sk-board" aria-label="Leaderboard">
+    <section className="sk-panel sk-board" aria-label={ro ? 'Clasament' : 'Leaderboard'}>
       <h3>{title}</h3>
       <ol>
         {entries.slice(0, 3).map((e) => (
@@ -195,7 +246,9 @@ export function Coach({
   scene,
   teams,
   counts,
+  ro = false,
 }: {
+  ro?: boolean;
   card: CoachCard;
   scene: SceneSpec;
   teams: Teams;
@@ -207,13 +260,20 @@ export function Coach({
     const first = scene.howToPlay.steps[0];
     return (
       <div className="sk-coach" data-kind="lobby" data-solo="" role="status">
-        <span className="sk-kicker">Starting soon</span>
+        <span className="sk-kicker">{ro ? 'Începem în curând' : 'Starting soon'}</span>
         <span className="sk-coach-title">
-          Get <em>ready</em>
+          {ro ? (
+            'Pregătește-te'
+          ) : (
+            <>
+              Get <em>ready</em>
+            </>
+          )}
         </span>
         {first && (
           <span className="sk-coach-note">
-            <b>{first.say}</b> {first.does}
+            <b>{ro ? (first.sayRo ?? first.say) : first.say}</b>{' '}
+            {ro ? (first.doesRo ?? first.does) : first.does}
           </span>
         )}
       </div>
@@ -223,21 +283,30 @@ export function Coach({
     const first = scene.howToPlay.steps[0];
     return (
       <div className="sk-coach" data-kind="lobby" role="status">
-        <span className="sk-kicker">Starting soon</span>
+        <span className="sk-kicker">{ro ? 'Începem în curând' : 'Starting soon'}</span>
         <span className="sk-coach-title">
-          Pick your <em>team</em>
+          {ro ? (
+            <>
+              Alege <em>echipa</em>
+            </>
+          ) : (
+            <>
+              Pick your <em>team</em>
+            </>
+          )}
         </span>
         <div className="sk-coach-teams">
           {TEAMS.map((t) => (
             <span key={t} className={`sk-coach-team sk-tone-${teams[t].tone}`}>
               <b>{teams[t].label}</b>
-              <small>{players(counts[t] ?? 0)}</small>
+              <small>{players(counts[t] ?? 0, ro)}</small>
             </span>
           ))}
         </div>
         {first && (
           <span className="sk-coach-note">
-            <b>{first.say}</b> {first.does}
+            <b>{ro ? (first.sayRo ?? first.say) : first.say}</b>{' '}
+            {ro ? (first.doesRo ?? first.does) : first.does}
           </span>
         )}
       </div>
@@ -245,12 +314,14 @@ export function Coach({
   }
   return (
     <div className="sk-coach" data-kind="how" role="status">
-      <span className="sk-kicker">Round {card.round} · How to play</span>
+      <span className="sk-kicker">
+        {ro ? `Runda ${card.round} · Cum se joacă` : `Round ${card.round} · How to play`}
+      </span>
       <ol className="sk-steps">
         {scene.howToPlay.steps.map((s) => (
           <li key={s.say}>
-            <b>{s.say}</b>
-            <span>{s.does}</span>
+            <b>{ro ? (s.sayRo ?? s.say) : s.say}</b>
+            <span>{ro ? (s.doesRo ?? s.does) : s.does}</span>
           </li>
         ))}
       </ol>
@@ -259,7 +330,15 @@ export function Coach({
 }
 
 /** The commands, always on screen at the bottom of the stream. */
-export function Chips({ scene, teams }: { scene: SceneSpec; teams: Teams }) {
+export function Chips({
+  scene,
+  teams,
+  ro = false,
+}: {
+  scene: SceneSpec;
+  teams: Teams;
+  ro?: boolean;
+}) {
   const tone = (chip: string) => {
     const word = chip.trim().toLowerCase();
     if (word === teams.red.label.toLowerCase() || word === 'red') return teams.red.tone;
@@ -268,7 +347,7 @@ export function Chips({ scene, teams }: { scene: SceneSpec; teams: Teams }) {
   };
   return (
     <div className="sk-chips">
-      <span className="sk-chips-label">Comment</span>
+      <span className="sk-chips-label">{ro ? 'Scrie' : 'Comment'}</span>
       {scene.howToPlay.chips.map((c) => {
         const t = tone(c);
         return (
@@ -281,11 +360,21 @@ export function Chips({ scene, teams }: { scene: SceneSpec; teams: Teams }) {
   );
 }
 
-export function NeedsPlayers({ team, teams }: { team: TeamId; teams: Teams }) {
+export function NeedsPlayers({
+  team,
+  teams,
+  ro = false,
+}: {
+  team: TeamId;
+  teams: Teams;
+  ro?: boolean;
+}) {
   const name = teams[team].label;
   return (
     <div className={`sk-needs sk-tone-${teams[team].tone}`} role="status">
-      {name} needs players · type {name.toUpperCase()}
+      {ro
+        ? `Echipa ${name} caută jucători · scrie ${name.toUpperCase()}`
+        : `${name} needs players · type ${name.toUpperCase()}`}
     </div>
   );
 }
@@ -295,10 +384,12 @@ export function MomentBanner({
   moment,
   teams,
   calm,
+  ro = false,
 }: {
   moment: Moment | null;
   teams: Teams;
   calm: boolean;
+  ro?: boolean;
 }) {
   const [visible, setVisible] = useState(moment !== null);
   useEffect(() => {
@@ -323,7 +414,15 @@ export function MomentBanner({
           ))}
         </span>
       )}
-      <span className="sk-moment-kicker">{moment.kind === 'round' ? 'Round over' : 'Gift'}</span>
+      <span className="sk-moment-kicker">
+        {moment.kind === 'round'
+          ? ro
+            ? 'Runda s-a încheiat'
+            : 'Round over'
+          : ro
+            ? 'Cadou'
+            : 'Gift'}
+      </span>
       <span className="sk-moment-title">{moment.title}</span>
       {moment.sub && <span className="sk-moment-sub">{moment.sub}</span>}
     </div>

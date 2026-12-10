@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { type BonkBowlConfig, DEFAULT_CONFIG } from './config.ts';
 import { ACTIONS, actionIdFor, createBonkBowl, EFFECTS } from './game.ts';
 import { MANIFEST } from './manifest.ts';
+import { configFromSettings, SETTINGS } from './settings.ts';
 import type { BonkBowlPublicState, BonkBowlState, Fighter } from './state.ts';
 
 const SESSION = 'test-session';
@@ -320,6 +321,9 @@ describe('the fight', () => {
     const once = createBonkBowl({ rejoin: { enabled: false, afterMs: 3_000 } });
     const later = accept(s, bonk('ana'), 4_000, once);
     expect(later.effects?.[0]).toMatchObject({ type: EFFECTS.waiting, payload: { next: true } });
+    const waiting = accept(s, like('ana'), 4_000, once);
+    expect(tick(waiting.state, 4_250, once).state.queue).toEqual(['ana']);
+    expect(apply(s, like('ana'), 2_000)).toMatchObject({ status: 'rejected', reason: 'cooldown' });
     expect(once.createInitialState(2, later.state).queue).toEqual(['ana']);
   });
 });
@@ -415,11 +419,44 @@ describe('likes', () => {
     expect(accept(healed.state, like('ana'), 5_000).state.fighters.f1?.hp).toBe(56);
   });
 
-  it('do nothing outside the ring, or with likes off', () => {
+  it('admits a viewer from one like batch, then applies their completed gift as one attack', () => {
+    const preset = SETTINGS.presets?.find((p) => p.id === 'arena-attacks');
+    if (!preset) throw new Error('missing arena attack preset');
+    const g = createBonkBowl(configFromSettings(preset.values));
+    const mapped = (e: LiveEvent) => g.mapEvent?.(e) ?? [];
+    const [join] = mapped(event('like', { count: 10 }, 'ana'));
+    const joined = accept(opened(g), join, 1_000, g);
+    expect(types(joined.effects)).toContain(EFFECTS.droppedIn);
+    expect(viewers(joined.state)).toHaveLength(1);
+    expect(types(accept(joined.state, like('ana'), 2_000, g).effects)).toEqual([EFFECTS.liked]);
+    const rose = { giftId: 'rose', giftName: 'Rose', coinValue: 1, repeatCount: 3 };
+    expect(mapped(event('gift', { ...rose, streakEnd: false }, 'ana'))).toEqual([]);
+    const [attack] = mapped(event('gift', { ...rose, streakEnd: true }, 'ana'));
+    expect(types(accept(joined.state, attack, 2_000, g).effects)).toEqual([EFFECTS.powerDash]);
+    expect(types(accept(joined.state, gift('ana', 100), 2_000, g).effects)).toEqual([
+      EFFECTS.shockwave,
+    ]);
+  });
+
+  it('queues likes once, caps the line and carries late entries into the next round', () => {
+    const g = createBonkBowl({ ringCap: 1, houseMin: 0, queueCap: 1 });
+    expect(g.lobbyActions).toContain(ACTIONS.like);
+    const lobby = accept(g.createInitialState(1), like('ana'), 0, g);
+    expect(accept(lobby.state, like('ana'), 1, g).state).toBe(lobby.state);
+    expect(apply(lobby.state, like('bo'), 2, g).status).toBe('rejected');
+    const active = tick(lobby.state, 10, g).state;
+    expect(viewers(active).map((f) => f.actorId)).toEqual(['ana']);
+    const closed = accept({ ...active, closed: true }, like('bo'), 20, g).state;
+    expect(closed.queue).toEqual(['bo']);
+    expect(viewers(tick(g.createInitialState(2, closed), 30, g).state)[0]?.actorId).toBe('bo');
+  });
+
+  it('ignores likes from newcomers and fighters when the creator disables them', () => {
     const s = arena({ f1: { actorId: 'ana', hp: 50 } });
-    expect(apply(s, like('stranger')).status).toBe('rejected');
     const off = createBonkBowl({ likes: { ...DEFAULT_CONFIG.likes, enabled: false } });
-    expect(apply(s, like('ana'), 1_000, off).status).toBe('rejected');
+    for (const id of ['ana', 'stranger']) {
+      expect(apply(s, like(id), 1_000, off).status).toBe('rejected');
+    }
   });
 });
 

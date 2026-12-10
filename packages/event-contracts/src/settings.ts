@@ -1,5 +1,14 @@
 import { z } from 'zod';
 import {
+  activeCommands,
+  ChatCommandSchema,
+  type CommandWords,
+  CommandWordsSchema,
+  chatWord,
+  commandWordProblem,
+  MAX_CHAT_COMMANDS,
+} from './chat-commands.ts';
+import {
   GIFT_CAPTION_MAX,
   GIFT_NAME_MAX,
   GiftActionSpecSchema,
@@ -32,7 +41,9 @@ import { sanitizeText } from './profile.ts';
  * - `gifts`: which gift does what (ADR-034): the game declares the actions a gift can trigger,
  *   the value is the creator's rules (`GiftRule[]`, at most 24). At most one per game;
  * - `list`: a few short lines the creator writes (a dial's challenges, ADR-035 addendum): 1 to 12,
- *   each checked like `text`, each with a whole-number weight when the setting asks for one.
+ *   each checked like `text`, each with a whole-number weight when the setting asks for one;
+ * - `commands`: the words viewers type to play (`chat-commands.ts`): the game declares its
+ *   commands, the value is the creator's word for each (`{ pump: 'go' }`). At most one per game.
  *
  * Settings are grouped (at most 6 groups, at most 30 settings) and may be marked `advanced`
  * (folded away by default). Presets are named sets of values a creator can start from.
@@ -105,6 +116,7 @@ export type ChoiceOption = z.infer<typeof ChoiceOptionSchema>;
 export const ChoiceSettingSchema = z.strictObject({
   ...common,
   type: z.literal('choice'),
+  role: z.literal('competition').optional(),
   options: z.array(ChoiceOptionSchema).min(2).max(8),
   display: z.enum(['cards', 'segmented', 'list']),
   default: z.string(),
@@ -185,6 +197,20 @@ export const GiftsSettingSchema = z.strictObject({
 });
 export type GiftsSetting = z.infer<typeof GiftsSettingSchema>;
 
+/**
+ * The words viewers type to play (`chat-commands.ts`): `commands` is what the game understands,
+ * the value maps each command's `id` to the word viewers type, `default` the game's own words
+ * (every command, each one short word). A creator's word must be one word of letters or digits,
+ * at most 12 characters, that no other command uses.
+ */
+export const CommandsSettingSchema = z.strictObject({
+  ...common,
+  type: z.literal('commands'),
+  commands: z.array(ChatCommandSchema).min(1).max(MAX_CHAT_COMMANDS),
+  default: CommandWordsSchema,
+});
+export type CommandsSetting = z.infer<typeof CommandsSettingSchema>;
+
 export const SettingSchema = z.discriminatedUnion('type', [
   NumberSettingSchema,
   DurationSettingSchema,
@@ -193,12 +219,13 @@ export const SettingSchema = z.discriminatedUnion('type', [
   TextSettingSchema,
   GiftsSettingSchema,
   ListSettingSchema,
+  CommandsSettingSchema,
 ]);
 export type Setting = z.infer<typeof SettingSchema>;
 
 /**
  * A value: a number (`number`, `duration` in seconds), a string (`choice`, `text`), on/off
- * (`toggle`), gift rules (`gifts`), or lines (`list`).
+ * (`toggle`), gift rules (`gifts`), lines (`list`), or command words (`commands`).
  */
 export const SettingValueSchema = z.union([
   z.number(),
@@ -206,6 +233,7 @@ export const SettingValueSchema = z.union([
   z.boolean(),
   GiftRulesSchema,
   ListValueSchema,
+  CommandWordsSchema,
 ]);
 export type SettingValue = z.infer<typeof SettingValueSchema>;
 export type SettingValues = Record<string, SettingValue>;
@@ -226,10 +254,69 @@ const SettingsSpecObject = z.strictObject({
   presets: z.array(SettingsPresetSchema).max(MAX_PRESETS).optional(),
 });
 
+/**
+ * What is wrong with a creator's values, as a stable code, so the app can say it in its own
+ * language. A list line's problem carries `line` in its values; a gift rule's, `rule`.
+ */
+type SettingProblemCode =
+  | 'not_settings'
+  | 'unknown_setting'
+  | 'saved_unreadable'
+  | 'setting_removed'
+  | 'not_number'
+  | 'number_range'
+  | 'number_step'
+  | 'not_whole_seconds'
+  | 'duration_range'
+  | 'duration_step'
+  | 'not_choice'
+  | 'not_toggle'
+  | 'not_text'
+  | 'too_long'
+  | 'link'
+  | 'blocked_word'
+  | 'line_unreadable'
+  | 'line_empty'
+  | 'line_weight_unused'
+  | 'line_weight'
+  | 'not_list'
+  | 'too_many_lines'
+  | 'too_few_lines'
+  | 'not_rules'
+  | 'rule_unreadable'
+  | 'rule_caption_unused'
+  | 'rule_caption'
+  | 'rule_gift_name'
+  | 'not_commands'
+  | 'command_unknown'
+  | 'command_empty'
+  | 'command_long'
+  | 'command_one_word'
+  | 'command_taken'
+  | ReturnType<typeof giftRuleProblems>[number]['code'];
+
+/**
+ * A problem's values: `label` is the setting's label as the game wrote it, `options` a choice's
+ * labels; the rest are numbers and words the code needs. For a repair notice, `after` says what
+ * happened next: `rules_kept`, `lines_kept` or `default`.
+ */
+type SettingProblemValues = Record<string, string | number | string[]>;
+
 /** One problem with a creator's values, in words they can act on. `key` is '' for the whole. */
 export interface SettingProblem {
   key: string;
   message: string;
+}
+
+/**
+ * A problem as `validateSettings` and `repairSettings` make it: `message` in English, and `code`
+ * and `values` saying the same for the app's own language (in the CrowdArc app). The
+ * platform's own detail, not part of the SDK: `SettingProblem`, the documented shape, is unchanged,
+ * and the extra fields travel with it to the app.
+ */
+interface CodedSettingProblem extends SettingProblem {
+  code?: SettingProblemCode;
+  values?: SettingProblemValues;
 }
 
 export type SettingsResult =
@@ -276,72 +363,160 @@ export function containsLink(text: string): boolean {
   return LINK.test(text);
 }
 
-type Checked = { ok: true; value: SettingValue } | { ok: false; message: string };
+type Failed = {
+  ok: false;
+  message: string;
+  code: SettingProblemCode;
+  values: SettingProblemValues;
+};
+type Checked = { ok: true; value: SettingValue } | Failed;
+/** A value that is not allowed: the English words, and the code and values behind them. */
+const fail = (code: SettingProblemCode, message: string, values: SettingProblemValues): Failed => ({
+  ok: false,
+  message,
+  code,
+  values,
+});
 
 /** One value against its setting. Text comes back cleaned. */
 function checkValue(s: Setting, raw: unknown, options?: SettingsCheckOptions): Checked {
+  const label = s.label;
   switch (s.type) {
     case 'number': {
       if (typeof raw !== 'number' || !Number.isFinite(raw))
-        return { ok: false, message: `${quoted(s)} must be a number.` };
+        return fail('not_number', `${quoted(s)} must be a number.`, { label });
       if (raw < s.min || raw > s.max)
-        return {
-          ok: false,
-          message: `${quoted(s)} must be between ${formatNumber(s.min, s.unit)} and ${formatNumber(s.max, s.unit)}.`,
-        };
+        return fail(
+          'number_range',
+          `${quoted(s)} must be between ${formatNumber(s.min, s.unit)} and ${formatNumber(s.max, s.unit)}.`,
+          { label, min: s.min, max: s.max, ...(s.unit && { unit: s.unit }) },
+        );
       if (!onStep(raw, s.min, s.step))
-        return { ok: false, message: `${quoted(s)} goes up in steps of ${s.step}.` };
+        return fail('number_step', `${quoted(s)} goes up in steps of ${s.step}.`, {
+          label,
+          step: s.step,
+        });
       return { ok: true, value: raw };
     }
     case 'duration': {
       if (typeof raw !== 'number' || !Number.isInteger(raw))
-        return { ok: false, message: `${quoted(s)} must be a whole number of seconds.` };
+        return fail('not_whole_seconds', `${quoted(s)} must be a whole number of seconds.`, {
+          label,
+        });
       if (raw < s.min || raw > s.max)
-        return {
-          ok: false,
-          message: `${quoted(s)} must be between ${formatDuration(s.min)} and ${formatDuration(s.max)}.`,
-        };
+        return fail(
+          'duration_range',
+          `${quoted(s)} must be between ${formatDuration(s.min)} and ${formatDuration(s.max)}.`,
+          { label, min: s.min, max: s.max },
+        );
       if (!onStep(raw, s.min, s.step))
-        return {
-          ok: false,
-          message: `${quoted(s)} goes up in steps of ${formatDuration(s.step)}.`,
-        };
+        return fail(
+          'duration_step',
+          `${quoted(s)} goes up in steps of ${formatDuration(s.step)}.`,
+          { label, step: s.step },
+        );
       return { ok: true, value: raw };
     }
     case 'choice': {
       const option = s.options.find((o) => o.value === raw);
       if (!option)
-        return {
-          ok: false,
-          message: `${quoted(s)} must be one of: ${s.options.map((o) => o.label).join(', ')}.`,
-        };
+        return fail(
+          'not_choice',
+          `${quoted(s)} must be one of: ${s.options.map((o) => o.label).join(', ')}.`,
+          { label, options: s.options.map((o) => o.label) },
+        );
       return { ok: true, value: option.value };
     }
     case 'toggle':
       return typeof raw === 'boolean'
         ? { ok: true, value: raw }
-        : { ok: false, message: `${quoted(s)} must be on or off.` };
+        : fail('not_toggle', `${quoted(s)} must be on or off.`, { label });
     case 'text': {
-      if (typeof raw !== 'string') return { ok: false, message: `${quoted(s)} must be text.` };
+      if (typeof raw !== 'string') return fail('not_text', `${quoted(s)} must be text.`, { label });
       if (Array.from(raw.trim()).length > SETTING_TEXT_MAX)
-        return {
-          ok: false,
-          message: `${quoted(s)} can be at most ${SETTING_TEXT_MAX} characters.`,
-        };
+        return fail('too_long', `${quoted(s)} can be at most ${SETTING_TEXT_MAX} characters.`, {
+          label,
+          max: SETTING_TEXT_MAX,
+        });
       const text = sanitizeText(raw, SETTING_TEXT_MAX);
-      if (LINK.test(text)) return { ok: false, message: `${quoted(s)} cannot contain a link.` };
+      if (LINK.test(text)) return fail('link', `${quoted(s)} cannot contain a link.`, { label });
       if (text.length > 0 && namesOf(options).isBlocked(text))
-        return {
-          ok: false,
-          message: `${quoted(s)} has a word that cannot be shown on a stream.`,
-        };
+        return fail('blocked_word', `${quoted(s)} has a word that cannot be shown on a stream.`, {
+          label,
+        });
       return { ok: true, value: text };
     }
     case 'gifts':
       return checkGiftRules(s, raw, options);
     case 'list':
       return checkList(s, raw, options);
+    case 'commands':
+      return checkCommands(s, raw, options);
   }
+}
+
+/**
+ * A creator's command words: an object of command id → word, every word one short word no other
+ * command uses, none blocked. Missing commands keep their default; words come back trimmed.
+ */
+function checkCommands(s: CommandsSetting, raw: unknown, options?: SettingsCheckOptions): Checked {
+  const label = s.label;
+  if (!isPlainObject(raw))
+    return fail('not_commands', `${quoted(s)} must name a word for each command.`, { label });
+  const chosen: CommandWords = {};
+  for (const [id, word] of Object.entries(raw)) {
+    const command = s.commands.find((c) => c.id === id);
+    if (!command || typeof word !== 'string')
+      return fail(
+        'command_unknown',
+        `${quoted(s)}: this game has no command “${id.slice(0, 24)}”.`,
+        {
+          label,
+          command: id.slice(0, 24),
+        },
+      );
+    chosen[id] = word.trim();
+  }
+  for (const c of s.commands) {
+    const word = chosen[c.id];
+    if (word === undefined) continue;
+    const at = { label, command: c.label };
+    const problem = commandWordProblem(word, c.id, s.commands, s.default, chosen);
+    if (problem?.code === 'command_empty')
+      return fail('command_empty', `${quoted(s)}, “${c.label}”: type a word.`, at);
+    if (problem?.code === 'command_long')
+      return fail(
+        'command_long',
+        `${quoted(s)}, “${c.label}”: use at most ${problem.max} characters.`,
+        { ...at, max: problem.max },
+      );
+    if (problem?.code === 'command_one_word')
+      return fail(
+        'command_one_word',
+        `${quoted(s)}, “${c.label}”: use one word of letters or digits, without spaces.`,
+        at,
+      );
+    if (problem?.code === 'command_taken')
+      return fail(
+        'command_taken',
+        `${quoted(s)}, “${c.label}”: “${word}” is already the word for “${problem.other}”.`,
+        { ...at, word, other: problem.other },
+      );
+    if (namesOf(options).isBlocked(word))
+      return fail(
+        'blocked_word',
+        `${quoted(s)}, “${c.label}”: that word cannot be shown on a stream.`,
+        at,
+      );
+  }
+  // Only the words that differ from the game's own are kept (the defaults stay the game's).
+  const value: CommandWords = {};
+  for (const c of s.commands) {
+    const word = chosen[c.id];
+    if (word !== undefined && chatWord(word) !== chatWord(s.default[c.id] ?? c.id))
+      value[c.id] = word;
+  }
+  return { ok: true, value: { ...s.default, ...value } };
 }
 
 /** One line of a list: cleaned like a `text` value; a message when it cannot be shown. */
@@ -350,46 +525,57 @@ function checkListLine(
   raw: unknown,
   n: number,
   options?: SettingsCheckOptions,
-): { ok: true; item: ListItem } | { ok: false; message: string } {
+): { ok: true; item: ListItem } | Failed {
   const line = `${quoted(s)}, line ${n}`;
+  const at = { label: s.label, line: n };
   const parsed = z.strictObject({ text: z.string(), weight: z.number().optional() }).safeParse(raw);
-  if (!parsed.success) return { ok: false, message: `${line} could not be read.` };
+  if (!parsed.success) return fail('line_unreadable', `${line} could not be read.`, at);
   if (Array.from(parsed.data.text.trim()).length > SETTING_TEXT_MAX)
-    return { ok: false, message: `${line} can be at most ${SETTING_TEXT_MAX} characters.` };
+    return fail('too_long', `${line} can be at most ${SETTING_TEXT_MAX} characters.`, {
+      ...at,
+      max: SETTING_TEXT_MAX,
+    });
   const text = sanitizeText(parsed.data.text, SETTING_TEXT_MAX);
-  if (text.length === 0) return { ok: false, message: `${line} is empty.` };
-  if (LINK.test(text)) return { ok: false, message: `${line} cannot contain a link.` };
+  if (text.length === 0) return fail('line_empty', `${line} is empty.`, at);
+  if (LINK.test(text)) return fail('link', `${line} cannot contain a link.`, at);
   if (namesOf(options).isBlocked(text))
-    return { ok: false, message: `${line} has a word that cannot be shown on a stream.` };
+    return fail('blocked_word', `${line} has a word that cannot be shown on a stream.`, at);
   const w = s.weight;
   if (!w) {
     return parsed.data.weight === undefined
       ? { ok: true, item: { text } }
-      : { ok: false, message: `${line} has a weight, but this setting has none.` };
+      : fail('line_weight_unused', `${line} has a weight, but this setting has none.`, at);
   }
   const weight = parsed.data.weight ?? w.default;
   if (!Number.isInteger(weight) || weight < w.min || weight > w.max)
-    return {
-      ok: false,
-      message: `${line}: “${w.label}” must be a whole number from ${w.min} to ${w.max}.`,
-    };
+    return fail(
+      'line_weight',
+      `${line}: “${w.label}” must be a whole number from ${w.min} to ${w.max}.`,
+      { ...at, weight: w.label, min: w.min, max: w.max },
+    );
   return { ok: true, item: { text, weight } };
 }
 
 /** A creator's lines: between `min` and `max` of them, each cleaned and checked. */
 function checkList(s: ListSetting, raw: unknown, options?: SettingsCheckOptions): Checked {
-  if (!Array.isArray(raw)) return { ok: false, message: `${quoted(s)} must be a list of lines.` };
+  const label = s.label;
+  if (!Array.isArray(raw))
+    return fail('not_list', `${quoted(s)} must be a list of lines.`, { label });
   if (raw.length > s.max)
-    return { ok: false, message: `${quoted(s)} can have at most ${s.max} lines.` };
+    return fail('too_many_lines', `${quoted(s)} can have at most ${s.max} lines.`, {
+      label,
+      max: s.max,
+    });
   if (raw.length < s.min)
-    return {
-      ok: false,
-      message: `${quoted(s)} needs at least ${s.min} line${s.min === 1 ? '' : 's'}.`,
-    };
+    return fail(
+      'too_few_lines',
+      `${quoted(s)} needs at least ${s.min} line${s.min === 1 ? '' : 's'}.`,
+      { label, min: s.min },
+    );
   const items: ListItem[] = [];
   for (let i = 0; i < raw.length; i++) {
     const one = checkListLine(s, raw[i], i + 1, options);
-    if (!one.ok) return { ok: false, message: one.message };
+    if (!one.ok) return one;
     items.push(one.item);
   }
   return { ok: true, value: items };
@@ -404,49 +590,64 @@ function cleanGiftName(raw: string, options?: SettingsCheckOptions): string | nu
 
 /** A creator's gift rules against the setting's actions. Names come back cleaned. */
 function checkGiftRules(s: GiftsSetting, raw: unknown, options?: SettingsCheckOptions): Checked {
-  if (!Array.isArray(raw)) return { ok: false, message: `${quoted(s)} must be a list of rules.` };
+  const label = s.label;
+  if (!Array.isArray(raw))
+    return fail('not_rules', `${quoted(s)} must be a list of rules.`, { label });
   if (raw.length > MAX_GIFT_RULES)
-    return { ok: false, message: `${quoted(s)} can have at most ${MAX_GIFT_RULES} rules.` };
+    return fail('too_many_rules', `${quoted(s)} can have at most ${MAX_GIFT_RULES} rules.`, {
+      label,
+      max: MAX_GIFT_RULES,
+    });
   const rules: GiftRule[] = [];
   for (let i = 0; i < raw.length; i++) {
+    const at = { label, rule: i + 1 };
     const parsed = GiftRuleSchema.safeParse(raw[i]);
     if (!parsed.success)
-      return { ok: false, message: `${quoted(s)}, rule ${i + 1}: this rule could not be read.` };
+      return fail(
+        'rule_unreadable',
+        `${quoted(s)}, rule ${i + 1}: this rule could not be read.`,
+        at,
+      );
     const rule = parsed.data;
     if (rule.caption !== undefined) {
       if (!s.captionLabel)
-        return {
-          ok: false,
-          message: `${quoted(s)}, rule ${i + 1}: this menu does not use captions.`,
-        };
+        return fail(
+          'rule_caption_unused',
+          `${quoted(s)}, rule ${i + 1}: this menu does not use captions.`,
+          at,
+        );
       const caption = sanitizeText(rule.caption, GIFT_CAPTION_MAX);
       if (LINK.test(caption) || (caption && namesOf(options).isBlocked(caption))) {
-        return {
-          ok: false,
-          message: `${quoted(s)}, rule ${i + 1}: that caption cannot be shown on a stream.`,
-        };
+        return fail(
+          'rule_caption',
+          `${quoted(s)}, rule ${i + 1}: that caption cannot be shown on a stream.`,
+          at,
+        );
       }
       rule.caption = caption;
     }
     if (isGiftById(rule.when)) {
       const name = cleanGiftName(rule.when.name, options);
       if (name === null)
-        return {
-          ok: false,
-          message: `${quoted(s)}, rule ${i + 1}: that gift name cannot be shown on a stream.`,
-        };
+        return fail(
+          'rule_gift_name',
+          `${quoted(s)}, rule ${i + 1}: that gift name cannot be shown on a stream.`,
+          at,
+        );
       rule.when = { ...rule.when, name };
     }
     rules.push(rule);
   }
   const problem = giftRuleProblems(rules, s.actions)[0];
-  if (problem) return { ok: false, message: `${quoted(s)}: ${problem.message}` };
+  if (problem)
+    return fail(problem.code, `${quoted(s)}: ${problem.message}`, { ...problem.values, label });
   return { ok: true, value: rules };
 }
 
-/** Two values are the same setting value (gift rules compared as data). */
+/** Two values are the same setting value (gift rules and command words compared as data). */
 const sameValue = (a: SettingValue, b: SettingValue) =>
-  a === b || (Array.isArray(a) && Array.isArray(b) && JSON.stringify(a) === JSON.stringify(b));
+  a === b ||
+  (typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b));
 
 const isPlainObject = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -470,18 +671,23 @@ export function validateSettings(
   options?: SettingsCheckOptions,
 ): SettingsResult {
   if (input === undefined || input === null) return { ok: true, values: settingDefaults(spec) };
-  if (!isPlainObject(input))
-    return {
-      ok: false,
-      problems: [{ key: '', message: 'Settings must be a list of names and values.' }],
+  if (!isPlainObject(input)) {
+    const whole: CodedSettingProblem = {
+      key: '',
+      message: 'Settings must be a list of names and values.',
+      code: 'not_settings',
     };
+    return { ok: false, problems: [whole] };
+  }
   const byKey = new Map(spec.fields.map((s) => [s.key, s]));
-  const problems: SettingProblem[] = [];
+  const problems: CodedSettingProblem[] = [];
   for (const key of Object.keys(input)) {
     if (!byKey.has(key))
       problems.push({
         key: keyOf(key),
         message: `This game has no setting called “${key.slice(0, 40)}”.`,
+        code: 'unknown_setting',
+        values: { key: key.slice(0, 40) },
       });
   }
   const values = settingDefaults(spec);
@@ -489,7 +695,13 @@ export function validateSettings(
     if (!Object.hasOwn(input, s.key)) continue;
     const checked = checkValue(s, input[s.key], options);
     if (checked.ok) values[s.key] = checked.value;
-    else problems.push({ key: s.key, message: checked.message });
+    else
+      problems.push({
+        key: s.key,
+        message: checked.message,
+        code: checked.code,
+        values: checked.values,
+      });
   }
   return problems.length > 0 ? { ok: false, problems } : { ok: true, values };
 }
@@ -505,12 +717,13 @@ export function repairSettings(
   options?: SettingsCheckOptions,
 ): { values: SettingValues; notices: SettingProblem[] } {
   const values = settingDefaults(spec);
-  const notices: SettingProblem[] = [];
+  const notices: CodedSettingProblem[] = [];
   if (saved === undefined || saved === null) return { values, notices };
   if (!isPlainObject(saved)) {
     notices.push({
       key: '',
       message: 'Your saved settings could not be read, so every setting is back to its default.',
+      code: 'saved_unreadable',
     });
     return { values, notices };
   }
@@ -520,6 +733,8 @@ export function repairSettings(
       notices.push({
         key: keyOf(key),
         message: `The game no longer has a setting called “${key.slice(0, 40)}”, so it was removed.`,
+        code: 'setting_removed',
+        values: { key: key.slice(0, 40) },
       });
   }
   for (const s of spec.fields) {
@@ -537,6 +752,22 @@ export function repairSettings(
       notices.push({
         key: s.key,
         message: `${checked.message} The rules that still work were kept.`,
+        code: checked.code,
+        values: { ...checked.values, after: 'rules_kept' },
+      });
+    } else if (s.type === 'commands' && isPlainObject(saved[s.key])) {
+      // Keep every word that still works (the game may have dropped or added a command).
+      const kept: CommandWords = { ...s.default };
+      for (const [id, word] of Object.entries(saved[s.key] as Record<string, unknown>)) {
+        const one = checkCommands(s, { ...kept, [id]: word }, options);
+        if (one.ok) Object.assign(kept, one.value);
+      }
+      values[s.key] = kept;
+      notices.push({
+        key: s.key,
+        message: `${checked.message} The other words were kept.`,
+        code: checked.code,
+        values: { ...checked.values, after: 'words_kept' },
       });
     } else if (s.type === 'list' && Array.isArray(saved[s.key])) {
       // Keep every line that can still be shown, if enough are left; else the default.
@@ -549,11 +780,15 @@ export function repairSettings(
       notices.push({
         key: s.key,
         message: `${checked.message} ${enough ? 'The lines that can be shown were kept.' : 'It is back to its default for now.'}`,
+        code: checked.code,
+        values: { ...checked.values, after: enough ? 'lines_kept' : 'default' },
       });
     } else
       notices.push({
         key: s.key,
         message: `${checked.message} It is back to its default for now.`,
+        code: checked.code,
+        values: { ...checked.values, after: 'default' },
       });
   }
   return { values, notices };
@@ -575,6 +810,19 @@ export function mergeSettings(spec: SettingsSpec, saved: unknown): SettingValues
           const parsed = GiftRuleSchema.safeParse(r);
           return parsed.success ? [parsed.data] : [];
         });
+      continue;
+    }
+    if (s.type === 'commands') {
+      // Every command the game still has, with a word as it was saved.
+      if (isPlainObject(v))
+        values[s.key] = {
+          ...s.default,
+          ...Object.fromEntries(
+            Object.entries(v).filter(
+              ([id, w]) => typeof w === 'string' && w.trim() && s.commands.some((c) => c.id === id),
+            ),
+          ),
+        } as CommandWords;
       continue;
     }
     if (s.type === 'list') {
@@ -611,6 +859,7 @@ export function settingsSpecProblems(
   const keys = new Set<string>();
   const groups = new Set<string>();
   let giftsFields = 0;
+  let commandsFields = 0;
   spec.fields.forEach((s, i) => {
     const name = `"${s.key}"`;
     if (keys.has(s.key)) add([i, 'key'], `${name} is used by two settings`);
@@ -627,6 +876,17 @@ export function settingsSpecProblems(
     }
     if (s.type === 'choice') {
       const values = s.options.map((o) => o.value);
+      if (
+        s.role === 'competition' &&
+        (s.key !== 'mode' ||
+          values.length !== 2 ||
+          !values.includes('solo') ||
+          !values.includes('teams'))
+      )
+        add(
+          [i, 'role'],
+          'a competition selector uses key "mode" and the options "solo" and "teams"',
+        );
       values.forEach((v, j) => {
         if (values.indexOf(v) !== j)
           add([i, 'options', j, 'value'], `${name}: the option "${v}" is listed twice`);
@@ -651,6 +911,38 @@ export function settingsSpecProblems(
       if (!checked.ok) add([i, 'default'], `${name}: the default lines: ${checked.message}`);
       else if (!sameValue(checked.value, s.default))
         add([i, 'default'], `${name}: the default lines must be clean text, with every weight set`);
+    }
+    if (s.type === 'commands') {
+      commandsFields += 1;
+      if (commandsFields === 2)
+        add([i, 'type'], `${name}: a game has at most one "commands" setting`);
+      const ids = s.commands.map((c) => c.id);
+      ids.forEach((id, j) => {
+        if (ids.indexOf(id) !== j)
+          add([i, 'commands', j, 'id'], `${name}: the command "${id}" is listed twice`);
+      });
+      const missing = ids.filter((id) => typeof s.default[id] !== 'string');
+      if (missing.length > 0)
+        add(
+          [i, 'default'],
+          `${name}: the default has no word for ${missing.map((m) => `"${m}"`).join(', ')}`,
+        );
+      for (const key of Object.keys(s.default))
+        if (!ids.includes(key)) add([i, 'default', key], `${name}: "${key}" is not a command`);
+      // Every word reaches one command only: defaults, ids and other words alike.
+      const owner = new Map<string, string>();
+      s.commands.forEach((c, j) => {
+        const words = activeCommands([c], s.default, {})[0]?.accepts ?? [];
+        for (const w of words) {
+          const was = owner.get(w);
+          if (was !== undefined && was !== c.id)
+            add([i, 'commands', j], `${name}: "${w}" reaches both "${was}" and "${c.id}"`);
+          owner.set(w, c.id);
+        }
+        const problem = commandWordProblem(s.default[c.id] ?? '', c.id, [c], s.default, {});
+        if (problem)
+          add([i, 'default', c.id], `${name}: the default for "${c.id}" must be one short word`);
+      });
     }
     if (s.type === 'gifts') {
       giftsFields += 1;

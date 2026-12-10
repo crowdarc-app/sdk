@@ -1,5 +1,6 @@
 import type { SettingsSpec, SettingValues } from '@platform/event-contracts';
-import { giftRulesOf } from '@platform/game-sdk';
+import { chatCommandsField } from '@platform/event-contracts';
+import { competitionFormatOf, competitionSetting, giftRulesOf } from '@platform/game-sdk';
 import { type BonkBowlConfig, DEFAULT_CONFIG } from './config.ts';
 import { DEFAULT_GIFT_RULES, GIFT_ACTIONS } from './gifts.ts';
 
@@ -22,26 +23,11 @@ export const SETTINGS: SettingsSpec = {
       display: 'seconds',
       default: 90,
     },
-    {
-      key: 'mode',
-      label: 'Who fights whom',
+    competitionSetting({
       group: 'Rules',
-      type: 'choice',
-      display: 'cards',
-      options: [
-        {
-          value: 'solo',
-          label: 'Everyone for themselves',
-          help: 'The last fighter standing wins the round and a crown.',
-        },
-        {
-          value: 'teams',
-          label: 'Red against Blue',
-          help: 'Viewers type RED or BLUE to pick a side. The last team standing wins.',
-        },
-      ],
-      default: 'solo',
-    },
+      soloHelp: 'The last fighter standing wins the round and a crown.',
+      teamsHelp: 'Viewers type RED or BLUE to pick a side. The last team standing wins.',
+    }),
     {
       key: 'bossEvery',
       label: 'Boss rounds',
@@ -114,14 +100,33 @@ export const SETTINGS: SettingsSpec = {
     },
     {
       key: 'likeHeal',
-      label: 'Likes heal',
-      help: 'A like heals the viewer’s fighter a little, once every few seconds.',
+      label: 'Like to join and heal',
+      help: 'One like joins the ring. Once inside, likes restore a little health every few seconds.',
       group: 'Gifts and likes',
       type: 'toggle',
       default: true,
     },
+    chatCommandsField([
+      { id: 'join', label: 'Drop in', words: ['intra'], args: true },
+      { id: 'bonk', label: 'Bonk a rival', args: true },
+      { id: 'red', label: 'Join the Red crew', words: ['rosu'], args: true },
+      { id: 'blue', label: 'Join the Blue crew', words: ['albastru'], args: true },
+    ]),
   ],
   presets: [
+    {
+      id: 'arena-attacks',
+      label: 'Arena attacks',
+      help: 'Like to join. Gifts worth 1–99 coins trigger a power dash. Larger gifts trigger a shockwave.',
+      values: {
+        likeHeal: true,
+        giftPower: true,
+        giftRules: [
+          { when: { coinsFrom: 1, coinsTo: 99 }, do: 'dash' },
+          { when: { coinsFrom: 100 }, do: 'shockwave' },
+        ],
+      },
+    },
     {
       id: 'quick',
       label: 'Quick rounds',
@@ -182,7 +187,7 @@ export function configFromSettings(values: Readonly<SettingValues>): Partial<Bon
   return {
     roundMs: typeof roundSec === 'number' ? roundSec * 1_000 : DEFAULT_CONFIG.roundMs,
     bossEvery: Number.isInteger(bossEvery) && bossEvery > 0 ? bossEvery : 0,
-    mode: values.mode === 'teams' ? 'teams' : 'solo',
+    mode: competitionFormatOf(values),
     joinWord: joinWordOf(values.joinWord),
     ringCap: ring?.ringCap ?? DEFAULT_CONFIG.ringCap,
     houseMin: values.houseFighters === false ? 0 : (ring?.houseMin ?? DEFAULT_CONFIG.houseMin),

@@ -328,6 +328,8 @@ describe('the gifts setting', () => {
           key: 'gifts',
           message:
             '“What gifts do”: Rule 1 (Any gift): “laser” is not something gifts can do in this game.',
+          code: 'unknown_action',
+          values: { label: 'What gifts do', rule: 1, when: 'Any gift', action: 'laser' },
         },
       ],
     });

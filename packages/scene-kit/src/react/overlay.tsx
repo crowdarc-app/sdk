@@ -5,7 +5,7 @@ import type {
   SessionStatus,
 } from '@platform/event-contracts';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
-import { clock, fill, formatValue, num, share, type View } from '../bind.ts';
+import { clock, fill, formatValue, num, type SceneLang, share, type View } from '../bind.ts';
 import { DESIGN, type Surface, zonesFor } from '../frame.ts';
 import { type GuideRow, guideOn, guideRows } from '../gifts.ts';
 import { type FeedLine, feedLine, renameLines, type SceneEventSource } from '../moments.ts';
@@ -20,6 +20,7 @@ import {
   pieceShown,
 } from '../overlay-moments.ts';
 import type { OverlaySceneSpec, OverlayWidget } from '../overlay-spec.ts';
+import { SceneLangContext, useSceneLang } from './lang.ts';
 
 /** Sounds a page may play for an overlay (the kit plays none itself). */
 export type OverlayCue = 'alert' | 'alert.big' | 'celebrate';
@@ -124,6 +125,8 @@ export interface OverlaySceneStageProps {
   piecesHidden?: boolean;
   /** A first-party overlay may supply its own visual inside the same safe band as the scene pieces. */
   stageContent?: ReactNode;
+  /** The language of the pieces' own words and numbers (the stream's): English by default. */
+  language?: SceneLang;
   children?: ReactNode;
 }
 
@@ -135,6 +138,7 @@ export interface OverlaySceneStageProps {
  */
 export function OverlaySceneStage(props: OverlaySceneStageProps) {
   const { scene, look, state, calm, surface } = props;
+  const ro = props.language === 'ro';
   const height = props.height ?? DESIGN.height;
   const zones = zonesFor(surface);
   const place = overlayPlacement(look, height, zones);
@@ -154,70 +158,75 @@ export function OverlaySceneStage(props: OverlaySceneStageProps) {
   } as CSSProperties;
 
   return (
-    <div
-      className={`sk-stage ov-stage sk-tone-${look.theme}`}
-      data-surface={surface}
-      data-calm={calm ? '' : undefined}
-      data-status={props.status ?? 'none'}
-      data-version={props.version}
-      data-align={look.overlayAlign}
-      data-position={look.position}
-      data-size={look.size}
-      data-theme={look.theme}
-      style={style}
-    >
-      <div className="ov-artwork">
-        <div className="ov-band" data-anchor={place.anchor}>
-          <div className="ov-stack">
-            {!props.piecesHidden &&
-              (props.stageContent ??
-                pieces.map((w, i) => (
-                  <OverlayPiece
-                    // biome-ignore lint/suspicious/noArrayIndexKey: an overlay's stage is fixed
-                    key={i}
-                    widget={w}
-                    state={state}
-                    engineNow={props.engineNow}
-                    board={props.board ?? null}
-                  />
-                )))}
-            {!props.piecesHidden && gifts && gifts.length > 0 && (
-              <GuideCard title={scene.giftGuide?.title ?? 'What gifts do'} rows={gifts} />
-            )}
-            {props.alert && (
-              <AlertCard
-                key={props.alert.item.id}
-                alert={props.alert.item}
-                progress={props.alert.progress}
-                calm={calm}
-              />
-            )}
-            {props.lines.length > 0 && (
-              <ul className="ov-lines" aria-live="polite">
-                {props.lines.map((l) => (
-                  <li key={l.id}>{l.text}</li>
-                ))}
-              </ul>
-            )}
+    <SceneLangContext.Provider value={props.language ?? 'en'}>
+      <div
+        className={`sk-stage ov-stage sk-tone-${look.theme}`}
+        data-surface={surface}
+        data-calm={calm ? '' : undefined}
+        data-status={props.status ?? 'none'}
+        data-version={props.version}
+        data-align={look.overlayAlign}
+        data-position={look.position}
+        data-size={look.size}
+        data-theme={look.theme}
+        style={style}
+      >
+        <div className="ov-artwork">
+          <div className="ov-band" data-anchor={place.anchor}>
+            <div className="ov-stack">
+              {!props.piecesHidden &&
+                (props.stageContent ??
+                  pieces.map((w, i) => (
+                    <OverlayPiece
+                      // biome-ignore lint/suspicious/noArrayIndexKey: an overlay's stage is fixed
+                      key={i}
+                      widget={w}
+                      state={state}
+                      engineNow={props.engineNow}
+                      board={props.board ?? null}
+                    />
+                  )))}
+              {!props.piecesHidden && gifts && gifts.length > 0 && (
+                <GuideCard
+                  title={scene.giftGuide?.title ?? (ro ? 'Ce fac cadourile' : 'What gifts do')}
+                  rows={gifts}
+                />
+              )}
+              {props.alert && (
+                <AlertCard
+                  key={props.alert.item.id}
+                  alert={props.alert.item}
+                  progress={props.alert.progress}
+                  calm={calm}
+                />
+              )}
+              {props.lines.length > 0 && (
+                <ul className="ov-lines" aria-live="polite">
+                  {props.lines.map((l) => (
+                    <li key={l.id}>{l.text}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
+          {props.celebration && (
+            <Celebration key={props.celebration.id} c={props.celebration} calm={calm} />
+          )}
         </div>
-        {props.celebration && (
-          <Celebration key={props.celebration.id} c={props.celebration} calm={calm} />
+        {props.guides && (
+          <div className="sk-guides" aria-hidden="true">
+            <i className="top">TikTok top UI (approx.)</i>
+            <i className="bottom">TikTok comments and gifts (approx.)</i>
+          </div>
         )}
+        {props.notice && (
+          <div className={`sk-notice${props.notice.bad ? ' bad' : ''}`} role="status">
+            {props.notice.text}
+          </div>
+        )}
+        {props.children}
       </div>
-      {props.guides && (
-        <div className="sk-guides" aria-hidden="true">
-          <i className="top">TikTok top UI (approx.)</i>
-          <i className="bottom">TikTok comments and gifts (approx.)</i>
-        </div>
-      )}
-      {props.notice && (
-        <div className={`sk-notice${props.notice.bad ? ' bad' : ''}`} role="status">
-          {props.notice.text}
-        </div>
-      )}
-      {props.children}
-    </div>
+    </SceneLangContext.Provider>
   );
 }
 
@@ -232,20 +241,25 @@ function OverlayPiece({
   engineNow: number | null;
   board: readonly LeaderboardEntry[] | null;
 }) {
+  const lang = useSceneLang();
   switch (widget.type) {
     case 'goal':
       return <Goal widget={widget} state={state} />;
     case 'counter':
       return (
         <section className="ov-card ov-counter" data-count={widget.items.length}>
-          {widget.label && <h3 className="ov-label">{fill(widget.label, state)}</h3>}
+          {widget.label && (
+            <h3 className="ov-label">{fill(widget.label, state, undefined, lang)}</h3>
+          )}
           <div className="ov-counts">
             {widget.items.map((item) => (
               <div
                 key={item.label}
                 className={`ov-count${item.tone ? ` sk-tone-${item.tone}` : ''}`}
               >
-                <b>{formatValue(num(state, item.value) ?? 0, item.format ?? null)}</b>
+                <b>
+                  {formatValue(num(state, item.value) ?? 0, item.format ?? null, undefined, lang)}
+                </b>
                 <span>{item.label}</span>
               </div>
             ))}
@@ -257,13 +271,13 @@ function OverlayPiece({
       const max = num(state, widget.max);
       return (
         <section className={`ov-card ov-meter${widget.tone ? ` sk-tone-${widget.tone}` : ''}`}>
-          <h3 className="ov-label">{fill(widget.label, state)}</h3>
+          <h3 className="ov-label">{fill(widget.label, state, undefined, lang)}</h3>
           <Bar fill={share(value, max)} />
           {widget.show !== 'none' && (
             <p className="ov-numbers">
               {widget.show === 'percent'
                 ? `${Math.round(share(value, max) * 100)}%`
-                : `${formatValue(value ?? 0, null)} / ${formatValue(max ?? 0, null)}`}
+                : `${formatValue(value ?? 0, null, undefined, lang)} / ${formatValue(max ?? 0, null, undefined, lang)}`}
             </p>
           )}
         </section>
@@ -274,19 +288,26 @@ function OverlayPiece({
       const left = endsAt === null || engineNow === null ? null : Math.max(0, endsAt - engineNow);
       return (
         <section className="ov-card ov-timer" data-running={left !== null ? '' : undefined}>
-          <h3 className="ov-label">{fill(widget.label, state)}</h3>
+          <h3 className="ov-label">{fill(widget.label, state, undefined, lang)}</h3>
           <b className="ov-clock">{left === null ? '--:--' : clock(left)}</b>
-          {widget.note && <p className="ov-note">{fill(widget.note, state)}</p>}
+          {widget.note && <p className="ov-note">{fill(widget.note, state, undefined, lang)}</p>}
         </section>
       );
     }
     case 'gifters': {
       const rows = (board ?? []).slice(0, widget.limit ?? 3);
       return (
-        <section className="ov-card ov-gifters" aria-label="Top gifters">
-          <h3 className="ov-label">{widget.title ?? 'Top gifters'}</h3>
+        <section
+          className="ov-card ov-gifters"
+          aria-label={lang === 'ro' ? 'Cei mai generoși' : 'Top gifters'}
+        >
+          <h3 className="ov-label">
+            {widget.title ?? (lang === 'ro' ? 'Cei mai generoși' : 'Top gifters')}
+          </h3>
           {rows.length === 0 ? (
-            <p className="ov-note">The first gift takes the top spot.</p>
+            <p className="ov-note">
+              {lang === 'ro' ? 'Primul cadou ia primul loc.' : 'The first gift takes the top spot.'}
+            </p>
           ) : (
             <ol>
               {rows.map((e) => (
@@ -294,7 +315,7 @@ function OverlayPiece({
                   <span className="ov-rank">{e.rank}</span>
                   <Initial name={e.actor.displayName} />
                   <span className="ov-name">{e.actor.displayName}</span>
-                  <b>{formatValue(e.damage, null)}</b>
+                  <b>{formatValue(e.damage, null, undefined, lang)}</b>
                 </li>
               ))}
             </ol>
@@ -312,36 +333,46 @@ function Goal({
   widget: Extract<OverlayWidget, { type: 'goal' }>;
   state: View | null;
 }) {
+  const lang = useSceneLang();
   const value = num(state, widget.value) ?? 0;
   const max = num(state, widget.max) ?? 0;
   const done = max > 0 && value >= max;
-  const unit = widget.unit ? fill(widget.unit, state) : '';
+  const unit = widget.unit ? fill(widget.unit, state, undefined, lang) : '';
   return (
     <section className="ov-card ov-goal" data-done={done ? '' : undefined}>
       <div className="ov-goal-head">
-        <h3 className="ov-label">{fill(widget.title, state)}</h3>
+        <h3 className="ov-label">{fill(widget.title, state, undefined, lang)}</h3>
         <p className="ov-numbers">
-          <b>{formatValue(value, null)}</b> / {formatValue(max, null)}
+          <b>{formatValue(value, null, undefined, lang)}</b> /{' '}
+          {formatValue(max, null, undefined, lang)}
           {unit && <span> {unit}</span>}
         </p>
       </div>
       <Bar fill={share(value, max)} />
-      {widget.reward && <p className="ov-reward">{fill(widget.reward, state)}</p>}
-      {widget.note && <p className="ov-note">{fill(widget.note, state)}</p>}
+      {widget.reward && <p className="ov-reward">{fill(widget.reward, state, undefined, lang)}</p>}
+      {widget.note && <p className="ov-note">{fill(widget.note, state, undefined, lang)}</p>}
     </section>
   );
 }
 
 /** What gifts do (the creator's gift rules): information only, it never asks for gifts. */
 function GuideCard({ title, rows }: { title: string; rows: readonly GuideRow[] }) {
+  const ro = useSceneLang() === 'ro';
   return (
-    <section className="ov-card ov-guide" aria-label="What gifts do on this stream">
+    <section
+      className="ov-card ov-guide"
+      aria-label={ro ? 'Ce fac cadourile pe acest stream' : 'What gifts do on this stream'}
+    >
       <h3 className="ov-label">{title}</h3>
       <ol>
         {rows.slice(0, 4).map((row) => (
           <li key={`${row.coins}-${row.label}-${row.does}`}>
             <span className="ov-guide-gift">
-              {row.coins !== null && <span className="ov-guide-coins">{row.coins}</span>}{' '}
+              {row.coins !== null && (
+                <span className="ov-guide-coins">
+                  {ro ? row.coins.replaceAll(',', '.') : row.coins}
+                </span>
+              )}{' '}
               {row.label}
             </span>
             <b>{row.does}</b>

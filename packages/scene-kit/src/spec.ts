@@ -290,7 +290,14 @@ const HeaderSchema = z.strictObject({
 const HowToPlaySchema = z.strictObject({
   /** The steps of the how-to-play card: what to type or do, and what it does. */
   steps: z
-    .array(z.strictObject({ say: label(24), does: text(60) }))
+    .array(
+      z.strictObject({
+        say: label(24),
+        does: text(60),
+        sayRo: label(24).optional(),
+        doesRo: text(60).optional(),
+      }),
+    )
     .min(1)
     .max(4),
   /** The commands shown at the bottom all the time. */
@@ -314,19 +321,18 @@ export const GiftGuideSchema = z.strictObject({
   when: PathSchema.optional(),
 });
 
+const FeedLinesSchema = z.record(z.string().max(90), text(80)).superRefine((lines, ctx) => {
+  const keys = Object.keys(lines);
+  if (keys.length > 16) ctx.addIssue({ code: 'custom', message: 'at most 16 feed lines' });
+  for (const key of keys) {
+    const problem = effectKeyProblem(key);
+    if (problem) ctx.addIssue({ code: 'custom', path: [key], message: problem });
+  }
+});
+
 export const FeedSchema = z.strictObject({
-  /**
-   * A line per effect type (or `type:via`, which wins), from the effect: `{actor}`, `{team}`,
-   * `{amount}`, `{giftName}`, `{via}`, `{payload.…}`. Effects without a line are not shown.
-   */
-  lines: z.record(z.string().max(90), text(80)).superRefine((lines, ctx) => {
-    const keys = Object.keys(lines);
-    if (keys.length > 16) ctx.addIssue({ code: 'custom', message: 'at most 16 feed lines' });
-    for (const key of keys) {
-      const problem = effectKeyProblem(key);
-      if (problem) ctx.addIssue({ code: 'custom', path: [key], message: problem });
-    }
-  }),
+  lines: FeedLinesSchema,
+  linesRo: FeedLinesSchema.optional(),
 });
 
 const ControlsSchema = z.strictObject({
@@ -408,6 +414,14 @@ export const SceneSpecSchema = z.strictObject({
   schemaVersion: z.literal(SCENE_SCHEMA_VERSION),
   /** Present: the game has no two crews (see `SoloSchema`). Absent: Red against Blue. */
   solo: SoloSchema.optional(),
+  /** In a dual-format game these replace the solo instructions and header for team matches. */
+  teamPlay: z
+    .strictObject({
+      header: HeaderSchema,
+      howToPlay: HowToPlaySchema,
+      roundWon: MomentsSchema.shape.roundWon,
+    })
+    .optional(),
   /** The teams' names and colours. Default: Red in coral, Blue in cobalt. */
   teams: z.strictObject({ red: TeamLookSchema, blue: TeamLookSchema }).optional(),
   /** Where the round is in the state (the clock, the cards, moments). Default: `round.*`. */
@@ -426,6 +440,17 @@ export const SceneSpecSchema = z.strictObject({
   music: MusicSchema.optional(),
 });
 export type SceneSpec = z.infer<typeof SceneSpecSchema>;
+
+export function sceneForCompetition(scene: SceneSpec, mode: unknown): SceneSpec {
+  if (!scene.teamPlay || mode !== 'teams') return scene;
+  const { teamPlay, solo: _solo, ...base } = scene;
+  return {
+    ...base,
+    header: teamPlay.header,
+    howToPlay: teamPlay.howToPlay,
+    moments: { ...base.moments, ...(teamPlay.roundWon && { roundWon: teamPlay.roundWon }) },
+  };
+}
 
 export interface SceneProblem {
   /** Where, as a dotted path in the scene (`stage.0.value`), or `(scene)`. */
@@ -488,6 +513,11 @@ export function sceneOrThrow(input: unknown, label = 'scene'): SceneSpec {
 /** What one field cannot say alone. */
 function crossChecks(scene: SceneSpec): SceneProblem[] {
   const problems: SceneProblem[] = [];
+  if (scene.teamPlay && !scene.solo)
+    problems.push({
+      at: 'teamPlay',
+      message: 'define the individual scene with solo before adding team play',
+    });
   scene.stage.forEach((w, i) => {
     if (w.type === 'cards' && Array.isArray(w.cards)) {
       const keys = w.cards.map((c) => c.key);

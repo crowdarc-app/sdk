@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./locale/ro": "./locale/ro.ts",
     "./hosted": "./src/hosted.ts"
   },
   "scripts": {

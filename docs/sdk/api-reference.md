@@ -618,7 +618,8 @@ type Setting =
   | ToggleSetting
   | TextSetting
   | GiftsSetting
-  | ListSetting;
+  | ListSetting
+  | CommandsSetting;
 
 /** What every kind of setting has (written out once here for reading; not an export). */
 type SettingBase = {
@@ -658,6 +659,7 @@ type DurationSetting = SettingBase & {
 
 /** One of 2–8 options; the game receives the option's `value`. */
 type ChoiceSetting = SettingBase & {
+  role?: 'competition';
   type: 'choice';
   options: ChoiceOption[];
   display: 'cards' | 'segmented' | 'list';
@@ -723,6 +725,33 @@ type ListSetting = SettingBase & {
   default: ListItem[];
 };
 
+/**
+ * The words viewers type to play (see "Chat commands" below). At most one per game, key
+ * `commands` by convention (`chatCommandsField`). The value maps each command `id` to the word
+ * the creator chose; `default` has a word for every command.
+ */
+type CommandsSetting = SettingBase & {
+  type: 'commands';
+  /** 1–12 commands, ids unique, no word reaching two commands. */
+  commands: ChatCommand[];
+  default: CommandWords;
+};
+
+/** One command a game's parser reads. */
+type ChatCommand = {
+  /** Lower-case letters, digits and `-`, at most 24 characters: the word the game receives. */
+  id: string;
+  /** What it does, for the creator's form: at most 60 characters. */
+  label: string;
+  /** Other words that always work too (another language, an older name): at most 6, one word each. */
+  words?: string[];
+  /** The game reads the words after the command too (`attack eu-w`). */
+  args?: boolean;
+};
+
+/** Command id → the word viewers type: one word, letters and digits, at most 12 characters. */
+type CommandWords = Record<string, string>;
+
 type SettingsPreset = {
   id: string;
   label: string;
@@ -731,7 +760,7 @@ type SettingsPreset = {
   values: Record<string, SettingValue>;
 };
 
-type SettingValue = number | string | boolean | GiftRule[] | ListItem[];
+type SettingValue = number | string | boolean | GiftRule[] | ListItem[] | CommandWords;
 type SettingValues = Record<string, SettingValue>;
 
 /** In words the creator can act on. `key` is '' when the problem is the whole input. */
@@ -764,6 +793,11 @@ declare function mergeSettings(spec: SettingsSpec, saved: unknown): SettingValue
 declare function settingDefaults(spec: SettingsSpec): SettingValues;
 /** `15 minutes`, `90 seconds`, `2 min 30 s`. */
 declare function formatDuration(sec: number): string;
+/** The `commands` setting for a game: key `commands`, group `Chat`; `defaults` maps id → word. */
+declare function chatCommandsField(
+  commands: readonly ChatCommand[],
+  defaults?: Readonly<CommandWords>,
+): CommandsSetting;
 ```
 
 Write labels and help for a streamer, not a developer: "Help the losing team", not
@@ -781,7 +815,8 @@ their default. The platform adds its own settings to every game's form (`recapSe
 between rounds); their keys are reserved.
 
 Types: `SettingsSpec`, `Setting`, `NumberSetting`, `DurationSetting`, `ChoiceSetting`,
-`ChoiceOption`, `ToggleSetting`, `TextSetting`, `GiftsSetting`, `ListSetting`, `ListItem`, `SettingsPreset`, `SettingValue`, `SettingValues`,
+`ChoiceOption`, `ToggleSetting`, `TextSetting`, `GiftsSetting`, `ListSetting`, `ListItem`, `CommandsSetting`,
+`ChatCommand`, `CommandWords`, `SettingsPreset`, `SettingValue`, `SettingValues`,
 `SettingProblem`, `SettingsResult`, `SettingsCheckOptions`. Functions: `validateSettings`,
 `repairSettings` (for saved values: the server re-checks a creator's saved settings this way when
 a game's settings change, and tells them what went back to its default), `mergeSettings`,
@@ -794,6 +829,77 @@ Schemas: `SettingsSpecSchema`, `SettingSchema`, `NumberSettingSchema`, `Duration
 `ListValueSchema`. Limits: `MAX_SETTINGS` (30), `MAX_SETTING_GROUPS`
 (6), `MAX_PRESETS` (8), `SETTING_TEXT_MAX` (60), `MAX_DURATION_SEC` (86,400), `MAX_LIST_ITEMS` (12), `MAX_LIST_WEIGHT` (100). Everything here is
 plain TypeScript with no server dependency, so the app uses the same checks as the server.
+
+**Round length.** A LIVE audience needs time to read the screen and type over a few seconds of
+stream delay, so a game's playable round lasts at least `MIN_ROUND_SEC` (30 seconds) and the
+creator sets how long. `roundLengthSetting` takes `RoundLengthOptions` and describes that setting:
+a `duration` with key `roundSec`, label `Round length` and help `ROUND_LENGTH_HELP` unless given,
+group `Rounds`, `min` 30 unless higher, and the game's `default` and `max`. It throws when the
+minimum is under 30 s, the default is out of range or the steps don't fit. Put it in
+`settings.fields`; in the game's factory, `roundMsOf` reads the length in milliseconds from the
+values and the setting (clamped to the range, the default when missing). Countdowns and results
+between rounds may be shorter.
+
+#### Chat commands: `chatCommandsField`
+
+Every game that reads chat words lists them once, as one `commands` setting, so the creator can
+rename any of them on the game page and the platform matches them the same way in every game:
+
+<!-- snippet: tests/sdk-docs/examples/chat-commands.ts#chat-commands -->
+```ts
+import {
+  activeCommands,
+  chatCommandsField,
+  matchCommand,
+  type SettingsSpec,
+} from '@platform/event-contracts';
+
+const commands = chatCommandsField(
+  [
+    { id: 'join', label: 'Join the race', words: ['intra'] },
+    { id: 'pump', label: 'Pump the sled', words: ['pompa'] },
+    { id: 'attack', label: 'Attack a region', args: true },
+  ],
+  { pump: 'go' }, // the default word, when it is not the id
+);
+
+export const SETTINGS: SettingsSpec = {
+  fields: [
+    // …the game's own settings…
+    commands,
+  ],
+};
+
+// What the platform does with a comment before `mapEvent` sees it (`withCommand`):
+const table = activeCommands(commands.commands, commands.default, { pump: 'zoom' });
+matchCommand(table, 'Zoom!!')?.id; // 'pump': the creator's word
+matchCommand(table, 'go')?.id; // 'pump': the default keeps working
+matchCommand(table, 'Pompă')?.id; // 'pump': accents do not count
+matchCommand(table, 'jion pls')?.id; // 'join': one typo, first word
+```
+
+- `id` is the word your parser reads. The platform rewrites a matching comment to `id` before
+  `mapEvent` sees it (and, with `args: true`, `id` followed by the rest of the message), so the
+  parser never sees a creator's word. A comment that matches no command reaches the game as it
+  was.
+- Matching: case and accents do not count (`Pompă` = `pompa`); the command is the message's first
+  word (`go!!`, `go pls`, `!go` work); letters held down count once (`gooo`); one typo is forgiven
+  in a word of four letters or more when it can mean only one command (`jion`), never in digits.
+- The creator's word, the default word, the `id` and `words` all keep working.
+- A creator's word must be one word of letters or digits, at most `CHAT_COMMAND_MAX` (12)
+  characters, and not another command's word. `validateSettings` says so in plain words.
+- Defaults should be one short word or a digit, easy to type on a phone keyboard.
+- The stream shows the creator's words: in the how-to-play steps and chips, the control buttons
+  and the gift guide, an upper-case command word (`TYPE GO`) or a quoted one is replaced by the
+  creator's. A stage that draws its own text gets them as `inputs.commands` (`CommandWord[]`) and
+  calls `renameCommandWords(text, inputs.commands)`.
+
+Also exported: `ChatCommandSchema`, `CommandWordsSchema`, `CommandsSettingSchema`,
+`CommandWordSchema`, `CommandWord` (`{ id, word, was }`, what screens get), `ActiveCommand`,
+`CommandMatch`, `CommandWordProblem`, `chatWord`, `shownWord`, `activeCommands`, `matchCommand`,
+`commandText`, `commandsOf`, `commandWordsOf`, `withCommand`, `renamedCommands`,
+`renameCommandWords`, `renameStageWords` (a stage's word table, renamed), `commandWordProblem`,
+`CHAT_GROUP` (`Chat`), `MAX_CHAT_COMMANDS` (12), `MAX_COMMAND_WORDS` (6).
 
 ### Gift rules: `resolveGift`, `giftGuide`
 
@@ -1619,3 +1725,13 @@ const big = audience.gift(start + 3_000, 15_000); // one 15,000-coin gift: a sin
 // Chaos, as real providers deliver: 5% sent twice, neighbours swapped within 3 places.
 const noisy = withReordering(withDuplicates(firstSecond, 0.05, 1), 3, 2);
 ```
+
+## Optional competition formats
+
+Games that implement both individual and team competition can add a shared choice to their settings spec. The creator form and practice preview render it alongside the other game settings. Games with fixed rules can omit it.
+
+Pass a `CompetitionOptions` object with the settings group and a short description of each ruleset to `competitionSetting`. Include its result in `settings.fields`. In the game's factory, `competitionFormatOf` reads the saved `CompetitionFormat`.
+
+The field has key `mode`, role `competition`, and saved values `solo` and `teams`. Its default is `solo`. For a team default, pass `default: 'teams'` and use the same fallback in `competitionFormatOf(values, 'teams')` when reading older settings. Implement joining, scoring and winner selection in the game for each format.
+
+For a scene with a `solo` base, declare an optional `teamPlay` object containing a team `header`, `howToPlay` and optionally `roundWon`. The host, practice page and replay select the presentation from the match settings. The Crowd Rally scene is a complete example.

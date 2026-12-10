@@ -27,7 +27,9 @@ const MAX_LINES = 2_000;
 
 class Board {
   private readonly latestScore: boolean;
-  constructor(latestScore = false) {
+  private readonly shareRanks: boolean;
+  constructor(latestScore = false, shareRanks = false) {
+    this.shareRanks = shareRanks;
     this.latestScore = latestScore;
   }
   private readonly lines = new Map<string, Line>();
@@ -69,16 +71,22 @@ class Board {
   }
 
   entries(n: number): LeaderboardEntry[] {
+    let rankIndex = 0;
     return this.sorted()
       .slice(0, n)
-      .map((l, i) => entry(l, i));
+      .map((line, i, lines) => {
+        if (!this.shareRanks || lines[i - 1]?.score !== line.score) rankIndex = i;
+        return entry(line, rankIndex);
+      });
   }
 
   entryOf(actorId: string): LeaderboardEntry | null {
     const sorted = this.sorted();
     const i = sorted.findIndex((l) => l.actor.actorId === actorId);
     const line = sorted[i];
-    return line ? entry(line, i) : null;
+    return line
+      ? entry(line, this.shareRanks ? sorted.findIndex((row) => row.score === line.score) : i)
+      : null;
   }
 
   clear() {
@@ -120,12 +128,14 @@ export class StandingBoard {
     countKey: string;
     orderKey?: string;
     saveRound?: boolean;
+    /** Equal round scores share a place; display order still uses the normal tie-break. */
+    shareRoundRanks?: boolean;
     /** Round standings can go down as well as up. */
     latestScore?: boolean;
   };
 
   constructor(events: StandingBoard['events'], options: { timeZone?: string } = {}) {
-    this.round = new Board(events.latestScore);
+    this.round = new Board(events.latestScore, events.shareRoundRanks);
     this.events = events;
     this.format = new Intl.DateTimeFormat('en-CA', {
       timeZone: options.timeZone ?? 'UTC',

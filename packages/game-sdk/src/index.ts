@@ -1,5 +1,9 @@
 export {
   type CameraRect,
+  type CompetitionFormat,
+  type CompetitionOptions,
+  competitionFormatOf,
+  competitionSetting,
   defaultHostCamera,
   type HostCamera,
   HostCameraSchema,

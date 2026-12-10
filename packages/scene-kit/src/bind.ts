@@ -76,7 +76,14 @@ export function teamsOf(scene: Pick<SceneSpec, 'teams'>) {
   return scene.teams ?? DEFAULT_TEAMS;
 }
 
-const thousands = (n: number) => Math.round(n).toLocaleString('en-US');
+/** The language a stage's words and numbers are in. */
+export type SceneLang = 'en' | 'ro';
+
+/** 1,000 in English; 1.000 in Romanian. */
+const thousands = (n: number, lang: SceneLang = 'en') => {
+  const text = Math.round(n).toLocaleString('en-US');
+  return lang === 'ro' ? text.replaceAll(',', '.') : text;
+};
 
 /** `mm:ss` from milliseconds, never negative. */
 export function clock(ms: number): string {
@@ -89,28 +96,33 @@ export function formatValue(
   value: unknown,
   format: Format | null,
   teams: NonNullable<SceneSpec['teams']> = DEFAULT_TEAMS,
+  lang: SceneLang = 'en',
 ): string {
-  if (format === 'team') return isTeam(value) ? teams[value].label : value === 'draw' ? 'Draw' : '';
+  const ro = lang === 'ro';
+  if (format === 'team')
+    return isTeam(value) ? teams[value].label : value === 'draw' ? (ro ? 'Egalitate' : 'Draw') : '';
   if (typeof value === 'number' && Number.isFinite(value)) {
     switch (format) {
       case 'abs':
-        return thousands(Math.abs(value));
+        return thousands(Math.abs(value), lang);
       case 'signed':
-        return value > 0 ? `+${thousands(value)}` : thousands(value);
+        return value > 0 ? `+${thousands(value, lang)}` : thousands(value, lang);
       case 'pct':
         return `${Math.round(value * 100)}%`;
       case 'clock':
         return clock(value);
       case 'num':
         return Math.abs(value) < 10 && !Number.isInteger(value)
-          ? value.toFixed(1)
-          : thousands(value);
+          ? ro
+            ? value.toFixed(1).replace('.', ',')
+            : value.toFixed(1)
+          : thousands(value, lang);
       default:
-        return thousands(value);
+        return thousands(value, lang);
     }
   }
   if (typeof value === 'string') return shownText(value.slice(0, 60));
-  if (typeof value === 'boolean') return value ? 'yes' : 'no';
+  if (typeof value === 'boolean') return value ? (ro ? 'da' : 'yes') : ro ? 'nu' : 'no';
   return '';
 }
 
@@ -124,12 +136,13 @@ export function fill(
   template: string,
   context: unknown,
   teams: NonNullable<SceneSpec['teams']> = DEFAULT_TEAMS,
+  lang: SceneLang = 'en',
 ): string {
   return template
     .replace(PLACEHOLDER, (_all, path: string, format?: string) => {
       const value = resolve(context, path);
       const f = (format as Format | undefined) ?? (isTeam(value) ? 'team' : null);
-      return formatValue(value, f, teams);
+      return formatValue(value, f, teams, lang);
     })
     .replace(/\s{2,}/g, ' ')
     .trim();

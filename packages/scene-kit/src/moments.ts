@@ -190,6 +190,7 @@ export function giftMoment(
 export interface FeedLine {
   id: number;
   text: string;
+  textRo?: string;
   team: TeamId | null;
   /** A gift: kept on top for a few seconds even in a busy chat. */
   gift: boolean;
@@ -202,16 +203,18 @@ export interface FeedLine {
 export function feedLine(scene: Pick<SceneSpec, 'feed' | 'teams'>, effect: GameEffect) {
   const lines = scene.feed?.lines;
   if (!lines) return null;
-  const template =
-    (effect.via && Object.hasOwn(lines, `${effect.type}:${effect.via}`)
-      ? lines[`${effect.type}:${effect.via}`]
-      : undefined) ?? (Object.hasOwn(lines, effect.type) ? lines[effect.type] : undefined);
-  if (!template) return null;
-  const text = fill(template, effectContext(effect), teamsOf(scene));
+  const viaKey = effect.via && `${effect.type}:${effect.via}`;
+  const key = viaKey && Object.hasOwn(lines, viaKey) ? viaKey : effect.type;
+  if (!Object.hasOwn(lines, key)) return null;
+  const context = effectContext(effect),
+    teams = teamsOf(scene);
+  const text = fill(lines[key]!, context, teams);
+  const translated = scene.feed?.linesRo?.[key];
   if (!text) return null;
   return {
     id: nextId(),
     text,
+    ...(translated && { textRo: fill(translated, context, teams, 'ro') }),
     team: effect.teamId ?? null,
     gift: effect.via === 'gift',
     hint: false,
@@ -255,6 +258,12 @@ export function renameLines(
   return lines.map((l) => {
     const name = l.actorId ? byId.get(l.actorId) : undefined;
     const old = l.actorId ? before.get(l.actorId) : undefined;
-    return name && old && l.text.includes(old) ? { ...l, text: l.text.split(old).join(name) } : l;
+    return name && old
+      ? {
+          ...l,
+          text: l.text.split(old).join(name),
+          ...(l.textRo && { textRo: l.textRo.split(old).join(name) }),
+        }
+      : l;
   });
 }

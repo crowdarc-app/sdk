@@ -1,4 +1,5 @@
 import type {
+  CommandWord,
   GiftGuideRow,
   HostCamera,
   LeaderboardEntry,
@@ -9,8 +10,10 @@ import { num, teamsOf, type View } from '../bind.ts';
 import { DESIGN, type FitMode, type Frame, type Surface, zonesFor } from '../frame.ts';
 import { guideOn, guideRows } from '../gifts.ts';
 import { coachCard, type FeedLine, type Moment, roundOf, teamNeedingPlayers } from '../moments.ts';
+import { bottomTurn } from '../panels.ts';
 import type { SceneSpec } from '../spec.ts';
 import { useFrame } from './hooks.ts';
+import { SceneLangContext } from './lang.ts';
 import {
   Chips,
   Coach,
@@ -24,9 +27,10 @@ import {
 import { SceneWidget } from './widgets.tsx';
 
 /** The leaderboard and the gift guide take turns in the same slot, this long each. */
-export const TURN_MS = 12_000;
+export { TURN_MS } from '../panels.ts';
 
 export interface SceneStageProps {
+  broadcastLanguage?: 'ro' | 'en' | undefined;
   camera?: HostCamera;
   scene: SceneSpec;
   state: View | null;
@@ -49,6 +53,11 @@ export interface SceneStageProps {
    * ADR-034). Null or absent: the scene's own gift guide.
    */
   giftGuide?: readonly GiftGuideRow[] | null;
+  /**
+   * The chat commands whose word is not the game's own (`session.settings.commands`), for a stage
+   * that writes commands itself. The scene's own words already carry them (`sceneWithCommands`).
+   */
+  commands?: readonly CommandWord[] | null;
   /** Wall-clock time, for the turns of the bottom slot. */
   now?: number;
   /** The player page's buttons, in its bottom zone. */
@@ -92,17 +101,15 @@ export function SceneStage(props: SceneStageProps) {
   const giftsOn = guideOn(scene, state, props.giftGuide);
   const gifts = giftsOn ? guideRows(scene, props.giftGuide) : null;
   const board = scene.leaderboard && props.board && props.board.length > 0 ? props.board : null;
-  // Before the start nobody has points yet: the gift guide has the slot to itself.
-  const turn =
-    board && giftsOn
-      ? status === 'lobby' || Math.floor((props.now ?? 0) / TURN_MS) % 2 === 1
-        ? 'gifts'
-        : 'board'
-      : board
-        ? 'board'
-        : giftsOn
-          ? 'gifts'
-          : null;
+  // Only before the start and between rounds: during play they would cover the game.
+  const turn = bottomTurn({
+    status,
+    round,
+    engineNow,
+    now: props.now ?? 0,
+    gifts: giftsOn,
+    board: !!board,
+  });
 
   const main = useRef<HTMLElement>(null);
   const widgets = useRef<HTMLDivElement>(null);
@@ -116,79 +123,116 @@ export function SceneStage(props: SceneStageProps) {
   } as CSSProperties;
 
   return (
-    <div
-      className="sk-stage"
-      data-surface={surface}
-      data-calm={calm ? '' : undefined}
-      data-status={status ?? 'none'}
-      data-version={props.version}
-      style={style}
-    >
-      <Header
-        scene={scene}
-        teams={teams}
-        state={state}
-        status={status}
-        round={round}
-        engineNow={engineNow}
-        gameName={props.gameName}
-      />
-      <div className="sk-middle">
-        <div className="sk-feed-slot">
-          {need && <NeedsPlayers team={need} teams={teams} />}
-          {props.lines.length > 0 && !card && (
-            <Feed lines={need ? props.lines.slice(0, 2) : props.lines} teams={teams} />
-          )}
+    <SceneLangContext.Provider value={props.broadcastLanguage === 'ro' ? 'ro' : 'en'}>
+      <div
+        className="sk-stage"
+        data-surface={surface}
+        data-calm={calm ? '' : undefined}
+        data-status={status ?? 'none'}
+        data-version={props.version}
+        style={style}
+      >
+        <Header
+          ro={props.broadcastLanguage === 'ro'}
+          scene={scene}
+          teams={teams}
+          state={state}
+          status={status}
+          round={round}
+          engineNow={engineNow}
+          gameName={props.gameName}
+        />
+        <div className="sk-middle">
+          <div className="sk-feed-slot">
+            {need && (
+              <NeedsPlayers ro={props.broadcastLanguage === 'ro'} team={need} teams={teams} />
+            )}
+            {props.lines.length > 0 && !card && (
+              <Feed
+                ro={props.broadcastLanguage === 'ro'}
+                lines={need ? props.lines.slice(0, 2) : props.lines}
+                teams={teams}
+              />
+            )}
+          </div>
+          <main className="sk-main" ref={main}>
+            {props.playfield ?? (
+              <div className="sk-widgets" data-count={scene.stage.length} ref={widgets}>
+                {scene.stage.map((w, i) => (
+                  <SceneWidget
+                    // biome-ignore lint/suspicious/noArrayIndexKey: a scene's stage is fixed
+                    key={i}
+                    widget={w}
+                    state={state}
+                    teams={teams}
+                    calm={calm}
+                    hits={props.hits ?? 0}
+                  />
+                ))}
+              </div>
+            )}
+          </main>
+          <Coach
+            ro={props.broadcastLanguage === 'ro'}
+            card={card}
+            scene={scene}
+            teams={teams}
+            counts={counts}
+          />
+          <MomentBanner
+            key={props.moment?.id ?? 0}
+            moment={props.moment}
+            teams={teams}
+            calm={calm}
+            ro={props.broadcastLanguage === 'ro'}
+          />
         </div>
-        <main className="sk-main" ref={main}>
-          {props.playfield ?? (
-            <div className="sk-widgets" data-count={scene.stage.length} ref={widgets}>
-              {scene.stage.map((w, i) => (
-                <SceneWidget
-                  // biome-ignore lint/suspicious/noArrayIndexKey: a scene's stage is fixed
-                  key={i}
-                  widget={w}
-                  state={state}
-                  teams={teams}
-                  calm={calm}
-                  hits={props.hits ?? 0}
-                />
-              ))}
-            </div>
-          )}
-        </main>
-        <Coach card={card} scene={scene} teams={teams} counts={counts} />
-        <MomentBanner key={props.moment?.id ?? 0} moment={props.moment} teams={teams} calm={calm} />
+        {surface !== 'play' && (
+          <footer
+            className="sk-bottom"
+            data-rotating={stream && scene.leaderboard && gifts?.length ? '' : undefined}
+          >
+            {turn === 'gifts' && gifts && gifts.length > 0 && (
+              <GiftGuide
+                guide={scene.giftGuide}
+                rows={gifts}
+                state={state}
+                teams={teams}
+                ro={props.broadcastLanguage === 'ro'}
+              />
+            )}
+            {turn === 'board' && board && (
+              <Leaderboard
+                title={
+                  scene.leaderboard?.title ??
+                  (props.broadcastLanguage === 'ro' ? 'Cei mai buni' : 'Top players')
+                }
+                entries={board}
+                ro={props.broadcastLanguage === 'ro'}
+              />
+            )}
+            {stream && <Chips ro={props.broadcastLanguage === 'ro'} scene={scene} teams={teams} />}
+          </footer>
+        )}
+        {props.controls && (
+          <div className="sk-controls" style={{ height: zones.bottom }}>
+            {props.controls}
+          </div>
+        )}
+        {props.guides && (
+          <div className="sk-guides" aria-hidden="true">
+            <i className="top">TikTok top UI (approx.)</i>
+            <i className="bottom">TikTok comments and gifts (approx.)</i>
+          </div>
+        )}
+        {props.notice && (
+          <div className={`sk-notice${props.notice.bad ? ' bad' : ''}`} role="status">
+            {props.notice.text}
+          </div>
+        )}
+        {props.children}
       </div>
-      {surface !== 'play' && (
-        <footer className="sk-bottom">
-          {turn === 'gifts' && gifts && gifts.length > 0 && (
-            <GiftGuide guide={scene.giftGuide} rows={gifts} state={state} teams={teams} />
-          )}
-          {turn === 'board' && board && (
-            <Leaderboard title={scene.leaderboard?.title ?? 'Top players'} entries={board} />
-          )}
-          {stream && <Chips scene={scene} teams={teams} />}
-        </footer>
-      )}
-      {props.controls && (
-        <div className="sk-controls" style={{ height: zones.bottom }}>
-          {props.controls}
-        </div>
-      )}
-      {props.guides && (
-        <div className="sk-guides" aria-hidden="true">
-          <i className="top">TikTok top UI (approx.)</i>
-          <i className="bottom">TikTok comments and gifts (approx.)</i>
-        </div>
-      )}
-      {props.notice && (
-        <div className={`sk-notice${props.notice.bad ? ' bad' : ''}`} role="status">
-          {props.notice.text}
-        </div>
-      )}
-      {props.children}
-    </div>
+    </SceneLangContext.Provider>
   );
 }
 

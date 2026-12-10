@@ -1195,3 +1195,37 @@
     transition-duration: 1ms;
   }
 }
+
+/* One steady slot as the guide and top three take turns. A partial leaderboard must not
+   zoom the world every time a viewer joins. Let exceptionally long translations grow. */
+.sk-bottom[data-rotating] > .sk-panel {
+  min-height: 184px;
+  padding: 10px 16px;
+  border-radius: 20px;
+}
+.sk-bottom[data-rotating] .sk-panel h3 {
+  font-size: 30px;
+  margin-bottom: 6px;
+}
+.sk-bottom[data-rotating] .sk-board ol {
+  gap: 4px;
+}
+.sk-bottom[data-rotating] .sk-board li {
+  grid-template-columns: 40px 38px minmax(0, 1fr) auto;
+  font-size: 29px;
+}
+.sk-bottom[data-rotating] .sk-initial {
+  width: 38px;
+  height: 38px;
+  font-size: 24px;
+}
+.sk-bottom[data-rotating] .sk-gifts li {
+  padding: 5px;
+  gap: 4px;
+}
+.sk-bottom[data-rotating] .sk-gifts b {
+  font-size: 26px;
+}
+.sk-bottom[data-rotating] .sk-gift-name {
+  font-size: 24px;
+}

@@ -11,9 +11,6 @@
     "winner": "round.winnerTeam",
     "startedAt": "round.startedAt"
   },
-  "header": {
-    "players": { "red": "teams.red.standing", "blue": "teams.blue.standing" }
-  },
   "stage": [
     {
       "type": "counter",
@@ -36,10 +33,13 @@
   ],
   "howToPlay": {
     "steps": [
-      { "say": "JOIN", "does": "type it to drop your fighter into the ring" },
+      { "say": "JOIN", "does": "type it or send a like to enter the ring" },
       { "say": "BONK", "does": "type it to make your fighter dash at a rival" },
       { "say": "Stay in the ring", "does": "it shrinks: the last one standing wins" },
-      { "say": "Like or send a gift", "does": "likes heal; gifts give shields and powers" }
+      {
+        "say": "Like or send a gift",
+        "does": "heal with likes and use the powers in the gift guide"
+      }
     ],
     "chips": ["JOIN", "BONK"]
   },
@@ -98,5 +98,42 @@
         "hint": "Tap to drop in, then to dash"
       }
     ]
+  },
+  "solo": {
+    "joinAs": "red"
+  },
+  "teamPlay": {
+    "header": {
+      "players": {
+        "red": "teams.red.standing",
+        "blue": "teams.blue.standing"
+      }
+    },
+    "howToPlay": {
+      "steps": [
+        {
+          "say": "RED or BLUE",
+          "does": "choose your team, or like to join the smaller side"
+        },
+        {
+          "say": "BONK",
+          "does": "type it to make your fighter dash at a rival"
+        },
+        {
+          "say": "Stay in the ring",
+          "does": "it shrinks: the last one standing wins"
+        },
+        {
+          "say": "Like or send a gift",
+          "does": "heal with likes and use the powers in the gift guide"
+        }
+      ],
+      "chips": ["RED", "BLUE", "BONK"]
+    },
+    "roundWon": {
+      "title": "{winner} wins!",
+      "draw": "Round complete",
+      "sub": "Round {round}"
+    }
   }
 }

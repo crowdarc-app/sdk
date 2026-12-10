@@ -76,7 +76,9 @@ describe('bumps', () => {
       'brawl',
       false,
     );
-    step(world, config, 1_050, createRng(1), emptyLog());
+    const log = emptyLog();
+    step(world, config, 1_050, createRng(1), log);
+    expect(log.bumps.map((bump) => [bump.first, bump.second].sort())).toEqual([['a', 'b']]);
     const a = world.bodies.a as Fighter;
     const b = world.bodies.b as Fighter;
     expect(a.vx).toBeLessThan(0);

@@ -15,6 +15,7 @@ import {
   parseScene,
   placeholders,
   type SceneSpec,
+  sceneForCompetition,
   sceneOrThrow,
   templateProblem,
 } from './spec.ts';
@@ -289,4 +290,22 @@ describe('unboundPaths', () => {
       expect.arrayContaining(['finish', 'racers', 'hype', 'laps', 'round.endsIn', 'round.index']),
     );
   });
+});
+
+it('selects team instructions and score bindings only for an opted-in scene', () => {
+  const base = sceneOrThrow(
+    minimal({
+      solo: { joinAs: 'red' },
+      teamPlay: {
+        header: { score: { red: 'teams.red.points', blue: 'teams.blue.points', label: 'Wins' } },
+        howToPlay: { steps: [{ say: 'RED or BLUE', does: 'pick a team' }], chips: ['RED', 'BLUE'] },
+      },
+    }),
+  );
+  expect(sceneForCompetition(base, undefined)).toBe(base);
+  const teams = sceneForCompetition(base, 'teams');
+  expect(teams.solo).toBeUndefined();
+  expect(teams.howToPlay.chips).toEqual(['RED', 'BLUE']);
+  expect(teams.header?.score?.red).toBe('teams.red.points');
+  expect(sceneForCompetition(teams, 'teams')).toBe(teams);
 });

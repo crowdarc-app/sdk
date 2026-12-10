@@ -124,7 +124,7 @@ const GiftParamsSchema = z.strictObject({
 });
 
 type Intent =
-  | { kind: 'bonk'; via: 'comment' | 'web'; team: TeamId | null; joinOnly: boolean }
+  | { kind: 'bonk'; team: TeamId | null; joinOnly: boolean }
   | { kind: 'like' }
   | {
       kind: 'gift';
@@ -149,7 +149,6 @@ function readIntent(action: GameAction): Intent | Refusal {
       return p.success
         ? {
             kind: 'bonk',
-            via: p.data.via,
             team: action.teamId ?? null,
             joinOnly: p.data.join === true,
           }
@@ -401,16 +400,18 @@ export function createBonkBowl(
 
   /** Fill the ring from the queue, then with house fighters (only while the ring is open). */
   const fill = (w: Work, burst: number) => {
+    const eligible = (id: string) => config.rejoin.enabled || !w.players[id]?.outs;
     let dropped = 0;
     while (w.s.queue.length > 0 && dropped < burst) {
-      if (bodies(w.world) >= config.ringCap && !makeRoom(w)) break;
-      const [next, ...rest] = w.s.queue;
-      w.s.queue = rest;
-      if (next !== undefined) dropIn(w, next);
+      // A knocked-out viewer queued for the next round keeps their place even if a slot opens.
+      const next = w.s.queue.find(eligible);
+      if (next === undefined || (bodies(w.world) >= config.ringCap && !makeRoom(w))) break;
+      w.s.queue = w.s.queue.filter((id) => id !== next);
+      dropIn(w, next);
       dropped += 1;
     }
     let house = 0;
-    const want = w.s.queue.length > 0 ? 0 : Math.min(config.houseMin, config.ringCap);
+    const want = w.s.queue.some(eligible) ? 0 : Math.min(config.houseMin, config.ringCap);
     while (bodies(w.world) < want && house < burst) {
       const team = teams ? smallerSide(w.world) : null;
       newFighter(w, 'house', null, team, spawnPoint(w.world, w.rng, team));
@@ -586,7 +587,13 @@ export function createBonkBowl(
     for (const b of log.bumps.slice(0, 3))
       w.effects.push({
         type: EFFECTS.bump,
-        payload: { x: round1(b.x), y: round1(b.y), speed: round1(b.speed) },
+        payload: {
+          first: b.first,
+          second: b.second,
+          x: round1(b.x),
+          y: round1(b.y),
+          speed: round1(b.speed),
+        },
       });
     for (const st of log.stomps)
       w.effects.push({ type: EFFECTS.bossStomp, payload: { x: round1(st.x), y: round1(st.y) } });
@@ -686,11 +693,22 @@ export function createBonkBowl(
     return { type: EFFECTS.summoned, say: POWER_WORDS.summon };
   };
 
+  /** A like uses ordinary admission until the viewer has a fighter, then it heals. */
+  const intentFor = (s: BonkBowlState, action: GameAction): Intent | Refusal => {
+    const intent = readIntent(action);
+    if ('ok' in intent || intent.kind !== 'like') return intent;
+    if (!config.likes.enabled) return refuse('game_rejected', 'likes are off in this match');
+    const id = s.players[action.actorId]?.fighter;
+    return s.round.phase === 'active' && id && s.fighters[id]
+      ? intent
+      : { kind: 'bonk', team: null, joinOnly: true };
+  };
+
   // ---- the module ------------------------------------------------------------------------------
 
   const module: GameModule<BonkBowlState> = {
     manifest: MANIFEST,
-    lobbyActions: [ACTIONS.bonk],
+    lobbyActions: [ACTIONS.bonk, ACTIONS.like],
 
     createInitialState(_seed, previous) {
       const index = (previous?.round.index ?? 0) + 1;
@@ -773,31 +791,29 @@ export function createBonkBowl(
     },
 
     validateAction(ctx, action) {
-      const intent = readIntent(action);
+      const intent = intentFor(ctx.state, action);
       if ('ok' in intent) return intent;
       const s = ctx.state;
       const p = s.players[action.actorId];
-      const inRing = p?.fighter ? s.fighters[p.fighter] !== undefined : false;
+      const inRing = s.round.phase === 'active' && p?.fighter && s.fighters[p.fighter];
       const queueFull = s.queue.length >= config.queueCap;
       switch (intent.kind) {
         case 'bonk': {
           // Already in (or in line): a website join changes nothing, and is not an error.
           if (intent.joinOnly && (inRing || p?.queued)) return OK;
-          if (s.round.phase === 'active' && inRing)
+          if (inRing)
             return p && p.dashAt > ctx.now
               ? refuse('cooldown', `bonk again in ${seconds(p.dashAt - ctx.now)}`)
               : OK;
           if (p?.queued) return refuse('game_rejected', 'you are waiting for a spot');
           const back = isOpen(s) && config.rejoin.enabled && p !== undefined && p.backAt > ctx.now;
           if (back) return refuse('cooldown', `back in the ring in ${seconds(p.backAt - ctx.now)}`);
-          const dropsIn = isOpen(s) && (!p || config.rejoin.enabled) && hasRoom(s);
+          const dropsIn = isOpen(s) && (!p?.outs || config.rejoin.enabled) && hasRoom(s);
           if (queueFull && !dropsIn)
             return refuse('game_rejected', 'the ring is full: try again soon');
           return OK;
         }
         case 'like':
-          if (!config.likes.enabled) return refuse('game_rejected', 'likes do nothing here');
-          if (s.round.phase !== 'active' || !inRing) return refuse('game_rejected');
           return p && p.likeAt > ctx.now ? refuse('game_rejected') : OK;
         case 'gift':
           // Every gift is at least thanked.
@@ -807,7 +823,7 @@ export function createBonkBowl(
 
     reduceAction(ctx, action): ReduceResult<BonkBowlState> {
       // The runtime only calls this after validateAction said ok for the same ctx and action.
-      const intent = readIntent(action);
+      const intent = intentFor(ctx.state, action);
       if ('ok' in intent) return { state: ctx.state };
       const { actorId } = action;
       const s = ctx.state;
@@ -824,7 +840,7 @@ export function createBonkBowl(
       const later = s.round.phase !== 'waiting';
 
       if (intent.kind === 'bonk') {
-        if (intent.joinOnly && (fid || p.queued)) return { state: s };
+        if (intent.joinOnly && ((active && fid) || p.queued)) return { state: s };
         if (active && fid) {
           dash(w.world, w.world.bodies[fid] as Fighter, config.fighter.dashSpeed);
           setPlayer(w, actorId, { ...p, dashAt: ctx.now + config.bonk.cooldownMs });

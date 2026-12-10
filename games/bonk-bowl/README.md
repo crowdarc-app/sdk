@@ -27,13 +27,14 @@ them, and what the shared parts (header, leaderboard, gift guide) show over it.
   standing then, the last one standing wins at once; otherwise, or when time runs out, the
   healthiest viewer standing wins (then the most bonks). Nobody left: no winner. A winner gets a
   crown: the tally of wins carries over from round to round (top 50 kept).
-- **Likes** heal a viewer's fighter by 3, at most once every 4 s.
+- **Likes** enter a viewer under the same queue and re-entry rules as JOIN. Once in the ring, a like heals their fighter by 3, at most once every 4 s. Turning likes off disables both effects.
 - **Gifts**, by the creator's gift rules (`src/gifts.ts`): a rule for one gift (by its
   name) or for a coin range (the coins one gift is worth, not what was spent; a streak counts once)
   picks a power: a 6 s shield (no damage, four times as heavy), grow for 12 s (+25 health), a power
   dash (double damage for 1.2 s), a shockwave (rivals within 420 pushed away, 15 damage, the sender
   shielded 3 s) or two helpers for 20 s; or a thank-you only. By default 1–9 coins give a shield,
   10–99 grow and 100+ a shockwave; the Big LIVE preset moves those to 1–99, 100–999 and 1,000+.
+  With the **Arena attacks** preset, a 1–99 coin gift triggers a power dash and a 100+ coin gift triggers a shockwave.
   One power per viewer every 8 s; a gift sent sooner, a gift no rule covers, or any gift with gift
   powers off, is thanked on screen. A gift from outside the ring drops its sender in first (first
   in line when it is full).

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { BroadcastSettingsSchema } from './broadcast-audio.ts';
+import { CommandWordSchema, MAX_CHAT_COMMANDS } from './chat-commands.ts';
 import {
   EventProviderSchema,
   IdSchema,
@@ -173,6 +174,18 @@ export const SessionSettingsMessageSchema = z.strictObject({
    * anything); the gifts themselves still work.
    */
   giftGuide: z.array(GiftGuideRowSchema).max(MAX_GIFT_RULES).optional(),
+  /**
+   * The language of the words the screens show (rounds, how to play, joining): the creator's
+   * account language, English when they chose none. Not the host voice's language, which is a
+   * setting of its own (`session.audio`). Absent from servers built before it: English.
+   */
+  language: z.enum(['en', 'ro']).optional(),
+  /**
+   * The chat commands whose word is not the one the game's texts name (the creator renamed them,
+   * or the default is a shorter word): screens show `word` wherever the game's chips, how-to-play
+   * lines and buttons name a word in `was` (`renameCommandWords`). Absent when there are none.
+   */
+  commands: z.array(CommandWordSchema).max(MAX_CHAT_COMMANDS).optional(),
 });
 
 /**

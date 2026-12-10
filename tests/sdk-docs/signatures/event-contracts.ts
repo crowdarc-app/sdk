@@ -223,7 +223,8 @@ type Setting =
   | ToggleSetting
   | TextSetting
   | GiftsSetting
-  | ListSetting;
+  | ListSetting
+  | CommandsSetting;
 
 /** What every kind of setting has (written out once here for reading; not an export). */
 type SettingBase = {
@@ -263,6 +264,7 @@ type DurationSetting = SettingBase & {
 
 /** One of 2–8 options; the game receives the option's `value`. */
 type ChoiceSetting = SettingBase & {
+  role?: 'competition';
   type: 'choice';
   options: ChoiceOption[];
   display: 'cards' | 'segmented' | 'list';
@@ -328,6 +330,33 @@ type ListSetting = SettingBase & {
   default: ListItem[];
 };
 
+/**
+ * The words viewers type to play (see "Chat commands" below). At most one per game, key
+ * `commands` by convention (`chatCommandsField`). The value maps each command `id` to the word
+ * the creator chose; `default` has a word for every command.
+ */
+type CommandsSetting = SettingBase & {
+  type: 'commands';
+  /** 1–12 commands, ids unique, no word reaching two commands. */
+  commands: ChatCommand[];
+  default: CommandWords;
+};
+
+/** One command a game's parser reads. */
+type ChatCommand = {
+  /** Lower-case letters, digits and `-`, at most 24 characters: the word the game receives. */
+  id: string;
+  /** What it does, for the creator's form: at most 60 characters. */
+  label: string;
+  /** Other words that always work too (another language, an older name): at most 6, one word each. */
+  words?: string[];
+  /** The game reads the words after the command too (`attack eu-w`). */
+  args?: boolean;
+};
+
+/** Command id → the word viewers type: one word, letters and digits, at most 12 characters. */
+type CommandWords = Record<string, string>;
+
 type SettingsPreset = {
   id: string;
   label: string;
@@ -336,7 +365,7 @@ type SettingsPreset = {
   values: Record<string, SettingValue>;
 };
 
-type SettingValue = number | string | boolean | GiftRule[] | ListItem[];
+type SettingValue = number | string | boolean | GiftRule[] | ListItem[] | CommandWords;
 type SettingValues = Record<string, SettingValue>;
 
 /** In words the creator can act on. `key` is '' when the problem is the whole input. */
@@ -369,6 +398,11 @@ declare function mergeSettings(spec: SettingsSpec, saved: unknown): SettingValue
 declare function settingDefaults(spec: SettingsSpec): SettingValues;
 /** `15 minutes`, `90 seconds`, `2 min 30 s`. */
 declare function formatDuration(sec: number): string;
+/** The `commands` setting for a game: key `commands`, group `Chat`; `defaults` maps id → word. */
+declare function chatCommandsField(
+  commands: readonly ChatCommand[],
+  defaults?: Readonly<CommandWords>,
+): CommandsSetting;
 // #endregion settings
 export type _SettingsSpec = Expect<Same<SettingsSpec, C.SettingsSpec>>;
 export type _NumberSetting = Expect<Same<NumberSetting, C.NumberSetting>>;
@@ -380,6 +414,12 @@ export type _TextSetting = Expect<Same<TextSetting, C.TextSetting>>;
 export type _GiftsSetting = Expect<Same<GiftsSetting, C.GiftsSetting>>;
 export type _ListSetting = Expect<Same<ListSetting, C.ListSetting>>;
 export type _ListItem = Expect<Same<ListItem, C.ListItem>>;
+export type _CommandsSetting = Expect<Same<CommandsSetting, C.CommandsSetting>>;
+export type _ChatCommand = Expect<Same<ChatCommand, C.ChatCommand>>;
+export type _CommandWords = Expect<Equal<CommandWords, C.CommandWords>>;
+export type _chatCommandsField = Expect<
+  Same<Parameters<typeof chatCommandsField>, Parameters<typeof C.chatCommandsField>>
+>;
 export type _Setting = Expect<Equal<Setting['type'], C.Setting['type']>>;
 export type _SettingsPreset = Expect<Same<SettingsPreset, C.SettingsPreset>>;
 export type _SettingValue = Expect<Equal<SettingValue, C.SettingValue>>;

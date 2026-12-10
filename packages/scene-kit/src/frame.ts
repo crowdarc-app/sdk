@@ -7,6 +7,10 @@ import { type HostCamera, hostCameraRect } from '@platform/event-contracts';
  */
 export const DESIGN = { width: 1080, height: 1920 };
 
+/** The browser source and every game preview use this same fixed portrait composition.
+ * Replay describes where events came from, never a reason to remove the viewer UI margins. */
+export const BROADCAST_FRAME = { fit: 'top', surface: 'overlay' } as const;
+
 /**
  * Where TikTok's own UI covers a 9:16 stream, in design pixels (measured on a real LIVE watched on
  * a tall phone, Nov 17; apps/web/src/styles/overlay.css uses the same numbers): the header and

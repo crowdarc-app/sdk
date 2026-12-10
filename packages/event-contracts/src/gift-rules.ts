@@ -327,6 +327,30 @@ export function giftActionProblems(
   return problems;
 }
 
+/** What is wrong with a creator's gift rules, as a stable code (the app has words for each). */
+type GiftRuleProblemCode =
+  | 'too_many_rules'
+  | 'gift_twice'
+  | 'range_upside_down'
+  | 'range_twice'
+  | 'thanks_amount'
+  | 'unknown_action'
+  | 'no_amount'
+  | 'amount_range'
+  | 'amount_step';
+
+/**
+ * One problem with a creator's gift rules: the rule's place (from 0; -1 for the whole list), the
+ * words in English, and the same as a code with its values (`rule` from 1, `when` as
+ * `describeGiftWhen` says it, and what the code needs), for the app to say in its own language.
+ */
+interface GiftRuleProblem {
+  rule: number;
+  message: string;
+  code: GiftRuleProblemCode;
+  values: Record<string, string | number>;
+}
+
 /**
  * One creator's rules against the game's actions: every problem, in words they can act on, each
  * with the rule's place (from 0; -1 for the whole list). Names are checked by the caller (they
@@ -335,44 +359,77 @@ export function giftActionProblems(
 export function giftRuleProblems(
   rules: readonly GiftRule[],
   actions: readonly GiftActionSpec[],
-): { rule: number; message: string }[] {
-  const problems: { rule: number; message: string }[] = [];
+): GiftRuleProblem[] {
+  const problems: GiftRuleProblem[] = [];
   if (rules.length > MAX_GIFT_RULES)
-    problems.push({ rule: -1, message: `At most ${MAX_GIFT_RULES} gift rules.` });
+    problems.push({
+      rule: -1,
+      message: `At most ${MAX_GIFT_RULES} gift rules.`,
+      code: 'too_many_rules',
+      values: { max: MAX_GIFT_RULES },
+    });
   const byId = new Map(actions.map((a) => [a.id, a]));
   const gifts = new Map<string, number>();
   const ranges = new Map<string, number>();
   rules.forEach((r, i) => {
-    const which = `Rule ${i + 1} (${describeGiftWhen(r.when)})`;
-    const add = (message: string) => problems.push({ rule: i, message: `${which}: ${message}` });
+    const when = describeGiftWhen(r.when);
+    const which = `Rule ${i + 1} (${when})`;
+    const add = (
+      code: GiftRuleProblemCode,
+      message: string,
+      values: Record<string, string | number> = {},
+    ) =>
+      problems.push({
+        rule: i,
+        message: `${which}: ${message}`,
+        code,
+        values: { rule: i + 1, when, ...values },
+      });
     if (isGiftById(r.when)) {
       const seen = gifts.get(r.when.gift);
-      if (seen !== undefined) add(`${r.when.name} already has rule ${seen + 1}.`);
+      if (seen !== undefined)
+        add('gift_twice', `${r.when.name} already has rule ${seen + 1}.`, {
+          gift: r.when.name,
+          seen: seen + 1,
+        });
       else gifts.set(r.when.gift, i);
     } else {
       const { coinsFrom, coinsTo } = r.when;
       if (coinsTo !== undefined && coinsTo < coinsFrom)
-        add('the top of the coin range is below its bottom.');
+        add('range_upside_down', 'the top of the coin range is below its bottom.');
       const key = `${coinsFrom}-${coinsTo ?? ''}`;
       const seen = ranges.get(key);
-      if (seen !== undefined) add(`rule ${seen + 1} already covers these coins.`);
+      if (seen !== undefined)
+        add('range_twice', `rule ${seen + 1} already covers these coins.`, { seen: seen + 1 });
       else ranges.set(key, i);
     }
     if (r.do === GIFT_THANKS) {
-      if (r.amount !== undefined) add('a thank-you has no amount.');
+      if (r.amount !== undefined) add('thanks_amount', 'a thank-you has no amount.');
       return;
     }
     const action = byId.get(r.do);
     if (!action) {
-      add(`“${r.do}” is not something gifts can do in this game.`);
+      add('unknown_action', `“${r.do}” is not something gifts can do in this game.`, {
+        action: r.do,
+      });
       return;
     }
     if (r.amount === undefined) return;
     const m = action.amount;
-    if (!m) add(`“${action.label}” has no amount to set.`);
+    if (!m) add('no_amount', `“${action.label}” has no amount to set.`, { action: action.label });
     else if (!Number.isFinite(r.amount) || r.amount < m.min || r.amount > m.max)
-      add(`${m.label} must be between ${count(m.min)} and ${count(m.max)}.`);
-    else if (!onStep(r.amount, m.min, m.step)) add(`${m.label} goes up in steps of ${m.step}.`);
+      add('amount_range', `${m.label} must be between ${count(m.min)} and ${count(m.max)}.`, {
+        amount: m.label,
+        min: m.min,
+        max: m.max,
+        ...(m.unit && { unit: m.unit }),
+      });
+    else if (!onStep(r.amount, m.min, m.step))
+      add('amount_step', `${m.label} goes up in steps of ${m.step}.`, {
+        amount: m.label,
+        step: m.step,
+        ...(m.unit && { unit: m.unit }),
+      });
   });
   return problems;
 }

@@ -34,7 +34,7 @@ export interface Out {
 export interface StepLog {
   outs: Out[];
   /** Hard bumps between rivals (where the stream can show a "BONK!"). */
-  bumps: { x: number; y: number; speed: number }[];
+  bumps: { first: string; second: string; x: number; y: number; speed: number }[];
   stomps: { x: number; y: number }[];
 }
 
@@ -346,7 +346,14 @@ function collide(
   };
   hurt(a, b, mb / (ma + mb));
   hurt(b, a, ma / (ma + mb));
-  if (impact > 500) log.bumps.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, speed: impact });
+  if (impact > 500)
+    log.bumps.push({
+      first: ia,
+      second: ib,
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+      speed: impact,
+    });
 }
 
 function stepBoss(
