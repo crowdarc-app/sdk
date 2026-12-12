@@ -1,18 +1,10 @@
 # Events and messages reference
 
-Every message shape in the platform, with fields, types, limits and one real example each:
-what comes **in** (`LiveEvent`), what the game turns it into (`GameAction`, `ActionResult`), what the
-game **emits** (`GameEffect`, state), and what clients **receive** over the realtime socket. The
-contracts are zod schemas in [`packages/event-contracts`](../packages/event-contracts/src);
-CyberWorld's own actions, effects and public state are in
-[`games/cyberworld/src/engine`](../games/cyberworld/src/engine).
-
-> **The examples cannot drift.** Every JSON block below is produced by playing a short scripted
-> match through the real pipeline (gateway → session → CyberWorld) and is validated against its zod
-> schema by a test (`apps/api/src/events-doc.test.ts`). If a schema or a rule changes
-> and an example stops matching, `pnpm test` fails; `pnpm docs:events` rewrites the blocks. All
-> examples come from one match, so ids, times and versions line up from one example to the next.
-> See [Keeping this page honest](#10-keeping-this-page-honest).
+Follow a viewer's input from a `LiveEvent` through a `GameAction` to an `ActionResult`,
+a `GameEffect` and a state update. The [event contracts](../packages/event-contracts/src)
+define the shared message shapes. The examples follow one simulated CyberWorld match, so
+you can trace the same IDs, timestamps and versions across messages. Each game defines its
+own actions, effects and public state.
 
 **Contents:** [1 Flow](#1-how-a-message-travels) · [2 Conventions](#2-conventions) ·
 [3 LiveEvent](#3-liveevent) · [4 GameAction](#4-gameaction) ·
@@ -23,7 +15,7 @@ CyberWorld's own actions, effects and public state are in
 ## 1. How a message travels
 
 ```text
-provider (TikTok*, simulator, website)
+provider (TikTok, simulator, website)
    │  LiveEvent            what happened: a comment, a gift, a click
    ▼
 event gateway              validate → de-duplicate → rate-limit → map to actions
@@ -37,9 +29,8 @@ session (authoritative)    validate against state → reduce → new state + eff
 clients: website, stream overlay, creator dashboard   (read-only, realtime socket)
 ```
 
-\* There is no TikTok adapter yet (it comes with the provider decision, plan §21). Examples use the
-`simulator` provider, whose events have exactly the shape an adapter must produce, and the `web`
-provider, which is how website players act.
+The examples use the `simulator` provider for simulated LIVE events and the `web` provider
+for website players. Both use the same event contract.
 
 **A `LiveEvent` has no authority.** It can only be mapped to a `GameAction`; only the session
 produces state. Clients cannot send actions over the socket at all.
@@ -105,7 +96,7 @@ target: `attack eu-e`, `ATK EUW`, `defend europe west`, `shield na`, `atac europ
 alone (`attack`) means "the best target for my team"; a bare `A` or `D` is too noisy and is
 ignored. Targets are a region code, id or name (`EU-E`, `europe-east`, `Europe East`) or a group
 (`EU`, `NA`, `SA`, `AF`, `ASIA`, `ME`, `OC`, …: the engine picks the weakest eligible region).
-Rules per command: [docs/gameplay/rules.md](gameplay/rules.md).
+See the [CyberWorld actions](#cyberworld-actions) these commands produce.
 
 <!-- example: live-event.comment -->
 ```json
@@ -177,8 +168,7 @@ It is locked for the round.
 The adapter collapses a streak into one event; the game ignores `streakEnd: false`, so a combo is
 never counted twice. `coinValue` only picks a **tier** from the game's table (Probe at 1 coin up to
 Orbital Strike at 10,000+; damage is fixed per tier, not proportional to spend, and capped by
-per-player and per-team budgets). See
-[gifts-and-leaderboards.md](gameplay/gifts-and-leaderboards.md).
+per-player and per-team budgets). See the [gift rules for game authors](sdk/rules.md#3-gifts-may-strengthen-a-move-never-decide-the-match).
 
 <!-- example: live-event.gift -->
 ```json
@@ -404,8 +394,7 @@ gateway produces it with the game's `mapEvent`; nothing else may.
 
 For `attack`, `defend` and `shield`: `targetId` is a region id (1–64 characters), `group` a region
 group such as `EU` (1–24 characters), `via` is `comment` or `web` (default `comment`); with
-neither target the engine picks the best one for the player's team. The action types are exported
-as `ACTIONS` from `@games/cyberworld`.
+neither target the engine picks the best one for the player's team.
 
 <!-- example: game-action.join -->
 ```json
@@ -576,8 +565,6 @@ Effects travel inside a [`game.effect`](#server--client) message, which carries 
 `version` they belong to.
 
 ### CyberWorld effects
-
-Exported as `EFFECTS` from `@games/cyberworld`.
 
 | `type`                       | When                                        | Fields used                                                                                        | `payload`                                                                                                                      |
 | ---------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -830,9 +817,9 @@ A gift strike (tier 4 here) and, for a tier-5 Orbital Strike, the splash on a ne
 
 ## 7. Realtime protocol
 
-Defined in `packages/event-contracts/src/protocol.ts`; the server side is in
-[docs/api](api/README.md#websocket), and [`@platform/realtime-client`](../packages/realtime-client)
-implements the client side (snapshot + contiguous deltas, resync on a gap, reconnect with backoff).
+The [protocol schemas](../packages/event-contracts/src/protocol.ts) define client and
+server messages. Start with a snapshot, apply consecutive deltas and request a new snapshot
+if a version is missing. Use backoff when reconnecting.
 
 `GET /realtime?sessionId=<id>&token=<any token of that session>`. The server sends, in order:
 
@@ -1305,9 +1292,8 @@ conqueror's flag and name. Changes after that carry their actor on the effect th
 
 ## 8. CyberWorld public state
 
-The `state` of a snapshot, and what deltas patch (`games/cyberworld/src/engine/state.ts`,
-`CyberWorldPublicState`). It is a projection of the server's private state: **cooldowns, gift
-budgets, per-player data and the pace counters stay on the server.**
+The snapshot's `state` contains the fields below. Deltas update those fields. Cooldowns,
+gift budgets, per-player data and pace counters stay on the server.
 
 | Field                       | Type                                | Notes                                                             |
 | --------------------------- | ----------------------------------- | ----------------------------------------------------------------- |
@@ -1458,23 +1444,11 @@ After the round ends: `phase` is `ended`, `winner` is set and `control` appears.
 
 ## 10. Keeping this page honest
 
-The JSON blocks are generated. The script that builds them is
-[`games/cyberworld/src/docs/examples.ts`](../games/cyberworld/src/docs/examples.ts): it plays a
-scripted match (two players, a website player, a capture, gifts, a shield, the end of the round)
-through the real gateway, session and CyberWorld engine on a fake clock, and each example carries
-the zod schema it must satisfy. The test
-[`events-doc.test.ts`](../apps/api/src/events-doc.test.ts) fails when:
+Use the [event contracts](../packages/event-contracts/src/index.ts) to check your examples.
+Call `safeParse` with the parsed JSON on `LiveEventSchema`, `GameActionSchema`,
+`ActionResultSchema` or `GameEffectSchema` as appropriate. For a full socket message,
+use `ServerMessageSchema` or `ClientMessageSchema`. Check the parsed result for added or
+dropped fields. Validate game-specific state separately using your game's own rules.
 
-- an example no longer validates (or parsing it would add or drop a field);
-- this page shows a JSON block that differs from what the engine produces, or lacks one;
-- an action type, effect type, reject reason, event type, provider, session status, message type
-  or close code exists in the code but is not mentioned here.
-
-```bash
-pnpm docs:events          # rewrite the JSON blocks from the real engine
-pnpm lint:fix             # format the page
-pnpm docs:events --check  # what the test checks, without running Vitest
-```
-
-Tables and prose around the blocks are hand-written: when a limit changes, update the table too
-(the test only guards the examples and the coverage of names).
+Run `pnpm --filter @platform/event-contracts test` to run the contract tests. When a limit
+or default changes, update the corresponding table and examples together.

@@ -40,7 +40,7 @@ reference, scenes, testing and the rules every game follows.
 | `games/starter`            | Tug of War, a complete game to copy: rules, settings, scene, replay, tests.   |
 | `games/bonk-bowl`          | Bonk Bowl, one of CrowdArc's games: everyone in one ring, the last one wins.  |
 | `overlays/gift-goal`       | Gift Goal, a stream overlay: the worked example of the overlay guide.         |
-| `docs/sdk`                 | The guides. `docs/events.md` has every message shape with real examples.      |
+| `docs/sdk`                 | Guides and [event examples](docs/events.md) from a simulated match.           |
 | `tests/sdk-docs`           | Keeps the guides honest: every signature and example in them is checked.      |
 
 ## Contributing
