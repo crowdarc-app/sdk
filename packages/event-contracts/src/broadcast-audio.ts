@@ -66,7 +66,8 @@ const languageField: Setting = {
   key: 'language',
   type: 'choice',
   group: 'Audio',
-  label: 'Limbă / Language',
+  label: 'Voice language',
+  help: 'The language the gift announcer speaks in. The words on screen follow “Language on screen”.',
   options: [
     { value: 'ro', label: 'Română' },
     { value: 'en', label: 'English' },

@@ -128,19 +128,33 @@ export function formatValue(
 
 const PLACEHOLDER = /\{([^{}|]+)(?:\|([a-z]+))?\}/g;
 
+/** A payload word in Romanian when the scene's word map has it (only `payload.…` values). */
+function inRomanian(
+  value: unknown,
+  path: string,
+  lang: SceneLang,
+  words: Readonly<Record<string, string>> | undefined,
+): unknown {
+  if (lang !== 'ro' || !words || typeof value !== 'string' || !path.startsWith('payload.'))
+    return value;
+  return Object.hasOwn(words, value) ? words[value] : value;
+}
+
 /**
  * Fill a template's placeholders from `context`. A team id under `team` or `winner` is written as
- * the team's name even without `|team`, so `{team} wins` reads "Red wins".
+ * the team's name even without `|team`, so `{team} wins` reads "Red wins". In Romanian, a
+ * `{payload.…}` value that is a key of `wordsRo` (the scene's word map) is written as its Romanian.
  */
 export function fill(
   template: string,
   context: unknown,
   teams: NonNullable<SceneSpec['teams']> = DEFAULT_TEAMS,
   lang: SceneLang = 'en',
+  wordsRo?: Readonly<Record<string, string>>,
 ): string {
   return template
     .replace(PLACEHOLDER, (_all, path: string, format?: string) => {
-      const value = resolve(context, path);
+      const value = inRomanian(resolve(context, path), path, lang, wordsRo);
       const f = (format as Format | undefined) ?? (isTeam(value) ? 'team' : null);
       return formatValue(value, f, teams, lang);
     })

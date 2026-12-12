@@ -4,8 +4,6 @@ import {
   coachCard,
   feedLine,
   giftMoment,
-  HOW_TO_PLAY_MS,
-  REMINDER_EVERY_MS,
   type RoundView,
   refusalLine,
   renameLines,
@@ -90,26 +88,19 @@ describe('the round', () => {
 
 describe('teaching cards', () => {
   it('asks to pick a team before the start', () => {
-    expect(coachCard('lobby', null, null)).toEqual({ kind: 'lobby' });
+    expect(coachCard('lobby', null)).toEqual({ kind: 'lobby' });
   });
 
-  it('shows how to play as a round opens, then every few minutes', () => {
-    const r = round({ startedAt: 10_000, index: 3 });
-    expect(coachCard('running', r, 10_000)).toEqual({ kind: 'how', round: 3 });
-    expect(coachCard('running', r, 10_000 + HOW_TO_PLAY_MS + 1)).toBeNull();
-    expect(coachCard('running', r, 10_000 + REMINDER_EVERY_MS + 1)).toEqual({
+  it('shows instructions while waiting and removes them on the first active state', () => {
+    expect(coachCard('running', round({ phase: 'waiting', index: 3 }))).toEqual({
       kind: 'how',
       round: 3,
     });
-    expect(coachCard('paused', r, 10_000)).toBeNull();
-    expect(coachCard('running', round({ phase: 'ended' }), 0)).toBeNull();
-  });
-
-  it('takes no more than a fifth of a short round', () => {
-    const r = round({ startedAt: 10_000, endsAt: 40_000 });
-    expect(coachCard('running', r, 15_999)).toMatchObject({ kind: 'how' });
-    expect(coachCard('running', r, 16_001)).toBeNull();
-    expect(coachCard('running', r, 20_000)).toBeNull();
+    for (const phase of ['active', 'ended'] as const) {
+      for (const status of ['lobby', 'paused', 'running', 'ended'] as const)
+        expect(coachCard(status, round({ phase }))).toBeNull();
+    }
+    expect(coachCard('running', null)).toBeNull();
   });
 
   it('asks for players when one side is empty', () => {
@@ -161,6 +152,154 @@ describe('moments', () => {
   });
 });
 
+describe('moments in Romanian', () => {
+  const plain = { ...scene, teams: undefined, moments: {} };
+  const ended = (winner: RoundView['winner']) =>
+    roundMoment(plain, round({ index: 3 }), round({ phase: 'ended', winner, index: 3 }));
+
+  it('gives the platform’s own words a Romanian version', () => {
+    expect(ended('blue')).toMatchObject({
+      title: 'Blue wins!',
+      sub: 'Round 3',
+      titleRo: 'Echipa Albastru câștigă!',
+      subRo: 'Runda 3',
+    });
+    expect(ended('draw')).toMatchObject({ title: 'Draw!', titleRo: 'Egalitate!' });
+    const gift = effect({ via: 'gift', giftName: 'Rose', amount: 8 });
+    expect(giftMoment(plain, gift, false)).toMatchObject({
+      title: 'ana sent Rose',
+      titleRo: 'ana trimite Rose',
+    });
+    // A gift without a name, from nobody known.
+    const unnamed = effect({ via: 'gift', giftName: undefined, actor: undefined, amount: 8 });
+    expect(giftMoment(plain, unnamed, false)).toMatchObject({
+      title: 'Someone sent a gift',
+      titleRo: 'Cineva trimite un cadou',
+    });
+  });
+
+  it('uses a game’s own Romanian, with its team names', () => {
+    const own = sceneOrThrow({
+      schemaVersion: 1,
+      teams: { red: { label: 'Cats', tone: 'coral' }, blue: { label: 'Dogs', tone: 'cobalt' } },
+      stage: [{ type: 'tug', value: 'rope', limit: 100, positive: 'red' }],
+      howToPlay: { steps: [{ say: 'PULL', does: 'pull' }], chips: ['PULL'] },
+      moments: {
+        roundWon: {
+          title: '{winner} take it!',
+          titleRo: '{winner} o iau!',
+          sub: 'Pull {round}',
+          subRo: 'Tragerea {round}',
+          draw: 'Nobody pulls',
+          drawRo: 'Nimeni nu trage',
+        },
+        gift: {
+          effects: ['tug.pulled'],
+          title: '{actor}: {giftName}',
+          titleRo: '{actor} dă {giftName}',
+          sub: '+{amount}',
+          subRo: '+{amount} trageri',
+        },
+      },
+    });
+    const won = roundMoment(own, round(), round({ phase: 'ended', winner: 'red' }));
+    expect(won).toMatchObject({ titleRo: 'Cats o iau!', subRo: 'Tragerea 1' });
+    const draw = roundMoment(own, round(), round({ phase: 'ended', winner: 'draw' }));
+    expect(draw).toMatchObject({ title: 'Nobody pulls', titleRo: 'Nimeni nu trage' });
+    const gift = giftMoment(own, effect({ via: 'gift', giftName: 'Rose', amount: 1200 }), false);
+    expect(gift).toMatchObject({ titleRo: 'ana dă Rose', subRo: '+1.200 trageri' });
+  });
+
+  it('leaves a game’s own words without Romanian as they are (its locale translates them)', () => {
+    const won = roundMoment(scene, round(), round({ phase: 'ended', winner: 'red' }));
+    expect(won?.titleRo).toBeUndefined();
+    // Its sub ("Round {round}") repeats the built-in English, so it has the built-in Romanian.
+    expect(won?.subRo).toBe('Runda 1');
+    const gift = giftMoment(scene, effect({ via: 'gift', giftName: 'Rose', amount: 8 }), false);
+    expect(gift?.titleRo).toBeUndefined();
+    expect(gift?.subRo).toBeUndefined();
+    // A title of its own with the platform's sub: the sub still has its Romanian.
+    const titled = roundMoment(
+      { ...plain, moments: { roundWon: { title: '{winner} did it' } } },
+      round(),
+      round({ phase: 'ended', winner: 'red' }),
+    );
+    expect(titled).toMatchObject({ title: 'Red did it', sub: 'Round 1', subRo: 'Runda 1' });
+    expect(titled?.titleRo).toBeUndefined();
+  });
+
+  it('writes payload words in Romanian from `wordsRo` in feed lines and moments', () => {
+    const words = sceneOrThrow({
+      schemaVersion: 1,
+      stage: [{ type: 'tug', value: 'rope', limit: 100, positive: 'red' }],
+      howToPlay: { steps: [{ say: 'CAST', does: 'cast' }], chips: ['CAST'] },
+      feed: {
+        lines: { 'fish.caught': '{actor} caught a {payload.fish}' },
+        linesRo: { 'fish.caught': '{actor} a prins un {payload.fish}' },
+      },
+      moments: {
+        gift: {
+          effects: ['fish.caught'],
+          title: '{actor}: {payload.fish}',
+          titleRo: '{actor}: {payload.fish}',
+          sub: 'it was {payload.result}',
+          subRo: 'a fost {payload.result}',
+        },
+      },
+      wordsRo: { 'golden carp': 'crap auriu', banked: 'pus la adăpost' },
+    });
+    const caught = effect({
+      type: 'fish.caught',
+      via: 'gift',
+      giftName: 'Rose',
+      payload: { fish: 'golden carp', result: 'banked' },
+    });
+    expect(feedLine(words, caught)).toMatchObject({
+      text: 'ana caught a golden carp',
+      textRo: 'ana a prins un crap auriu',
+    });
+    expect(giftMoment(words, caught, false)).toMatchObject({
+      title: 'ana: golden carp',
+      titleRo: 'ana: crap auriu',
+      sub: 'it was banked',
+      subRo: 'a fost pus la adăpost',
+    });
+    const other = effect({ type: 'fish.caught', via: 'gift', payload: { fish: 'boot' } });
+    expect(feedLine(words, other)?.textRo).toBe('ana a prins un boot');
+  });
+
+  it('gives a gift title that repeats the built-in English the built-in Romanian', () => {
+    const same = sceneOrThrow({
+      ...plain,
+      moments: { gift: { effects: ['x.y'], title: '{actor} sent {giftName}', sub: '+{amount}' } },
+    });
+    const gift = effect({ type: 'x.y', via: 'gift', giftName: 'Crown', amount: 6 });
+    expect(giftMoment(same, gift, false)).toMatchObject({
+      title: 'ana sent Crown',
+      titleRo: 'ana trimite Crown',
+    });
+    const own = sceneOrThrow({
+      ...plain,
+      moments: { gift: { effects: ['x.y'], title: '{actor} gave {giftName}' } },
+    });
+    expect(giftMoment(own, gift, false)?.titleRo).toBeUndefined();
+  });
+
+  it('checks `wordsRo`: plain words, at most 64', () => {
+    expect(() => sceneOrThrow({ ...plain, wordsRo: { cut: '{tăiat}' } })).toThrow();
+    expect(() => sceneOrThrow({ ...plain, wordsRo: { cut: '' } })).toThrow();
+    const many = Object.fromEntries(Array.from({ length: 65 }, (_, i) => [`w${i}`, `c${i}`]));
+    expect(() => sceneOrThrow({ ...plain, wordsRo: many })).toThrow();
+    expect(sceneOrThrow({ ...plain, wordsRo: { cut: 'tăiat' } }).wordsRo).toEqual({ cut: 'tăiat' });
+  });
+
+  it('keeps old scenes valid and checks the new fields’ length', () => {
+    expect(() =>
+      sceneOrThrow({ ...plain, moments: { roundWon: { title: 'x', titleRo: 'y'.repeat(41) } } }),
+    ).toThrow();
+  });
+});
+
 describe('the feed', () => {
   it('writes the scene line for an effect, the :via line first', () => {
     expect(feedLine(scene, effect())).toMatchObject({
@@ -181,10 +320,25 @@ describe('the feed', () => {
     expect(feedLine(scene, effect({ type: 'constructor' }))).toBeNull();
   });
 
-  it('says why a chat command did nothing', () => {
-    expect(refusalLine({ actor: ana, reason: 'cooldown' }).text).toBe(
-      'ana: too fast, wait a moment',
+  it('says why a chat command did nothing, in both languages', () => {
+    expect(refusalLine({ actor: ana, reason: 'cooldown' })).toMatchObject({
+      text: 'ana: too fast, wait a moment',
+      textRo: 'ana: prea repede, mai așteaptă puțin',
+    });
+    expect(refusalLine({ actor: ana, reason: 'round_not_active' }).textRo).toBe(
+      'ana: așteaptă runda următoare',
     );
+    expect(refusalLine({ actor: ana, reason: 'team_locked' }).textRo).toBe(
+      'ana: rămâi în echipă până se termină runda',
+    );
+    expect(refusalLine({ actor: ana, reason: 'invalid_target' })).toMatchObject({
+      text: 'ana: that did not count',
+      textRo: 'ana: asta nu a contat',
+    });
+    // A game's own message is in its words: the stage translates it if it can.
+    expect(
+      refusalLine({ actor: ana, reason: 'game_rejected', message: 'too small' }).textRo,
+    ).toBeUndefined();
     expect(
       refusalLine({ actor: ana, reason: 'game_rejected', message: 'too small to pull' }),
     ).toMatchObject({

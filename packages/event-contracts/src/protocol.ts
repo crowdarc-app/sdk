@@ -175,9 +175,11 @@ export const SessionSettingsMessageSchema = z.strictObject({
    */
   giftGuide: z.array(GiftGuideRowSchema).max(MAX_GIFT_RULES).optional(),
   /**
-   * The language of the words the screens show (rounds, how to play, joining): the creator's
-   * account language, English when they chose none. Not the host voice's language, which is a
-   * setting of its own (`session.audio`). Absent from servers built before it: English.
+   * The language of the words the screens show (rounds, how to play, joining): the game's
+   * "Language on screen" setting (`screenLanguageSetting`), or with "Same as my account" the
+   * creator's account language, English when they chose none. Not the gift announcer's voice
+   * language, which is a setting of its own (`session.audio`). Absent from servers built before
+   * it: English.
    */
   language: z.enum(['en', 'ro']).optional(),
   /**

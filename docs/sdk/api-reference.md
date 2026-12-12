@@ -29,6 +29,8 @@ interface GameModule<TState> {
   readonly manifest: GameManifest;
   /** A new round's state. `previous` is the last round's state, to carry things over. */
   createInitialState(seed: number, previous?: Readonly<TState>): TState;
+  /** Required for viewer-race. Does this round have a viewer entry or an accepted queued gift? */
+  hasRaceEntry?(state: Readonly<TState>): boolean;
   /** May this action be applied to this state? Never throws for a player's mistake. */
   validateAction(ctx: GameContext<TState>, action: GameAction): ValidationResult;
   /** Apply an action that passed validation. Pure: return new objects, never mutate. */
@@ -137,6 +139,17 @@ interface RoundInfo {
 `index` must start at 1 and grow by one each round (keep it in your state, as the starter does
 with `previous.round.index + 1`). A round that is `ended` must stay `ended` until the next one
 starts.
+
+### Viewer competitions
+
+Use `playerCapacity` to define two creator settings. Pass the resolved simulation limit to
+admission and the visible limit to the view. `spotlightPlayers` takes unique players ordered
+by last activity, oldest first, a slot count of at least two and a nonnegative page number.
+It puts the newest mover first and rotates the remaining places. Keep scores for everyone.
+
+A viewer race supplies `hasRaceEntry`, `round` and `tick`. Check the deadline with
+`raceAcceptsEntry` and call `startRace` only when accepting a real entrant. The clock
+stays idle until then. Use `poweredSeconds` for the fraction of a tick before a boost expires.
 
 ### `OverlayModule`, `OVERLAY_ROUND`
 
@@ -541,6 +554,7 @@ type GameManifest = {
   requiredEvents?: LiveEventType[];
   display?: DisplayCapabilities;
   render?: RenderPreferences;
+  hardware?: GameHardware;
   modes?: PlayModes;
   /** What a creator can change (see "Game settings" below). */
   settings?: SettingsSpec;
@@ -583,6 +597,22 @@ interface RenderPreferences {
   /** Default 9:16 when portrait is supported, else 16:9. */
   preferredAspectRatio?: AspectRatio;
 }
+
+type GraphicsProfile = 'performance' | 'balanced' | 'ultra';
+type GameHardware =
+  | { requirement: 'universal'; graphicsAPI?: 'webgl2' }
+  | {
+      requirement: 'gpu-required' | 'high-end-gpu';
+      graphicsAPI: 'webgl2';
+      recommendedProfile?: GraphicsProfile;
+      supportedProfiles?: GraphicsProfile[];
+      minTextureSize?: 2048 | 4096 | 8192 | 16384;
+      requiredExtensions?: (
+        | 'EXT_color_buffer_float'
+        | 'EXT_float_blend'
+        | 'OES_texture_float_linear'
+      )[];
+    };
 ```
 
 `configSchema` is deprecated: nothing ever read it; describe settings in `settings` instead. It is
@@ -1303,6 +1333,38 @@ is undocumented.
 | `CONNECTOR_API`, `TikTokUsernameSchema`, `AvatarPolicySchema`, `AvatarPolicy`, `ProviderAssignmentSchema`, `ProviderAssignment`, `ProviderAssignmentsSchema`, `ProviderAssignments`, `ProviderEventsBatchSchema`, `ProviderEventsBatch`, `ProviderEventsResultSchema`, `ProviderEventsResult`, `ProviderLinkStatusSchema`, `ProviderLinkStatus`, `ProviderStatusSchema`, `ProviderStatus`, `ProviderHealthReportSchema`, `ProviderHealthReport`                                         | The internal contract between the TikTok connector and the API.                                                                                                                                         |
 
 ---
+
+### Hardware and language
+
+`GameHardwareSchema` validates the optional hardware policy typed as `GameHardware`.
+See [the 3D guide](3d.md) for GPU checks, render profiles and fallback behavior.
+
+Use `withScreenLanguageSetting` to add `screenLanguageSetting` to a form.
+`screenLanguageFieldKey` finds the actual field even when a game uses the default key.
+`chosenScreenLanguage` returns the explicit language or null for the account default.
+
+<!-- snippet: tests/sdk-docs/signatures/event-contracts.ts#screen-language -->
+```ts
+/**
+ * "Language on screen": a choice the platform adds to every game's and overlay's form (key
+ * `screenLanguage`, in a "Screen" group after the gift guide switch): `account` (the default, the
+ * creator's account language), `en` or `ro`. The host sends the result as
+ * `session.settings.language`.
+ */
+declare const screenLanguageSetting: ChoiceSetting;
+/** A form with the setting added, after the gift guide switch whose key is given (else at the end). */
+declare function withScreenLanguageSetting(
+  fields: readonly Setting[],
+  giftGuideKey?: string,
+): Setting[];
+/** The setting's key in this form, or undefined when the form has none. */
+declare function screenLanguageFieldKey(fields: readonly Setting[]): string | undefined;
+/** The language chosen with these values: `en` or `ro`, null for "Same as my account". */
+declare function chosenScreenLanguage(
+  values: Readonly<Record<string, unknown>>,
+  fields?: readonly Setting[],
+): 'en' | 'ro' | null;
+```
 
 ## `@platform/game-runtime`
 

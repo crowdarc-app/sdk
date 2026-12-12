@@ -3,7 +3,7 @@ import { IdSchema, IsoTimestampSchema } from './common.ts';
 import { LiveEventSchema } from './live-event.ts';
 
 /**
- * The contract between a provider connector (ADR-016: `apps/tiktok-connector`) and the API.
+ * The contract between a provider connector (ADR-016) and the API.
  *
  * The connector is the only component that talks to a LIVE provider. It asks the API which
  * sessions to serve, pushes canonical `LiveEvent`s into the same gateway web and simulator events

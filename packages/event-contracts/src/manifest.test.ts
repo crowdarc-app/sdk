@@ -33,6 +33,26 @@ const full = {
   modes: { websitePlay: true, mobilePlay: true, liveOverlay: true, cloudRender: true },
 };
 
+it('checks optional first-party graphics requirements and rules out CPU cloud rendering', () => {
+  const hardware = {
+    requirement: 'gpu-required',
+    graphicsAPI: 'webgl2',
+    supportedProfiles: ['ultra', 'balanced'],
+    recommendedProfile: 'ultra',
+  };
+  const validHardware = (h: unknown) =>
+    GameManifestSchema.safeParse({ ...valid, hardware: h }).success;
+  expect(validHardware(hardware)).toBe(true);
+  expect(validHardware({ requirement: 'universal' })).toBe(true);
+  expect(validHardware({ ...hardware, requirement: 'high-end-gpu' })).toBe(true);
+  expect(validHardware({ ...hardware, graphicsAPI: 'webgpu' })).toBe(false);
+  expect(validHardware({ ...hardware, recommendedProfile: 'performance' })).toBe(false);
+  expect(validHardware({ ...hardware, supportedProfiles: [] })).toBe(false);
+  expect(validHardware({ ...hardware, supportedProfiles: ['ultra', 'ultra'] })).toBe(false);
+  expect(validHardware({ ...hardware, requiredExtensions: ['arbitrary'] })).toBe(false);
+  expect(GameManifestSchema.safeParse({ ...full, hardware }).success).toBe(false);
+});
+
 const display = (patch: object) => ({ ...full.display, ...patch });
 const modes = (patch: object) => ({ ...full.modes, ...patch });
 

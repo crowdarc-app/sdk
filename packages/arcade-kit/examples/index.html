@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>CrowdArc • Orbit relay</title>
+    <style>
+      body {margin:0; background:#080d20; display:grid; height:100dvh; place-items:center; color:white; font:16px system-ui}
+      main {position:relative; width:min(100vw,56.25dvh); aspect-ratio:9/16; overflow:hidden}
+      canvas {width:100% !important; height:100% !important; display:block}
+      header, output {position:absolute; left:0; right:0; text-align:center; z-index:1}
+      header {top:10%; text-transform:uppercase; font-weight:900; letter-spacing:.2em}
+      output {bottom:10%; font-variant-numeric:tabular-nums; color:#aff4ff}
+    </style>
+  </head>
+  <body>
+    <main><header>Orbit relay</header><output>Starting WebGL 2…</output></main>
+    <script type="module" src="./orbit.ts"></script>
+  </body>
+</html>

@@ -48,5 +48,19 @@ export function defineGame<TState>(module: GameModule<TState>): Readonly<GameMod
       );
   }
 
+  if (manifest.data.capabilities.includes('viewer-race')) {
+    const { hasRaceEntry, tick, round } = module;
+    if (typeof hasRaceEntry !== 'function' || !round || !tick)
+      throw new Error('A viewer-race requires hasRaceEntry, round and tick');
+    // Keep an empty lobby inert, even if a game tries to launch from a timer.
+    return Object.freeze({
+      ...module,
+      manifest: manifest.data,
+      tick: (ctx: Parameters<typeof tick>[0]) =>
+        round(ctx.state).phase === 'waiting' && !hasRaceEntry(ctx.state)
+          ? { state: ctx.state }
+          : tick(ctx),
+    });
+  }
   return Object.freeze({ ...module, manifest: manifest.data });
 }

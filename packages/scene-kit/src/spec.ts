@@ -92,7 +92,7 @@ export const label = (max: number) =>
 /** A number, or a path to one in the state. */
 export const NumSchema = z.union([z.number().finite(), PathSchema]);
 
-/** The palette: the website's colours (apps/web/src/ui/tokens.css). */
+/** The palette: the website's colours (the host theme). */
 export const TONES = ['coral', 'cobalt', 'mint', 'butter', 'ink'] as const;
 export const ToneSchema = z.enum(TONES);
 export type Tone = z.infer<typeof ToneSchema>;
@@ -360,10 +360,36 @@ const ControlsSchema = z.strictObject({
     .max(4),
 });
 
+/** Most entries in a scene's `wordsRo`. */
+export const MAX_WORDS_RO = 64;
+
+const plainWord = z
+  .string()
+  .trim()
+  .min(1)
+  .max(60)
+  .refine((w) => !/[{}]/.test(w), 'a word, without braces');
+
+export const WordsRoSchema = z
+  .record(z.string().min(1).max(60), plainWord)
+  .refine((words) => Object.keys(words).length <= MAX_WORDS_RO, {
+    message: `at most ${MAX_WORDS_RO} words`,
+  });
+
 const MomentsSchema = z.strictObject({
-  /** When a round ends: `{winner}` (the team's name) and `{round}`. */
+  /**
+   * When a round ends: `{winner}` (the team's name) and `{round}`. `titleRo`, `subRo` and `drawRo`
+   * are the same words in Romanian, shown on a stage whose language is Romanian.
+   */
   roundWon: z
-    .strictObject({ title: text(40), sub: text(60).optional(), draw: text(40).optional() })
+    .strictObject({
+      title: text(40),
+      sub: text(60).optional(),
+      draw: text(40).optional(),
+      titleRo: text(40).optional(),
+      subRo: text(60).optional(),
+      drawRo: text(40).optional(),
+    })
     .optional(),
   /**
    * A gift takes the stage for a moment (not in calm mode). From effects sent as gifts, of these
@@ -377,6 +403,9 @@ const MomentsSchema = z.strictObject({
         minAmount: z.number().min(0).optional(),
         title: text(40),
         sub: text(60).optional(),
+        /** The same words in Romanian, for a Romanian stage. */
+        titleRo: text(40).optional(),
+        subRo: text(60).optional(),
       }),
     ])
     .optional(),
@@ -435,7 +464,15 @@ export const SceneSpecSchema = z.strictObject({
   /** Show the match's leaderboard (when the game keeps one) in turns with the gift guide. */
   leaderboard: z.strictObject({ title: label(28).optional() }).optional(),
   moments: MomentsSchema.optional(),
+  /**
+   * Words the game sends in its effects' payloads, in Romanian (`{"cut": "tăiat"}`): on a Romanian
+   * stage a `{payload.…}` placeholder whose value is one of these keys (exactly) shows the
+   * Romanian word, in `linesRo` and the moments' `…Ro` words. Any other value shows as sent.
+   */
+  wordsRo: WordsRoSchema.optional(),
   controls: ControlsSchema.optional(),
+  /** Set false when the renderer supplies all effects, including round changes. */
+  platformCues: z.boolean().optional(),
   /** The game's own music, played on the stream while a round runs. */
   music: MusicSchema.optional(),
 });
