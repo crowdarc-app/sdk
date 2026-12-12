@@ -36,10 +36,11 @@ real examples, are in [docs/events.md](../events.md).
 | `@platform/game-runtime`    | Testing: `GameSession`, the authoritative match the server runs.                                  |
 | `@platform/event-gateway`   | Testing: `EventGateway`, the door every LIVE event goes through before your game sees it.         |
 | `@platform/simulator`       | Testing: `Audience`, a deterministic simulated crowd, and chaos helpers.                          |
+| `@platform/arcade-kit`      | [3D rendering](3d.md), WebGL 2, graphics profiles and GPU checks.                                 |
 | `@platform/scene-kit`       | How the game looks: `parseScene`, `unboundPaths`, `ReplaySchema` ([scenes.md](scenes.md)).        |
 
-A game module itself depends only on `@platform/game-sdk` and `@platform/event-contracts`; the other
-three are for tests and the simulator, exactly as the server uses them.
+Keep your game logic in a module that uses `@platform/game-sdk` and `@platform/event-contracts`.
+Use the gateway, runtime and simulator to test matches. Import the 3D stage in your browser renderer.
 
 ## For AI agents (CrowdArc Builder)
 
