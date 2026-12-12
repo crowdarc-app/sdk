@@ -45,7 +45,7 @@ export function useSceneMoments(options: {
   const calmNow = useRef(calm);
   calmNow.current = calm;
   const cue = useRef(onCue);
-  cue.current = onCue;
+  cue.current = scene.platformCues === false ? undefined : onCue;
   const names = useRef(new Map<string, string>());
 
   useEffect(() => {

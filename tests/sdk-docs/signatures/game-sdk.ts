@@ -16,6 +16,8 @@ interface GameModule<TState> {
   readonly manifest: GameManifest;
   /** A new round's state. `previous` is the last round's state, to carry things over. */
   createInitialState(seed: number, previous?: Readonly<TState>): TState;
+  /** Required for viewer-race. Does this round have a viewer entry or an accepted queued gift? */
+  hasRaceEntry?(state: Readonly<TState>): boolean;
   /** May this action be applied to this state? Never throws for a player's mistake. */
   validateAction(ctx: GameContext<TState>, action: GameAction): ValidationResult;
   /** Apply an action that passed validation. Pure: return new objects, never mutate. */

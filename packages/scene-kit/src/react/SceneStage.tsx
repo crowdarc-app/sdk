@@ -30,6 +30,7 @@ import { SceneWidget } from './widgets.tsx';
 export { TURN_MS } from '../panels.ts';
 
 export interface SceneStageProps {
+  winnerAnnouncement?: string | undefined;
   broadcastLanguage?: 'ro' | 'en' | undefined;
   camera?: HostCamera;
   scene: SceneSpec;
@@ -70,8 +71,6 @@ export interface SceneStageProps {
   guides?: boolean;
   /** The state version shown (`data-version`, for tests and the dashboard). */
   version?: number;
-  /** How long the how-to-play card stays when a round opens (default 12 s; shorter in a replay). */
-  howToPlayMs?: number;
   /** Optional game-owned playfield inside the shared safe area. */
   playfield?: ReactNode;
   /** Anything else on top (a replay's label). */
@@ -95,7 +94,7 @@ export function SceneStage(props: SceneStageProps) {
         blue: num(state, scene.header.players.blue),
       }
     : { red: null, blue: null };
-  const card = coachCard(status, round, engineNow, props.howToPlayMs);
+  const card = coachCard(status, round);
   const need = card ? null : teamNeedingPlayers(status, round, counts);
   const stream = surface === 'overlay' || surface === 'mobile';
   const giftsOn = guideOn(scene, state, props.giftGuide);
@@ -133,6 +132,7 @@ export function SceneStage(props: SceneStageProps) {
         style={style}
       >
         <Header
+          winnerAnnouncement={props.winnerAnnouncement}
           ro={props.broadcastLanguage === 'ro'}
           scene={scene}
           teams={teams}

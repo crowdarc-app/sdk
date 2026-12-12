@@ -19,4 +19,5 @@ export * from './profile.ts';
 export * from './protocol.ts';
 export * from './provider.ts';
 export * from './round-length.ts';
+export * from './screen-language.ts';
 export * from './settings.ts';

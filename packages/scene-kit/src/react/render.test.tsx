@@ -12,8 +12,9 @@ import {
 } from '../fixtures.ts';
 import type { Moment } from '../moments.ts';
 import { type OverlaySceneSpec, overlaySceneOrThrow } from '../overlay-spec.ts';
-import { type SceneSpec, sceneOrThrow } from '../spec.ts';
+import { DEFAULT_TEAMS, type SceneSpec, sceneOrThrow } from '../spec.ts';
 import { OverlaySceneStage } from './overlay.tsx';
+import { Header } from './parts.tsx';
 import { SceneStage, type SceneStageProps } from './SceneStage.tsx';
 
 const TUG = sceneOrThrow(tugScene);
@@ -23,6 +24,11 @@ const TUG_STATE = {
   winAt: 100,
   gifts: true,
   teams: { red: { players: 12, pulls: 80 }, blue: { players: 9, pulls: 61 } },
+};
+
+const WAITING = {
+  ...TUG_STATE,
+  round: { ...TUG_STATE.round, phase: 'waiting', startedAt: null, endsAt: null },
 };
 
 const draw = (scene: SceneSpec, state: unknown, over: Partial<SceneStageProps> = {}) =>
@@ -61,7 +67,7 @@ describe('SceneStage', () => {
     const board = [{ rank: 1, actor, damage: 12, hits: 4, giftDamage: 0, captures: 0 }];
     const waiting = { ...TUG_STATE, round: { ...TUG_STATE.round, phase: 'waiting' } };
     const ended = { ...TUG_STATE, round: { ...TUG_STATE.round, phase: 'ended' } };
-    expect(draw(TUG, TUG_STATE, { status: 'lobby' })).toContain('Gifts pull harder');
+    expect(draw(TUG, WAITING, { status: 'lobby' })).toContain('Gifts pull harder');
     expect(draw(TUG, waiting)).toContain('Gifts pull harder');
     expect(draw(TUG, ended)).toContain('Gifts pull harder');
     const boardScene = { ...TUG, leaderboard: { title: 'Top pullers' } };
@@ -77,12 +83,12 @@ describe('SceneStage', () => {
     expect(html).toContain('<header class="sk-header" data-solo="">');
     expect(html).not.toContain('class="sk-team ');
     expect(html).toContain('01:00');
-    const lobby = draw(solo, TUG_STATE, { status: 'lobby' });
+    const lobby = draw(solo, WAITING, { status: 'lobby' });
     expect(lobby).toContain('Get <em>ready</em>');
     expect(lobby).not.toContain('Pick your');
     // Two crews (the default) keep their cards and the team pick.
     expect(draw(TUG, TUG_STATE)).toContain('class="sk-team ');
-    expect(draw(TUG, TUG_STATE, { status: 'lobby' })).toContain('Pick your');
+    expect(draw(TUG, WAITING, { status: 'lobby' })).toContain('Pick your');
   });
 
   it('keeps long team scores inside their cards: the unit under the number on both', () => {
@@ -108,15 +114,16 @@ describe('SceneStage', () => {
   });
 
   it('hides the gift guide when gifts are off', () => {
-    expect(draw(TUG, TUG_STATE, { status: 'lobby' })).toContain('Gifts pull harder');
+    expect(draw(TUG, WAITING, { status: 'lobby' })).toContain('Gifts pull harder');
     expect(draw(TUG, { ...TUG_STATE, gifts: false }, { status: 'lobby' })).not.toContain(
       'Gifts pull harder',
     );
   });
 
-  it('shows the lobby card before the start, how to play when a round opens', () => {
-    expect(draw(TUG, TUG_STATE, { status: 'lobby' })).toContain('Pick your <em>team</em>');
-    expect(draw(TUG, TUG_STATE, { engineNow: 1_000 })).toContain('How to play');
+  it('shows joining and waiting instructions, then clears them on the first active frame', () => {
+    expect(draw(TUG, WAITING, { status: 'lobby' })).toContain('Pick your <em>team</em>');
+    expect(draw(TUG, WAITING)).toContain('How to play');
+    expect(draw(TUG, TUG_STATE, { engineNow: 0 })).not.toContain('How to play');
     expect(draw(TUG, TUG_STATE, { engineNow: 30_000 })).not.toContain('How to play');
   });
 
@@ -126,6 +133,53 @@ describe('SceneStage', () => {
       teams: { red: { players: 0, pulls: 0 }, blue: { players: 3, pulls: 5 } },
     };
     expect(draw(TUG, state)).toContain('Red needs players · type RED');
+  });
+
+  it('keeps a word in the clock card: smaller for a word than for the time', () => {
+    expect(draw(TUG, TUG_STATE)).not.toContain('data-fit="');
+    // A race waiting for its crews (an arcade stage's label): the longest word.
+    const waiting = renderToStaticMarkup(
+      <Header
+        scene={TUG}
+        teams={TUG.teams ?? DEFAULT_TEAMS}
+        state={TUG_STATE}
+        status="running"
+        round={{ index: 1, phase: 'waiting', endsAt: null, startedAt: null, winner: null }}
+        engineNow={0}
+        gameName="Rift Rail"
+        waitingLabel="Așteptăm"
+        ro
+      />,
+    );
+    expect(waiting).toContain('<b>Așteptăm</b>');
+    expect(waiting).toContain('data-fit="long"');
+    expect(draw(TUG, null, { status: 'lobby', broadcastLanguage: 'ro' })).toContain(
+      'data-fit="word"',
+    );
+  });
+
+  it('wraps a long feed line and shows only the newest lines that fit the slot', () => {
+    const line = (id: number, text: string) => ({
+      id,
+      text,
+      team: null,
+      gift: false,
+      hint: false,
+      actorId: null,
+    });
+    const long = 'ana sent Donut: more time on the next question for everyone';
+    const html = draw(TUG, TUG_STATE, {
+      lines: [line(1, long), line(2, 'bo pulled'), line(3, 'cy pulled')],
+    });
+    expect(html).toContain('class=" long"');
+    expect(html).toContain('bo pulled');
+    // A long line and a short one fill the slot: the oldest waits.
+    expect(html).not.toContain('cy pulled');
+    const short = draw(TUG, TUG_STATE, {
+      lines: [line(1, 'ana pulled'), line(2, 'bo pulled'), line(3, 'cy pulled')],
+    });
+    expect(short).toContain('cy pulled');
+    expect(short).not.toContain(' long');
   });
 
   it('draws every example scene without a gap', () => {

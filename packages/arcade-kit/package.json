@@ -1,0 +1,29 @@
+{
+  "name": "@platform/arcade-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./gpu": "./src/gpu.ts",
+    "./three": "./src/three/index.ts",
+    "./node": "./src/node/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "demo": "vite examples --host 127.0.0.1",
+    "check-packs": "node src/node/cli.ts"
+  },
+  "dependencies": {
+    "@platform/event-contracts": "workspace:*",
+    "@platform/scene-kit": "workspace:*",
+    "three": "0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "0.187.0",
+    "vite": "8.4.0"
+  }
+}

@@ -65,6 +65,7 @@ export function clockLine(
 }
 
 export function Header({
+  winnerAnnouncement,
   scene,
   teams,
   state,
@@ -72,6 +73,7 @@ export function Header({
   round,
   engineNow,
   gameName,
+  waitingLabel,
   ro = false,
 }: {
   scene: SceneSpec;
@@ -81,9 +83,12 @@ export function Header({
   round: RoundView | null;
   engineNow: number | null;
   gameName: string;
+  waitingLabel?: string;
+  winnerAnnouncement?: string | undefined;
   ro?: boolean;
 }) {
   const time = clockLine(status, round, engineNow, ro);
+  if (waitingLabel && status === 'running' && round?.phase === 'waiting') time.big = waitingLabel;
   const score = scene.header?.score;
   const counts = scene.header?.players;
   const shown = Object.fromEntries(
@@ -111,7 +116,13 @@ export function Header({
   const solo = !!scene.solo;
   return (
     <header className="sk-header" data-solo={solo ? '' : undefined}>
-      <p className="sk-game-name">{gameName}</p>
+      {winnerAnnouncement ? (
+        <p className="sk-winner-announcement" role="status">
+          {winnerAnnouncement}
+        </p>
+      ) : (
+        <p className="sk-game-name">{gameName}</p>
+      )}
       <div className="sk-header-row" data-score-fit={fit}>
         {(solo ? [] : TEAMS).map((team, i) => (
           <div
@@ -132,7 +143,12 @@ export function Header({
             )}
           </div>
         ))}
-        <div className="sk-clock" style={{ order: 1 }} data-status={status ?? 'none'}>
+        <div
+          className="sk-clock"
+          style={{ order: 1 }}
+          data-status={status ?? 'none'}
+          data-fit={clockFit(time.big)}
+        >
           <b>{time.big}</b>
           <span>{time.small}</span>
         </div>
@@ -140,6 +156,20 @@ export function Header({
     </header>
   );
 }
+
+/** How the clock's big line fits its card: a time as it is, a word smaller, a long word smaller still. */
+function clockFit(big: string): 'word' | 'long' | undefined {
+  const n = Array.from(big).length;
+  return n >= 8 ? 'long' : n >= 6 ? 'word' : undefined;
+}
+
+/** A feed line longer than this many characters wraps (two lines at most, a little smaller). */
+const LONG_LINE = 36;
+/**
+ * The room for lines in the feed slot (design px): three short lines (50 each, gaps 8) or two long
+ * ones (82 each), as many as the stream always showed.
+ */
+const FEED_ROOM = 172;
 
 export function Feed({
   lines,
@@ -150,14 +180,25 @@ export function Feed({
   teams: Teams;
   ro?: boolean;
 }) {
+  // As many of the newest lines as fit the slot: a long line takes the room of almost two.
+  const shown: { line: FeedLine; text: string; long: boolean }[] = [];
+  let used = 0;
+  for (const line of lines) {
+    const text = ro ? (line.textRo ?? line.text) : line.text;
+    const long = Array.from(text).length > LONG_LINE;
+    const height = (long ? 82 : 50) + (shown.length > 0 ? 8 : 0);
+    if (shown.length > 0 && used + height > FEED_ROOM) break;
+    used += height;
+    shown.push({ line, text, long });
+  }
   return (
     <ul className="sk-feed" aria-label={ro ? 'Ultimele acțiuni' : 'What just happened'}>
-      {lines.map((l) => (
+      {shown.map(({ line: l, text, long }) => (
         <li
           key={l.id}
-          className={`${l.team ? `sk-dot-${teams[l.team].tone}` : ''}${l.hint ? ' hint' : ''}${l.gift ? ' gift' : ''}`}
+          className={`${l.team ? `sk-dot-${teams[l.team].tone}` : ''}${l.hint ? ' hint' : ''}${l.gift ? ' gift' : ''}${long ? ' long' : ''}`}
         >
-          {ro ? (l.textRo ?? l.text) : l.text}
+          {text}
         </li>
       ))}
     </ul>
@@ -232,7 +273,7 @@ export function Leaderboard({
             <span className="sk-rank">{e.rank}</span>
             <Initial actor={e.actor} />
             <span className="sk-board-name">{e.actor.displayName}</span>
-            <b>{formatValue(e.damage, null)}</b>
+            <b>{formatValue(e.damage, null, undefined, ro ? 'ro' : 'en')}</b>
           </li>
         ))}
       </ol>
@@ -240,7 +281,7 @@ export function Leaderboard({
   );
 }
 
-/** The card that teaches: pick a team before the start, how to play as a round opens. */
+/** The card that teaches: pick a team in the lobby and learn the controls while waiting. */
 export function Coach({
   card,
   scene,
@@ -400,6 +441,7 @@ export function MomentBanner({
   }, [moment]);
   if (!moment) return <div className="sk-moment" aria-hidden="true" />;
   const tone = moment.team ? teams[moment.team].tone : 'butter';
+  const sub = ro && moment.subRo !== undefined ? moment.subRo : moment.sub;
   return (
     <div
       className={`sk-moment sk-tone-${tone}${visible ? ' show' : ''}${calm ? ' calm' : ''}`}
@@ -423,8 +465,10 @@ export function MomentBanner({
             ? 'Cadou'
             : 'Gift'}
       </span>
-      <span className="sk-moment-title">{moment.title}</span>
-      {moment.sub && <span className="sk-moment-sub">{moment.sub}</span>}
+      <span className="sk-moment-title">
+        {ro ? (moment.titleRo ?? moment.title) : moment.title}
+      </span>
+      {sub && <span className="sk-moment-sub">{sub}</span>}
     </div>
   );
 }

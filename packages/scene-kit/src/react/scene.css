@@ -2,7 +2,7 @@
  * The scene kit's look (ADR-025): the website's "Playroom" (cream, cobalt, coral, mint, butter;
  * Source Serif for titles, Figtree for everything else), sized for a 1080-wide 9:16 frame that a
  * phone shows at about a third of its size. No text is smaller than 26 design pixels. Colours come
- * from apps/web/src/ui/tokens.css when the page loads it (the --ca-* variables), with the same
+ * from the host theme when the page loads it (the --ca-* variables), with the same
  * values as fallbacks so the kit draws correctly on its own.
  */
 
@@ -136,6 +136,18 @@
   text-transform: uppercase;
   color: var(--sk-muted);
 }
+.sk-winner-announcement {
+  align-self: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 24px;
+  border-radius: 18px;
+  background: #ffe193;
+  color: #281c08;
+  font: 800 44px / 1.1 var(--sk-sans);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .sk-header-row {
   display: flex;
   align-items: stretch;
@@ -217,8 +229,18 @@
   padding: 14px 0;
 }
 .sk-clock b {
+  max-width: calc(100% - 20px);
   font: 800 66px / 1 var(--sk-sans);
   font-variant-numeric: tabular-nums;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* A word instead of the time ("Curând", "Așteptăm"): smaller, so it stays inside the card. */
+.sk-clock[data-fit="word"] b {
+  font-size: 46px;
+}
+.sk-clock[data-fit="long"] b {
+  font-size: 38px;
 }
 .sk-clock span {
   font: 800 26px / 1.1 var(--sk-sans);
@@ -241,6 +263,9 @@
   gap: 8px;
 }
 .sk-feed {
+  /* Never wider than the slot: a long pill wraps or ends in "…" inside it, never past the edge. */
+  max-width: 100%;
+  min-width: 0;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -260,6 +285,17 @@
   border-radius: 999px;
   box-shadow: 0 4px 12px rgb(29 36 51 / 8%);
   animation: sk-slide 240ms var(--sk-ease);
+}
+/* A long line (Romanian runs longer): a little smaller, on up to two lines. */
+.sk-feed li.long {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 30px;
+  border-radius: 26px;
 }
 .sk-feed li::before {
   content: "";

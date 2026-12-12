@@ -5,8 +5,8 @@ import type {
   SessionStatus,
   TeamId,
 } from '@platform/event-contracts';
-import { fill, isTeam, num, resolve, shownText, teamsOf } from './bind.ts';
-import { DEFAULT_ROUND, type SceneSpec } from './spec.ts';
+import { fill, isTeam, num, resolve, type SceneLang, shownText, teamsOf } from './bind.ts';
+import { DEFAULT_ROUND, DEFAULT_TEAMS, type SceneSpec } from './spec.ts';
 
 /**
  * What happens on screen around the widgets, decided from the state and the effects (pure): the
@@ -54,37 +54,18 @@ export interface SceneEventSource {
   on(listener: (e: SceneEvent) => void): () => void;
 }
 
-// ---- teaching cards (same timing as CyberWorld's overlay, apps/web/src/model/coach.ts) -----------
+// ---- teaching cards (same timing as CyberWorld's overlay) -----------
 
 export type CoachCard = { kind: 'lobby' } | { kind: 'how'; round: number } | null;
 
-/** How long the how-to-play card stays up when a round opens. */
-export const HOW_TO_PLAY_MS = 12_000;
-/** The card comes back this often during a round, for viewers who arrived since. */
-export const REMINDER_EVERY_MS = 180_000;
-export const REMINDER_MS = 8_000;
-
-/** Which card the stream shows now: how to join before the start, how to play as a round opens. */
+/** Derive teaching cards from the authoritative phase, including on a fresh connection. */
 export function coachCard(
   status: SessionStatus | null,
-  round: RoundView | null,
-  engineNow: number | null,
-  /** How long the card stays when a round opens (a short replay shows it briefly). */
-  howToPlayMs = HOW_TO_PLAY_MS,
+  round: Pick<RoundView, 'phase' | 'index'> | null,
 ): CoachCard {
+  if (round && round.phase !== 'waiting') return null;
   if (status === 'lobby') return { kind: 'lobby' };
-  if (status !== 'running' || !round || engineNow === null) return null;
-  if (round.phase !== 'active' || round.startedAt === null) return null;
-  const t = engineNow - round.startedAt;
-  if (t < 0) return null;
-  // A short round is mostly play: there the card takes no more than a fifth of it.
-  const opening =
-    round.endsAt === null
-      ? howToPlayMs
-      : Math.min(howToPlayMs, (round.endsAt - round.startedAt) / 5);
-  if (t < opening || (t >= REMINDER_EVERY_MS && t % REMINDER_EVERY_MS < REMINDER_MS))
-    return { kind: 'how', round: round.index };
-  return null;
+  return status === 'running' && round ? { kind: 'how', round: round.index } : null;
 }
 
 /** The side with nobody on it while the other has players, during a round. */
@@ -114,20 +95,68 @@ export interface Moment {
   kind: 'round' | 'gift';
   title: string;
   sub: string | null;
+  /**
+   * The same words in Romanian, for a stage that shows Romanian: the platform's own words always
+   * have them, a game's when its scene gives `titleRo`/`subRo`/`drawRo`. Absent: show `title`
+   * (a game's own words, already in the stage's language when its locale translated the scene).
+   */
+  titleRo?: string;
+  subRo?: string | null;
   team: TeamId | null;
   actor: ActorProfile | null;
 }
 
 /** The effect as a template sees it: `{actor}`, `{team}`, `{amount}`, `{giftName}`, `{payload.…}`. */
-export function effectContext(effect: GameEffect): Record<string, unknown> {
+export function effectContext(effect: GameEffect, lang: SceneLang = 'en'): Record<string, unknown> {
+  const ro = lang === 'ro';
   return {
-    actor: effect.actor?.displayName ?? 'Someone',
+    actor: effect.actor?.displayName ?? (ro ? 'Cineva' : 'Someone'),
     team: effect.teamId ?? null,
     amount: effect.amount ?? null,
-    giftName: (effect.giftName && shownText(effect.giftName)) || 'a gift',
+    giftName: (effect.giftName && shownText(effect.giftName)) || (ro ? 'un cadou' : 'a gift'),
     via: effect.via ?? null,
     payload: effect.payload ?? {},
   };
+}
+
+/** The platform's own words for moments, when the scene gives none. */
+const MOMENT_WORDS = {
+  en: {
+    draw: 'Draw!',
+    title: '{winner} wins!',
+    sub: 'Round {round}',
+    gift: '{actor} sent {giftName}',
+  },
+  ro: {
+    draw: 'Egalitate!',
+    title: 'Echipa {winner} câștigă!',
+    sub: 'Runda {round}',
+    gift: '{actor} trimite {giftName}',
+  },
+} as const;
+
+/** The default teams' names in Romanian, for a scene that keeps Red and Blue. */
+function teamsIn(teams: NonNullable<SceneSpec['teams']>, lang: SceneLang) {
+  if (lang !== 'ro' || teams !== DEFAULT_TEAMS) return teams;
+  return {
+    red: { ...teams.red, label: 'Roșu' },
+    blue: { ...teams.blue, label: 'Albastru' },
+  };
+}
+
+/**
+ * A game's words and their Romanian: a game's own template wins, and has Romanian only when it
+ * gives its own; without one, the platform's words in both languages.
+ */
+function wordsOf(
+  own: string | undefined,
+  ownRo: string | undefined,
+  key: keyof typeof MOMENT_WORDS.en,
+) {
+  // A game that spells out the built-in English words gets the built-in Romanian too.
+  return own === undefined || (ownRo === undefined && own === MOMENT_WORDS.en[key])
+    ? { en: MOMENT_WORDS.en[key], ro: MOMENT_WORDS.ro[key] }
+    : { en: own, ro: ownRo };
 }
 
 let seq = 0;
@@ -141,7 +170,7 @@ const nextId = () => {
  * page opened during a recap shows no stale banner).
  */
 export function roundMoment(
-  scene: Pick<SceneSpec, 'moments' | 'teams'>,
+  scene: Pick<SceneSpec, 'moments' | 'teams' | 'wordsRo'>,
   previous: RoundView | null,
   next: RoundView | null,
 ): Moment | null {
@@ -149,15 +178,20 @@ export function roundMoment(
   if (previous.index !== next.index) return null;
   const words = scene.moments?.roundWon;
   const teams = teamsOf(scene);
+  const teamsRo = teamsIn(teams, 'ro');
   const draw = next.winner === 'draw' || next.winner === null;
   const context = { winner: next.winner, round: next.index };
+  const title = draw
+    ? wordsOf(words?.draw, words?.drawRo, 'draw')
+    : wordsOf(words?.title, words?.titleRo, 'title');
+  const sub = wordsOf(words?.sub, words?.subRo, 'sub');
   return {
     id: nextId(),
     kind: 'round',
-    title: draw
-      ? fill(words?.draw ?? 'Draw!', context, teams)
-      : fill(words?.title ?? '{winner} wins!', context, teams),
-    sub: fill(words?.sub ?? 'Round {round}', context, teams) || null,
+    title: fill(title.en, context, teams),
+    sub: fill(sub.en, context, teams) || null,
+    ...(title.ro !== undefined && { titleRo: fill(title.ro, context, teamsRo, 'ro') }),
+    ...(sub.ro !== undefined && { subRo: fill(sub.ro, context, teamsRo, 'ro') || null }),
     team: draw ? null : (next.winner as TeamId),
     actor: null,
   };
@@ -165,7 +199,7 @@ export function roundMoment(
 
 /** A gift on stage, unless calm mode is on or the scene turned gift moments off. */
 export function giftMoment(
-  scene: Pick<SceneSpec, 'moments' | 'teams'>,
+  scene: Pick<SceneSpec, 'moments' | 'teams' | 'wordsRo'>,
   effect: GameEffect,
   calm: boolean,
 ): Moment | null {
@@ -174,12 +208,21 @@ export function giftMoment(
   if (rule && !rule.effects.includes(effect.type)) return null;
   if (rule?.minAmount !== undefined && (effect.amount ?? 0) < rule.minAmount) return null;
   const teams = teamsOf(scene);
+  const teamsRo = teamsIn(teams, 'ro');
   const context = effectContext(effect);
+  const contextRo = effectContext(effect, 'ro');
+  const title = wordsOf(rule?.title, rule?.titleRo, 'gift');
   return {
     id: nextId(),
     kind: 'gift',
-    title: fill(rule?.title ?? '{actor} sent {giftName}', context, teams),
+    title: fill(title.en, context, teams),
     sub: rule?.sub ? fill(rule.sub, context, teams) || null : null,
+    ...(title.ro !== undefined && {
+      titleRo: fill(title.ro, contextRo, teamsRo, 'ro', scene.wordsRo),
+    }),
+    ...(rule?.subRo && {
+      subRo: fill(rule.subRo, contextRo, teamsRo, 'ro', scene.wordsRo) || null,
+    }),
     team: effect.teamId ?? null,
     actor: effect.actor ?? null,
   };
@@ -200,7 +243,7 @@ export interface FeedLine {
 }
 
 /** The scene's line for an effect (`type:via` first, then `type`), or `null` (not shown). */
-export function feedLine(scene: Pick<SceneSpec, 'feed' | 'teams'>, effect: GameEffect) {
+export function feedLine(scene: Pick<SceneSpec, 'feed' | 'teams' | 'wordsRo'>, effect: GameEffect) {
   const lines = scene.feed?.lines;
   if (!lines) return null;
   const viaKey = effect.via && `${effect.type}:${effect.via}`;
@@ -214,7 +257,15 @@ export function feedLine(scene: Pick<SceneSpec, 'feed' | 'teams'>, effect: GameE
   return {
     id: nextId(),
     text,
-    ...(translated && { textRo: fill(translated, context, teams, 'ro') }),
+    ...(translated && {
+      textRo: fill(
+        translated,
+        effectContext(effect, 'ro'),
+        teamsIn(teams, 'ro'),
+        'ro',
+        scene.wordsRo,
+      ),
+    }),
     team: effect.teamId ?? null,
     gift: effect.via === 'gift',
     hint: false,
@@ -228,6 +279,13 @@ const REFUSAL_TEXT: Partial<Record<RejectReason, string>> = {
   team_locked: 'you are on a team until the round ends',
   rate_limited: 'too fast, wait a moment',
 };
+const REFUSAL_TEXT_RO: Partial<Record<RejectReason, string>> = {
+  round_not_active: 'așteaptă runda următoare',
+  cooldown: 'prea repede, mai așteaptă puțin',
+  team_locked: 'rămâi în echipă până se termină runda',
+  rate_limited: 'prea repede, mai așteaptă puțin',
+};
+const NOT_COUNTED = { en: 'that did not count', ro: 'asta nu a contat' } as const;
 
 /** Why a viewer's chat command did nothing: viewers cannot see a reply, so the stream says it. */
 export function refusalLine(refusal: {
@@ -237,10 +295,14 @@ export function refusalLine(refusal: {
   teamId?: TeamId;
 }): FeedLine {
   const said = refusal.message ? shownText(refusal.message) : '';
-  const why = (said || REFUSAL_TEXT[refusal.reason] || 'that did not count').slice(0, 80);
+  const why = (said || REFUSAL_TEXT[refusal.reason] || NOT_COUNTED.en).slice(0, 80);
+  // A game's own message is in its words (a Romanian stage translates it, if it can); the
+  // platform's reasons have Romanian here.
+  const whyRo = said ? undefined : REFUSAL_TEXT_RO[refusal.reason] || NOT_COUNTED.ro;
   return {
     id: nextId(),
     text: `${refusal.actor.displayName}: ${why}`,
+    ...(whyRo && { textRo: `${refusal.actor.displayName}: ${whyRo}` }),
     team: refusal.teamId ?? null,
     gift: false,
     hint: true,

@@ -156,6 +156,7 @@ type GameManifest = {
   requiredEvents?: LiveEventType[];
   display?: DisplayCapabilities;
   render?: RenderPreferences;
+  hardware?: GameHardware;
   modes?: PlayModes;
   /** What a creator can change (see "Game settings" below). */
   settings?: SettingsSpec;
@@ -198,7 +199,24 @@ interface RenderPreferences {
   /** Default 9:16 when portrait is supported, else 16:9. */
   preferredAspectRatio?: AspectRatio;
 }
+
+type GraphicsProfile = 'performance' | 'balanced' | 'ultra';
+type GameHardware =
+  | { requirement: 'universal'; graphicsAPI?: 'webgl2' }
+  | {
+      requirement: 'gpu-required' | 'high-end-gpu';
+      graphicsAPI: 'webgl2';
+      recommendedProfile?: GraphicsProfile;
+      supportedProfiles?: GraphicsProfile[];
+      minTextureSize?: 2048 | 4096 | 8192 | 16384;
+      requiredExtensions?: (
+        | 'EXT_color_buffer_float'
+        | 'EXT_float_blend'
+        | 'OES_texture_float_linear'
+      )[];
+    };
 // #endregion manifest
+export type _GameHardware = Expect<Same<GameHardware, C.GameHardware>>;
 export type _GameManifest = Expect<Same<GameManifest, C.GameManifest>>;
 export type _ProgramKind = Expect<Equal<ProgramKind, C.ProgramKind>>;
 export type _RendererTarget = Expect<Equal<RendererTarget, C.RendererTarget>>;
@@ -590,6 +608,49 @@ export type _showsGiftGuide = Expect<
 >;
 export type _showsGiftGuideOut = Expect<
   Equal<ReturnType<typeof showsGiftGuide>, ReturnType<typeof C.showsGiftGuide>>
+>;
+
+// #region screen-language
+/**
+ * "Language on screen": a choice the platform adds to every game's and overlay's form (key
+ * `screenLanguage`, in a "Screen" group after the gift guide switch): `account` (the default, the
+ * creator's account language), `en` or `ro`. The host sends the result as
+ * `session.settings.language`.
+ */
+declare const screenLanguageSetting: ChoiceSetting;
+/** A form with the setting added, after the gift guide switch whose key is given (else at the end). */
+declare function withScreenLanguageSetting(
+  fields: readonly Setting[],
+  giftGuideKey?: string,
+): Setting[];
+/** The setting's key in this form, or undefined when the form has none. */
+declare function screenLanguageFieldKey(fields: readonly Setting[]): string | undefined;
+/** The language chosen with these values: `en` or `ro`, null for "Same as my account". */
+declare function chosenScreenLanguage(
+  values: Readonly<Record<string, unknown>>,
+  fields?: readonly Setting[],
+): 'en' | 'ro' | null;
+// #endregion screen-language
+export type _screenLanguageSetting = Expect<
+  Same<typeof screenLanguageSetting, typeof C.screenLanguageSetting>
+>;
+export type _withScreenLanguageSetting = Expect<
+  Same<Parameters<typeof withScreenLanguageSetting>, Parameters<typeof C.withScreenLanguageSetting>>
+>;
+export type _withScreenLanguageSettingOut = Expect<
+  Same<ReturnType<typeof withScreenLanguageSetting>, ReturnType<typeof C.withScreenLanguageSetting>>
+>;
+export type _screenLanguageFieldKey = Expect<
+  Same<Parameters<typeof screenLanguageFieldKey>, Parameters<typeof C.screenLanguageFieldKey>>
+>;
+export type _screenLanguageFieldKeyOut = Expect<
+  Equal<ReturnType<typeof screenLanguageFieldKey>, ReturnType<typeof C.screenLanguageFieldKey>>
+>;
+export type _chosenScreenLanguage = Expect<
+  Same<Parameters<typeof chosenScreenLanguage>, Parameters<typeof C.chosenScreenLanguage>>
+>;
+export type _chosenScreenLanguageOut = Expect<
+  Equal<ReturnType<typeof chosenScreenLanguage>, ReturnType<typeof C.chosenScreenLanguage>>
 >;
 
 // #region capabilities

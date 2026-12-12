@@ -62,6 +62,46 @@ export type ProgramKind = z.infer<typeof ProgramKindSchema>;
 /** Feature tags an overlay cannot have: it has no teams and no rounds. */
 const NOT_FOR_OVERLAYS = ['teams', 'rounds'] as const;
 
+const GraphicsProfile = z.enum(['performance', 'balanced', 'ultra']);
+
+/** Optional on first-party 3D games. Existing titles keep their scene fallback. */
+export const GameHardwareSchema = z
+  .discriminatedUnion('requirement', [
+    z.strictObject({
+      requirement: z.literal('universal'),
+      graphicsAPI: z.literal('webgl2').optional(),
+    }),
+    z.strictObject({
+      requirement: z.enum(['gpu-required', 'high-end-gpu']),
+      graphicsAPI: z.literal('webgl2'),
+      recommendedProfile: GraphicsProfile.optional(),
+      supportedProfiles: z.array(GraphicsProfile).min(1).max(3).optional(),
+      minTextureSize: z
+        .union([z.literal(2048), z.literal(4096), z.literal(8192), z.literal(16384)])
+        .optional(),
+      requiredExtensions: z
+        .array(z.enum(['EXT_color_buffer_float', 'EXT_float_blend', 'OES_texture_float_linear']))
+        .max(3)
+        .optional(),
+    }),
+  ])
+  .superRefine((h, ctx) => {
+    if (h.requirement === 'universal' || !h.supportedProfiles) return;
+    if (new Set(h.supportedProfiles).size !== h.supportedProfiles.length)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['supportedProfiles'],
+        message: 'Duplicate graphics profile',
+      });
+    if (h.recommendedProfile && !h.supportedProfiles.includes(h.recommendedProfile))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['recommendedProfile'],
+        message: 'Recommended profile must be supported',
+      });
+  });
+export type GameHardware = z.infer<typeof GameHardwareSchema>;
+
 /**
  * Game manifest v1. First-party only for now; the marketplace will add signing, bundle hashes and
  * review state on top of this (plan §7.4).
@@ -95,6 +135,7 @@ const GameManifestObject = z.strictObject({
   requiredEvents: z.array(LiveEventTypeSchema).optional(),
   display: DisplayCapabilitiesSchema.optional(),
   render: RenderPreferencesSchema.optional(),
+  hardware: GameHardwareSchema.optional(),
   modes: PlayModesSchema.optional(),
   /** What a creator can change, described once for the server, the app and the game (ADR-020). */
   settings: SettingsSpecSchema.optional(),
@@ -303,6 +344,22 @@ export function manifestProblems(
 }
 
 export const GameManifestSchema = GameManifestObject.superRefine((m, ctx) => {
+  if (m.hardware && m.kind === 'overlay')
+    ctx.addIssue({
+      code: 'custom',
+      path: ['hardware'],
+      message: 'Hardware requirements apply to games only',
+    });
+  if (
+    m.hardware &&
+    m.hardware.requirement !== 'universal' &&
+    (m.display?.cloudRender || m.modes?.cloudRender)
+  )
+    ctx.addIssue({
+      code: 'custom',
+      path: ['hardware'],
+      message: 'GPU games cannot use the CPU cloud renderer',
+    });
   for (const { path, message } of manifestProblems(m))
     ctx.addIssue({ code: 'custom', path, message });
 });

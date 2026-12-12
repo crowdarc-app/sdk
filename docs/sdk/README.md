@@ -6,7 +6,7 @@ the Mobile LIVE app, all in one match that runs on CrowdArc's servers.
 > **Status: preview, for studios we work with and for CrowdArc Builder.** The SDK is the code
 > CrowdArc's own games use (`packages/*`), consumed as TypeScript source inside this
 > repository; nothing is published to npm yet. Today you can write a game, unit-test it, play full
-> headless matches in the simulator, and describe how it looks as a [scene](scenes.md). The server
+> headless matches in the simulator, draw a [scene](scenes.md) or build a [3D stage](3d.md). The server
 > hosts the games registered with it (CyberWorld and the starter, Tug of War); there is no way yet to
 > submit one: [proposals.md](proposals.md) lists what is still missing.
 
@@ -18,6 +18,7 @@ the Mobile LIVE app, all in one match that runs on CrowdArc's servers.
 | [Build your first game](first-game.md)   | A step-by-step tutorial that writes the starter game, Tug of War, from an empty folder to a full match. |
 | [API reference](api-reference.md)        | Every public export of the SDK packages, with its real signature and what it does.                      |
 | [How a game looks: scenes](scenes.md)    | One JSON file the platform draws on the overlay, the website and the phone; widgets, moments, replays.  |
+| [Render in 3D](3d.md)                    | Run the browser demo, set graphics requirements and keep player limits independent of frame rate.       |
 | [Build an overlay](overlays.md)          | Stream overlays: no teams or rounds, drawn over the creator's camera; the overlay scene and the look.   |
 | [Testing with the simulator](testing.md) | Unit tests on the rules, full headless matches, chaos (duplicates, reordering), and what to assert.     |
 | [Rules a game must follow](rules.md)     | Determinism, fairness, gifts, no gambling or loot boxes, moderation and calm mode. Checked in review.   |

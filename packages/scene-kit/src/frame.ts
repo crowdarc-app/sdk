@@ -1,7 +1,7 @@
 import { type HostCamera, hostCameraRect } from '@platform/event-contracts';
 /**
  * The overlay's 1080-wide design frame and how it meets a window or a phone screen. Pure, so the
- * Mobile LIVE fill can be tested without a browser. Moved here from apps/web/src/model/frame.ts
+ * Mobile LIVE fill can be tested without a browser. Moved here from the host page
  * (which re-exports it) so CyberWorld's overlay and every scene share one frame and one set of
  * safe zones.
  */
@@ -13,7 +13,7 @@ export const BROADCAST_FRAME = { fit: 'top', surface: 'overlay' } as const;
 
 /**
  * Where TikTok's own UI covers a 9:16 stream, in design pixels (measured on a real LIVE watched on
- * a tall phone, Nov 17; apps/web/src/styles/overlay.css uses the same numbers): the header and
+ * a tall phone, Nov 17; the host stylesheet uses the same numbers): the header and
  * ranking row cover the top ~235 px, the comments and the input bar the bottom ~590 px (more as
  * comments pile up), and a phone taller than 9:16 cuts ~130 px off each side. On Mobile LIVE the
  * creator's own phone is the stream, so nothing is cut at the sides.

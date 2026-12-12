@@ -5,8 +5,8 @@ the phone, all in one match that runs on [CrowdArc](https://crowdarc.app)'s serv
 
 A CrowdArc game is a small, pure TypeScript module: it turns what viewers do into actions, checks
 them, and changes the match's state. The platform runs it, sends the state to every screen and
-draws it from a JSON scene. This repository is that SDK, the packages CrowdArc's own games use,
-with a complete starter game.
+can draw it from a JSON scene or a [3D stage](docs/sdk/3d.md). This repository includes the shared
+SDK, a complete starter game and a standalone Three.js demo.
 
 > **Preview.** The packages are consumed as TypeScript source from this repository; nothing is on
 > npm yet. You can write a game, unit-test it, play full headless matches in the simulator and
@@ -19,6 +19,7 @@ You need Node 22 or later and [pnpm](https://pnpm.io).
 ```bash
 pnpm install
 pnpm check            # lint, types and every test
+pnpm --filter @platform/arcade-kit demo   # open the printed local URL for a 3D demo
 pnpm --filter @games/starter sim     # a full simulated match of the starter game
 ```
 
@@ -34,6 +35,7 @@ reference, scenes, testing and the rules every game follows.
 | `packages/game-runtime`    | `GameSession`: the authoritative match, as the server runs it.                |
 | `packages/event-gateway`   | `EventGateway`: the door every LIVE event goes through before a game sees it. |
 | `packages/simulator`       | `Audience`: a deterministic simulated crowd, and chaos helpers.               |
+| `packages/arcade-kit`      | WebGL 2 stage, cameras, lighting, models, particles, audio and GPU checks.    |
 | `packages/scene-kit`       | How a game looks: the scene format, its checks, replays and the React parts.  |
 | `games/starter`            | Tug of War, a complete game to copy: rules, settings, scene, replay, tests.   |
 | `games/bonk-bowl`          | Bonk Bowl, one of CrowdArc's games: everyone in one ring, the last one wins.  |

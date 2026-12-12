@@ -9,7 +9,7 @@ import type { Setting, SettingValues } from './settings.ts';
  * overlay's own code never sees them (the registry hands `create` only the overlay's own values).
  */
 
-/** The theme colours an overlay can take: the website's palette (apps/web/src/ui/tokens.css). */
+/** The theme colours an overlay can take: the website's palette (the host theme). */
 export const OVERLAY_THEMES = ['coral', 'cobalt', 'mint', 'butter', 'ink'] as const;
 export type OverlayTheme = (typeof OVERLAY_THEMES)[number];
 

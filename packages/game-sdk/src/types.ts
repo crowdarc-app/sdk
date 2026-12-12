@@ -73,6 +73,8 @@ export interface GameModule<TState> {
   readonly manifest: GameManifest;
   /** `previous` is the last round's state when a new round starts, so a game can carry things over. */
   createInitialState(seed: number, previous?: Readonly<TState>): TState;
+  /** Required by viewer-race. Include only real entrants or accepted, queued race gifts. */
+  hasRaceEntry?(state: Readonly<TState>): boolean;
   validateAction(ctx: GameContext<TState>, action: GameAction): ValidationResult;
   reduceAction(ctx: GameContext<TState>, action: GameAction): ReduceResult<TState>;
   /** Time-driven transitions. Called by the runtime at a controlled cadence. */
