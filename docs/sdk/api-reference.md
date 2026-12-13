@@ -628,8 +628,10 @@ older manifests still validate; what an absent block means is defined by `resolv
 
 What a creator can change, described once in plain JSON (`manifest.settings`): the
 server checks a creator's values with it, the app draws the settings form from it, and your
-`create` receives the checked values. Six kinds: a number, a duration, a choice, on/off, a
-short text shown on the stream, and gift rules (which gift does what, below).
+`create` receives the checked values. The eight kinds cover numbers, duration, choices, toggles,
+text, gift rules, lists and chat commands. Include all visible text in the
+[English and Romanian review](game-completion.md#provide-english-and-romanian-copy).
+Check labels and help inside options, commands and gift actions as well as the field itself.
 
 <!-- snippet: tests/sdk-docs/signatures/event-contracts.ts#settings -->
 ```ts

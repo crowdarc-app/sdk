@@ -1309,8 +1309,7 @@ pnpm run lint && pnpm typecheck && pnpm test
 
 6. Keep the settings few and plain: what a streamer would want to change, in their words.
 
-The server can host your game once it is registered (`games/<your-game>/src/hosted.ts` and
-`apps/api/src/games/registry.ts`): rounds, settings, the website's buttons and the match
-summary go through it. What you cannot do yet is show it on a real LIVE: there is no renderer for
-games other than CyberWorld until the scene kit lands ([P6](proposals.md#p6-a-renderer-contract)).
-Tug of War is registered but not playable for that reason.
+After the simulator tests, review the [scene](scenes.md) or
+[3D rendering](3d.md) in motion. If the game is intended for the catalog, use the
+[completion checklist](game-completion.md) to prepare both languages, the playable
+demo and the media for review. Public game submissions are closed during the SDK preview.

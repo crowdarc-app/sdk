@@ -6,9 +6,11 @@ the Mobile LIVE app, all in one match that runs on CrowdArc's servers.
 > **Status: preview, for studios we work with and for CrowdArc Builder.** The SDK is the code
 > CrowdArc's own games use (`packages/*`), consumed as TypeScript source inside this
 > repository; nothing is published to npm yet. Today you can write a game, unit-test it, play full
-> headless matches in the simulator, draw a [scene](scenes.md) or build a [3D stage](3d.md). The server
-> hosts the games registered with it (CyberWorld and the starter, Tug of War); there is no way yet to
-> submit one: [proposals.md](proposals.md) lists what is still missing.
+> headless matches in the simulator, draw a [scene](scenes.md) or build a [3D stage](3d.md). Public
+> submissions are closed. See [proposals.md](proposals.md) for planned capabilities.
+
+Before calling a catalog game complete, use the [completion checklist](game-completion.md)
+for translations, motion, demos, media and review in both catalogs.
 
 ## Read in this order
 
