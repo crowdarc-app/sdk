@@ -12,6 +12,10 @@ Every example on this page is from the starter's tests (`games/starter/src/game.
 `games/starter/sim/match.test.ts`), which run with `pnpm --filter @games/starter test`. Tests use
 Vitest, like the rest of the repository.
 
+For a catalog game, follow the simulator run with the
+[completion checklist](game-completion.md). Browser playback, translations and visual
+quality need their own review.
+
 ## Rules: `applyAction`
 
 `applyAction` is the pure core of `session.submit`: parse, check the session id, validate, reduce.

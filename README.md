@@ -26,6 +26,10 @@ pnpm --filter @games/starter sim     # a full simulated match of the starter gam
 Then read [docs/sdk/README.md](docs/sdk/README.md): the overview, a step-by-step first game, the API
 reference, scenes, testing and the rules every game follows.
 
+For a catalog game, follow the [completion checklist](docs/sdk/game-completion.md).
+It covers gameplay, English and Romanian settings, the playable demo, poster, narrated
+presentation and review on the website and in Studio.
+
 ## What is here
 
 | Folder                     | What it is                                                                    |

@@ -165,6 +165,8 @@ when a stream gets too loud or a moment needs quiet.
 
 ## Checklist
 
+For catalog titles, also complete the [game review checklist](game-completion.md).
+
 Copy this into your review request. Every box must be ticked.
 
 - [ ] No `Date.now()`, `new Date()`, `Math.random()`, I/O or changing module state in the game module.
