@@ -18,7 +18,7 @@ import { z } from 'zod';
  */
 
 /** Most commands one game can have. */
-export const MAX_CHAT_COMMANDS = 12;
+export const MAX_CHAT_COMMANDS = 32;
 /** Longest command word, in characters. */
 export const CHAT_COMMAND_MAX = 12;
 /** Most extra words one command can have. */

@@ -6,6 +6,7 @@ import { CardQueue } from './cards.ts';
 import { budgetsFor, FpsGovernor, resolutionFor, TextureBudget } from './governor.ts';
 import { allowedParticles, allowedZoom, CALM_MOTION, FULL_MOTION, motionFor } from './motion.ts';
 import { Pool } from './pool.ts';
+import { predictedHost, provideHostPrediction } from './three/module.ts';
 import { GIFT_REACTIONS, giftLevel, levelOfTier } from './tiers.ts';
 
 const actor = (
@@ -463,4 +464,19 @@ describe('beat clock', () => {
     expect(looseWindowMs(60, 8)).toBe(4_000);
     expect(windowAt(5_000, 2_000)).toEqual({ index: 2, phase: 0.5, leftMs: 1_000 });
   });
+});
+
+it('isolates host prediction by game and preview window and handles overlapping teardown', () => {
+  const frame = {} as Window;
+  const state = { yaw: 0 };
+  const predicted = { yaw: 1 };
+  const stop = provideHostPrediction('test', () => predicted, frame);
+  expect(predictedHost('test', state, frame)).toBe(predicted);
+  expect(predictedHost('test', state)).toBe(state);
+  expect(predictedHost('other', state, frame)).toBe(state);
+  const next = provideHostPrediction('test', () => ({ yaw: 2 }), frame);
+  stop();
+  expect(predictedHost('test', state, frame).yaw).toBe(2);
+  next();
+  expect(predictedHost('test', state, frame)).toBe(state);
 });

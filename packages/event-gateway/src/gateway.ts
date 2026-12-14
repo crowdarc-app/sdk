@@ -126,6 +126,7 @@ export class EventGateway {
   private readonly dedupe: Bounded<true>;
   private readonly profiles: Bounded<ActorProfile>;
   private readonly buckets = new Map<string, Bucket>();
+  private nextBucketSweep = 0;
   private readonly limit: RateLimit;
   private readonly names: NameFilter;
   /** Filtered names by raw name, so a chatty player is not re-checked on every message. */
@@ -225,7 +226,12 @@ export class EventGateway {
     const refill = (Math.max(0, now - b.at) / 1000) * this.limit.refillPerSec;
     b.tokens = Math.min(this.limit.capacity, b.tokens + refill);
     b.at = now;
-    if (this.buckets.size > 20_000) this.pruneBuckets(now);
+    // A large joining wave can keep every bucket active. Scan at most once
+    // per second, never once per viewer. Refill is still exact on every read.
+    if (this.buckets.size > 20_000 && now >= this.nextBucketSweep) {
+      this.nextBucketSweep = now + 1000;
+      this.pruneBuckets(now);
+    }
     if (b.tokens < 1) {
       this.buckets.set(key, b);
       return false;

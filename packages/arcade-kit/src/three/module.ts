@@ -153,3 +153,32 @@ export interface Arcade3DModule {
   software?: SoftwareDraw;
   mount(ctx: Arcade3DContext): Arcade3DGame | Promise<Arcade3DGame>;
 }
+
+/** Per drawing window, including a same-origin creator preview in its own frame. */
+type HostWindow = Window & {
+  __arcadeHostPrediction?: { gameId: string; read(): unknown };
+};
+
+/**
+ * Attach only the local predicted pose to a creator's view. The callback may return
+ * null to show the authoritative pose while paused or reconnecting. Call the returned
+ * cleanup function on teardown. No input sender is exposed to the drawing code.
+ */
+export function provideHostPrediction<T>(
+  gameId: string,
+  read: () => T | null,
+  target: Window = window,
+): () => void {
+  const view = target as HostWindow;
+  const source = { gameId, read };
+  view.__arcadeHostPrediction = source;
+  return () => {
+    if (view.__arcadeHostPrediction === source) delete view.__arcadeHostPrediction;
+  };
+}
+
+/** Read the creator's local pose in frame(). Spectators and replays use the supplied state. */
+export function predictedHost<T>(gameId: string, authoritative: T, target?: Window): T {
+  const source = ((target ?? globalThis) as HostWindow).__arcadeHostPrediction;
+  return source?.gameId === gameId ? ((source.read() as T | null) ?? authoritative) : authoritative;
+}
