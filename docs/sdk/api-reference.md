@@ -341,6 +341,56 @@ so the state stays deterministic and a replay or reconnect needs nothing else.
   batches refused or lost in a row, `pending(appliedSeq)` the samples the state has not applied yet
   (replay them over the state's host for prediction), and `reset()` starts a new round.
 
+### First-person input
+
+Use `reset(appliedSeq)` to continue a stream after reconnecting. The next batch number
+exceeds the acknowledged sequence. Set `maxQueuedSamples` to a positive integer to keep
+only the newest unsent inputs during a stall. The queue stays unbounded by default.
+
+`FirstPersonInput` normalizes WASD movement. Mouse look uses 0.0024 radians per pixel by
+default. Zero yaw faces negative Z. Positive yaw turns right and positive pitch looks up.
+A quick press and release of a button between frames still appears in the next read.
+`FirstPersonButton` assigns, in ascending bit order from 1 to 128, primary (Mouse0),
+jump (Space), sprint (Shift), crouch (C or left Control), dash (Q), ability (F),
+interact (E) and cycle (R). See [3D prediction](3d.md#first-person-controls).
+
+<!-- snippet: tests/sdk-docs/signatures/game-sdk.ts#host-steering -->
+```ts
+type SteerSample = readonly [number, number, number, number, number, number];
+interface SteerBatch {
+  seq: number;
+  samples: readonly SteerSample[];
+}
+interface SteerInput {
+  moveX: number;
+  moveY: number;
+  yaw: number;
+  pitch: number;
+  buttons: number;
+}
+interface SteerStreamOptions {
+  send(batch: SteerBatch): Promise<unknown>;
+  intervalMs?: number;
+  maxQueuedSamples?: number;
+  now?: () => number;
+}
+declare class SteerStream {
+  constructor(options: SteerStreamOptions);
+  readonly lastSeq: number;
+  readonly failing: number;
+  sample(dtMs: number, input: SteerInput): void;
+  flush(): void;
+  pending(appliedSeq: number): SteerSample[];
+  reset(appliedSeq?: number): void;
+}
+declare class FirstPersonInput {
+  reset(yaw?: number, pitch?: number): void;
+  key(code: string, down: boolean): boolean;
+  look(dx: number, dy: number, radiansPerPixel?: number): void;
+  read(): SteerInput;
+}
+```
+
 ---
 
 ## `@platform/event-contracts`
@@ -764,7 +814,7 @@ type ListSetting = SettingBase & {
  */
 type CommandsSetting = SettingBase & {
   type: 'commands';
-  /** 1–12 commands, ids unique, no word reaching two commands. */
+  /** 1–32 commands, ids unique, no word reaching two commands. */
   commands: ChatCommand[];
   default: CommandWords;
 };
@@ -931,7 +981,7 @@ Also exported: `ChatCommandSchema`, `CommandWordsSchema`, `CommandsSettingSchema
 `CommandMatch`, `CommandWordProblem`, `chatWord`, `shownWord`, `activeCommands`, `matchCommand`,
 `commandText`, `commandsOf`, `commandWordsOf`, `withCommand`, `renamedCommands`,
 `renameCommandWords`, `renameStageWords` (a stage's word table, renamed), `commandWordProblem`,
-`CHAT_GROUP` (`Chat`), `MAX_CHAT_COMMANDS` (12), `MAX_COMMAND_WORDS` (6).
+`CHAT_GROUP` (`Chat`), `MAX_CHAT_COMMANDS` (32), `MAX_COMMAND_WORDS` (6).
 
 ### Gift rules: `resolveGift`, `giftGuide`
 

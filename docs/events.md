@@ -1137,6 +1137,9 @@ snapshot field, so clients built before it simply ignore it. Fields added later 
 the creator renamed, and the ones whose default is shorter than the game's own word. Each is
 `{ id, word, was }`: show `word` (upper case) wherever a text names one of `was` in capitals.
 Absent when every command keeps its word (ADR-020, "Addendum: chat commands").
+The settings message supports up to 32 renamed commands per game. Consumers that
+validate a 12-entry maximum should update their schema before using a larger list.
+The length limit for each command word remains 12 characters.
 
 <!-- example: server.session-settings -->
 ```json

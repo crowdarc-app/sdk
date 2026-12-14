@@ -7,7 +7,7 @@ import type {
   SettingValues,
 } from '@platform/event-contracts';
 import type * as Sdk from '@platform/game-sdk';
-import type { Equal, Expect } from './assert.ts';
+import type { Equal, Expect, SameMembers } from './assert.ts';
 
 type S = { count: number };
 
@@ -153,3 +153,45 @@ export type _ApplyActionInput = Expect<Equal<ApplyActionInput<S>, Sdk.ApplyActio
 export type _ApplyActionOutcome = Expect<Equal<ApplyActionOutcome<S>, Sdk.ApplyActionOutcome<S>>>;
 export type _applyAction = Expect<Equal<typeof applyAction, typeof Sdk.applyAction>>;
 export type _createContext = Expect<Equal<typeof createContext, typeof Sdk.createContext>>;
+
+// #region host-steering
+type SteerSample = readonly [number, number, number, number, number, number];
+interface SteerBatch {
+  seq: number;
+  samples: readonly SteerSample[];
+}
+interface SteerInput {
+  moveX: number;
+  moveY: number;
+  yaw: number;
+  pitch: number;
+  buttons: number;
+}
+interface SteerStreamOptions {
+  send(batch: SteerBatch): Promise<unknown>;
+  intervalMs?: number;
+  maxQueuedSamples?: number;
+  now?: () => number;
+}
+declare class SteerStream {
+  constructor(options: SteerStreamOptions);
+  readonly lastSeq: number;
+  readonly failing: number;
+  sample(dtMs: number, input: SteerInput): void;
+  flush(): void;
+  pending(appliedSeq: number): SteerSample[];
+  reset(appliedSeq?: number): void;
+}
+declare class FirstPersonInput {
+  reset(yaw?: number, pitch?: number): void;
+  key(code: string, down: boolean): boolean;
+  look(dx: number, dy: number, radiansPerPixel?: number): void;
+  read(): SteerInput;
+}
+// #endregion host-steering
+export type _SteerSample = Expect<Equal<SteerSample, Sdk.SteerSample>>;
+export type _SteerBatch = Expect<Equal<SteerBatch, Sdk.SteerBatch>>;
+export type _SteerInput = Expect<Equal<SteerInput, Sdk.SteerInput>>;
+export type _SteerStreamOptions = Expect<Equal<SteerStreamOptions, Sdk.SteerStreamOptions>>;
+export type _SteerStream = Expect<SameMembers<SteerStream, Sdk.SteerStream>>;
+export type _FirstPersonInput = Expect<SameMembers<FirstPersonInput, Sdk.FirstPersonInput>>;

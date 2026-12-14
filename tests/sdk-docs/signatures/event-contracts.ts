@@ -355,7 +355,7 @@ type ListSetting = SettingBase & {
  */
 type CommandsSetting = SettingBase & {
   type: 'commands';
-  /** 1–12 commands, ids unique, no word reaching two commands. */
+  /** 1–32 commands, ids unique, no word reaching two commands. */
   commands: ChatCommand[];
   default: CommandWords;
 };

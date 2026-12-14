@@ -102,6 +102,19 @@ describe('ServerMessageSchema', () => {
     expect(ServerMessageSchema.safeParse({ ...common, type: 'session.settings' }).success).toBe(
       false,
     );
+    const settings = { ...common, type: 'session.settings', calm: false };
+    const commands = Array.from({ length: 32 }, (_, n) => ({
+      id: `act${n}`,
+      word: `go${n}`,
+      was: [`act${n}`],
+    }));
+    expect(ServerMessageSchema.safeParse({ ...settings, commands }).success).toBe(true);
+    expect(
+      ServerMessageSchema.safeParse({
+        ...settings,
+        commands: [...commands, { id: 'last', word: 'z', was: ['last'] }],
+      }).success,
+    ).toBe(false);
     const hidden = {
       actorId: 'tiktok:42',
       provider: 'tiktok',

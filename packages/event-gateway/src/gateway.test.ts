@@ -126,6 +126,21 @@ describe('EventGateway', () => {
     expect(gw.ingest(event()).status).toBe('rejected');
   });
 
+  it('preserves individual cooldowns through a 50,000-viewer join and later sweeps', () => {
+    const { gw, advance } = setup({ capacity: 1, refillPerSec: 1 });
+    const first = event({ actorId: 'crowd:0' });
+    for (let i = 0; i < 50_000; i++) gw.ingest(i === 0 ? first : event({ actorId: `crowd:${i}` }));
+    expect(gw.ingest(first)).toMatchObject({ reason: 'duplicate' });
+    const play = (i: number) => gw.ingest(event({ actorId: `crowd:${i}` }));
+    expect(play(0)).toMatchObject({ reason: 'rate_limited' });
+    advance(900);
+    expect(play(49_999)).toMatchObject({ reason: 'rate_limited' });
+    advance(101);
+    expect(play(0).status).toBe('processed');
+    expect(play(49_999).status).toBe('processed');
+    expect(play(49_999)).toMatchObject({ reason: 'rate_limited' });
+  });
+
   it('remembers profiles and decorates effects with them', () => {
     const { gw } = setup();
     const actor = { actorId: 'sim:1', provider: 'simulator', displayName: 'zer0day' } as const;

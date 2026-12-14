@@ -236,3 +236,16 @@ describe('renameStageWords', () => {
     expect(renameStageWords(words, commands, ['now']).idle).toBe(words.idle);
   });
 });
+
+it('accepts 32 configurable commands and keeps the table bounded', () => {
+  function config(count: number) {
+    const commands = Array.from({ length: count }, (_, n) => ({
+      id: `word${n}`,
+      label: `Command ${n}`,
+    }));
+    const defaults = Object.fromEntries(commands.map(({ id }) => [id, id]));
+    return { fields: [{ ...field, commands, default: defaults }] };
+  }
+  expect(SettingsSpecSchema.safeParse(config(32)).success).toBe(true);
+  expect(SettingsSpecSchema.safeParse(config(33)).success).toBe(false);
+});

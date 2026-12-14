@@ -441,6 +441,8 @@ Write a test that the defaults give `DEFAULT_CONFIG` and that each option change
 ## 4. Read chat commands
 
 Chat is noisy. Read commands strictly so ordinary chat never counts as a move.
+For configurable vocabulary, use one `chatCommandsField` with up to 32 entries.
+Keep the most important actions easy to find and test renamed commands in play.
 
 <!-- snippet: games/starter/src/commands.ts#commands -->
 ```ts

@@ -92,6 +92,8 @@ export interface SteerStreamOptions {
   send(batch: SteerBatch): Promise<unknown>;
   /** How often to send while input keeps changing (default 120 ms). */
   intervalMs?: number;
+  /** Keep only the newest unsent samples during a stall. Omit for the original unbounded queue. */
+  maxQueuedSamples?: number;
   /** Clock in ms (default `performance.now`). */
   now?: () => number;
 }
@@ -113,7 +115,13 @@ export class SteerStream {
   private failures = 0;
 
   constructor(o: SteerStreamOptions) {
+    if (
+      o.maxQueuedSamples !== undefined &&
+      (!Number.isSafeInteger(o.maxQueuedSamples) || o.maxQueuedSamples < 1)
+    )
+      throw new RangeError('Expected a positive sample limit');
     this.o = {
+      maxQueuedSamples: o.maxQueuedSamples ?? Infinity,
       send: o.send,
       intervalMs: o.intervalMs ?? 120,
       now:
@@ -150,12 +158,22 @@ export class SteerStream {
       my === 0 &&
       buttons === 0 &&
       this.last !== null &&
+      this.last.moveX === 0 &&
+      this.last.moveY === 0 &&
       this.last.yaw === yaw &&
       this.last.pitch === pitch &&
       this.last.buttons === 0;
     this.last = { moveX: mx, moveY: my, yaw, pitch, buttons };
-    if (idle) return;
-    let left = Math.max(0, Math.round(dtMs));
+    // A quick tap can end before the next send interval. Continue draining the tail
+    // while standing still, without queuing synthetic frames or starting a timer.
+    if (idle) {
+      if (this.queue.length && this.o.now() - this.lastSentAt >= this.o.intervalMs) this.flush();
+      return;
+    }
+    let left = Math.min(
+      this.o.maxQueuedSamples * STEER_LIMITS.maxSampleMs,
+      Number.isFinite(dtMs) ? Math.max(0, Math.round(dtMs)) : 0,
+    );
     while (left > 0) {
       const dt = Math.min(STEER_LIMITS.maxSampleMs, left);
       left -= dt;
@@ -173,6 +191,8 @@ export class SteerStream {
         this.queue[this.queue.length - 1] = [prev[0] + dt, mx, my, yaw, pitch, buttons];
       } else this.queue.push([dt, mx, my, yaw, pitch, buttons]);
     }
+    if (this.queue.length > this.o.maxQueuedSamples)
+      this.queue.splice(0, this.queue.length - this.o.maxQueuedSamples);
     if (this.o.now() - this.lastSentAt >= this.o.intervalMs) this.flush();
   }
 
@@ -221,10 +241,98 @@ export class SteerStream {
     return [...this.sent.flatMap((b) => b.samples), ...this.queue];
   }
 
-  /** Forget everything (a new round, a new match). Sequence numbers keep increasing. */
-  reset(): void {
+  /** Forget everything (a new round, a new match). Pass the last acknowledged sequence on reconnect. Sequence numbers keep increasing. */
+  reset(appliedSeq = 0): void {
+    if (
+      !Number.isSafeInteger(appliedSeq) ||
+      appliedSeq < 0 ||
+      appliedSeq >= Number.MAX_SAFE_INTEGER
+    )
+      throw new RangeError('Expected a valid acknowledged steering sequence');
+    this.seq = Math.max(this.seq, appliedSeq);
     this.queue = [];
     this.sent = [];
     this.last = null;
+  }
+}
+
+/** Standard controls for first-person games. Other steering games keep their own button layout. */
+export const FirstPersonButton = Object.freeze({
+  primary: 1,
+  jump: 2,
+  sprint: 4,
+  crouch: 8,
+  dash: 16,
+  ability: 32,
+  interact: 64,
+  cycle: 128,
+});
+
+const bindings = new Map<string, number>([
+  ['Mouse0', FirstPersonButton.primary],
+  ['Space', FirstPersonButton.jump],
+  ['ShiftLeft', FirstPersonButton.sprint],
+  ['ShiftRight', FirstPersonButton.sprint],
+  ['ControlLeft', FirstPersonButton.crouch],
+  ['KeyC', FirstPersonButton.crouch],
+  ['KeyQ', FirstPersonButton.dash],
+  ['KeyF', FirstPersonButton.ability],
+  ['KeyE', FirstPersonButton.interact],
+  ['KeyR', FirstPersonButton.cycle],
+  ['KeyW', 0],
+  ['KeyS', 0],
+  ['KeyA', 0],
+  ['KeyD', 0],
+]);
+
+/**
+ * DOM-independent input for a host looking down negative Z at yaw 0. Call key() on
+ * transitions, look() with relative mouse motion, and read() once per animation frame.
+ * Short button taps survive until the next read even if released between frames.
+ */
+export class FirstPersonInput {
+  private readonly held = new Set<string>();
+  private taps = 0;
+  private yaw = 0;
+  private pitch = 0;
+
+  /** Drop held controls on blur or pointer unlock. Pass authoritative angles on respawn. */
+  reset(yaw = this.yaw, pitch = this.pitch): void {
+    this.held.clear();
+    this.taps = 0;
+    this.yaw = wrapAngle(yaw);
+    this.pitch = Math.max(-STEER_LIMITS.maxPitch, Math.min(STEER_LIMITS.maxPitch, pitch));
+  }
+
+  /** KeyboardEvent.code or Mouse0. Returns false for unbound inputs. */
+  key(code: string, down: boolean): boolean {
+    const bit = bindings.get(code);
+    if (bit === undefined) return false;
+    if (down) {
+      if (!this.held.has(code)) this.taps |= bit;
+      this.held.add(code);
+    } else this.held.delete(code);
+    return true;
+  }
+
+  /** Right turns toward positive X. Up increases pitch. */
+  look(dx: number, dy: number, radiansPerPixel = 0.0024): void {
+    this.yaw = wrapAngle(this.yaw + dx * radiansPerPixel);
+    this.pitch = Math.max(
+      -STEER_LIMITS.maxPitch,
+      Math.min(STEER_LIMITS.maxPitch, this.pitch - dy * radiansPerPixel),
+    );
+  }
+
+  read(): SteerInput {
+    let buttons = this.taps;
+    this.taps = 0;
+    for (const code of this.held) buttons |= bindings.get(code) ?? 0;
+    const axis = (pos: string, neg: string) =>
+      Number(this.held.has(pos)) - Number(this.held.has(neg));
+    const x = axis('KeyD', 'KeyA');
+    const y = axis('KeyW', 'KeyS');
+    const length = Math.max(1, Math.hypot(x, y));
+    return { moveX: x / length, moveY: y / length, yaw: this.yaw, pitch: this.pitch, buttons };
   }
 }
