@@ -82,6 +82,44 @@ function setup(version = '1.0.0') {
   };
 }
 
+it('gives opted-in games private actor progress only on matching, nonduplicate actions', () => {
+  const calls: string[] = [];
+  const game = defineGame<Tiny>({
+    ...tiny(),
+    viewerProgress: { world: 'summer', entries: (state) => [['u1', state.secret]] },
+    reduceAction: ({ state, viewerProgress }) => ({
+      state: { ...state, secret: typeof viewerProgress === 'number' ? viewerProgress : 0 },
+    }),
+  });
+  const options = {
+    game,
+    sessionId: SID,
+    seed: 1,
+    clock: () => 0,
+    viewerProgress: (actor: string) => {
+      calls.push(actor);
+      return actor === 'u1' ? 42 : undefined;
+    },
+  };
+  const session = new GameSession(options);
+  session.start();
+  session.submit(action('tiny.secret', { sessionId: 'other' }));
+  const add = action('tiny.secret', { params: { viewerProgress: 500 } });
+  session.submit(add);
+  session.submit(add);
+  expect(session.state.secret).toBe(42);
+  expect(session.snapshot().state).toEqual({ round: 1, n: 0 });
+  expect([...(game.viewerProgress?.entries(session.state) ?? [])]).toEqual([['u1', 42]]);
+  const restored = GameSession.restore(session.toRecord(), options);
+  restored.resume();
+  restored.submit(action('tiny.secret', { actorId: 'u2', params: { viewerProgress: 500 } }));
+  expect(restored.state.secret).toBe(0);
+  const ordinary = new GameSession({ ...options, game: tiny() });
+  ordinary.start();
+  ordinary.submit(action());
+  expect(calls).toEqual(['u1', 'u2']);
+});
+
 describe('lifecycle', () => {
   it('moves lobby -> running -> paused -> running -> ended and announces each step', () => {
     const { session, messages } = setup();

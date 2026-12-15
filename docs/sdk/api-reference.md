@@ -27,6 +27,13 @@ The contract between your game and the platform. Build one object of this type a
 ```ts
 interface GameModule<TState> {
   readonly manifest: GameManifest;
+  /** Opt in to host-managed viewer saves. Requires a separate publicState projection. */
+  readonly viewerProgress?: {
+    /** Stable world slug within this creator and game. */
+    readonly world: string;
+    /** One small, versioned JSON value per participant, excluding personal data. */
+    entries(state: Readonly<TState>): Iterable<readonly [actorId: string, data: unknown]>;
+  };
   /** A new round's state. `previous` is the last round's state, to carry things over. */
   createInitialState(seed: number, previous?: Readonly<TState>): TState;
   /** Required for viewer-race. Does this round have a viewer entry or an accepted queued gift? */
@@ -52,7 +59,8 @@ interface GameModule<TState> {
 
 - `TState` is your state type; it must be plain JSON.
 - Required: `manifest`, `createInitialState`, `validateAction`, `reduceAction`, `score`. Optional:
-  `tick`, `mapEvent`, `publicState`, `round`. `defineGame` checks each is a function.
+  `tick`, `mapEvent`, `publicState`, `round`. Games with [viewer progress](#viewer-progress)
+  must implement `publicState`.
 - `round` tells the platform where the round is ([`RoundInfo`](#roundinfo)), whatever your state
   looks like. Without it the match is one endless round: the host never starts a next one.
 - Without `mapEvent`, no LIVE event ever reaches the game (only direct `session.submit` calls).
@@ -64,6 +72,33 @@ interface GameModule<TState> {
   and `publicState` must be pure. An exception from them is a bug in the game: it is not caught
   for you.
 
+### Viewer progress
+
+A game can opt into per-viewer saves across fresh sessions. Existing games need no changes.
+The SDK provides the hooks. The host authenticates the viewer, loads saves and writes updates.
+
+1. Declare `viewerProgress.world` and a pure `entries(state)` function. Use a stable world name
+   of 1–48 lowercase ASCII letters or digits, with optional single hyphens between groups.
+   `defineGame` also requires a `publicState` function. Check that the projection, effects,
+   scores and rejection messages reveal no private data.
+2. On the host, scope saves by creator, game, world and stable authenticated viewer identity.
+   Supply `SessionOptions.viewerProgress(actorId)` as a synchronous lookup, for example from
+   a preloaded map. Return `undefined` when no record exists. Only trust actor ids verified
+   by the host. A display name can change or belong to someone else.
+3. For an opted-in game, `submit` consults the lookup after schema, session, status and
+   duplicate checks. Both `validateAction` and `reduceAction` receive the value as
+   `ctx.viewerProgress`. Ticks have no such input. Validate the version, shape and bounds
+   of this `unknown` value. Seed a viewer on first admission and prefer current match state
+   on later actions. To carry progress to another round, use `createInitialState(seed, previous)`.
+4. At a checkpoint the host calls `game.viewerProgress.entries(session.state)` to read
+   `[actorId, data]` pairs. Emit one small, versioned JSON value per participant, excluding
+   personal data. The host should bound storage, enforce retention and prevent older sessions
+   from overwriting newer saves. The runtime never calls `entries` or writes records itself.
+
+`session.toRecord()` captures the private match state for resuming that same session.
+Supply the lookup again to `GameSession.restore` because the callback is absent from the record.
+For a new match, see [Returning viewers](testing.md#returning-viewers).
+
 ### `GameContext`
 
 What `validateAction`, `reduceAction` and `tick` receive.
@@ -73,6 +108,8 @@ What `validateAction`, `reduceAction` and `tick` receive.
 interface GameContext<TState> {
   readonly sessionId: string;
   readonly state: Readonly<TState>;
+  /** Private input for this action's actor, if supported. Validate before first admission. */
+  readonly viewerProgress?: unknown;
   /** Engine time in epoch ms: wall clock minus time spent paused. Use it, never `Date.now()`. */
   readonly now: number;
   /** The seed of this one step, derived from the round seed and the action id (or tick time). */
@@ -111,8 +148,9 @@ and plain, at most 200 characters. The `reason` list is fixed: see [`RejectReaso
 declare function defineGame<TState>(module: GameModule<TState>): Readonly<GameModule<TState>>;
 ```
 
-Validates the manifest with `GameManifestSchema` and checks the required and optional members are
-functions, then returns a frozen copy (with the parsed manifest). Throws an `Error` whose message
+Checks the manifest with `GameManifestSchema`, the game callbacks and any
+[viewer progress](#viewer-progress) declaration. Returns a frozen copy with the parsed
+manifest. Throws an `Error` whose message
 names every problem: `Invalid game manifest: version: must be a semantic version`, or
 `Invalid game module "tug-of-war": "reduceAction" must be a function`. Call it once, when the
 module is built.
@@ -241,6 +279,8 @@ interface ApplyActionInput<TState> {
   sessionSeed: number;
   /** Untrusted until parsed here. */
   action: unknown;
+  /** Host-supplied data for this action's actor. Never take this from the action itself. */
+  viewerProgress?: unknown;
 }
 
 type ApplyActionOutcome<TState> =
@@ -261,8 +301,11 @@ declare function createContext<TState>(
 ): GameContext<TState>;
 ```
 
-`createContext` builds the exact context the runtime builds; use it to call `tick` (or
-`validateAction`) directly in a test. `stepKey` is the action id for an action, `tick:<now>` for
+To test [viewer progress](#viewer-progress), pass the saved value as `input.viewerProgress`
+alongside `input.action` in `applyAction`. Games without the opt-in ignore this value.
+
+`createContext` builds the base context without a save. Use it to call `tick` or
+`validateAction` directly in a test. `stepKey` is the action id for an action, `tick:<now>` for
 a tick.
 
 <!-- snippet: tests/sdk-docs/examples/apply-action.ts#apply-action -->
@@ -1495,6 +1538,8 @@ interface SessionOptions<TState> {
   clock: () => number;
   /** How many accepted action ids to remember for duplicate detection (default 50,000). */
   dedupeCapacity?: number;
+  /** Synchronous lookup of private progress for an opted-in game and authenticated actor. */
+  viewerProgress?: (actorId: string) => unknown;
   /** Add presentation data (actor profiles) to effects before they are broadcast. */
   decorateEffect?: (effect: GameEffect) => GameEffect;
 }

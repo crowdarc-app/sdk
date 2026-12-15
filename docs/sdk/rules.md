@@ -30,6 +30,8 @@ advice; TikTok's own pages decide).
   No classes, `Map`, `Set`, `Date`, `undefined` values, functions or cycles.
 - **Must keep the state bounded.** It grows at most with the number of players in a round, and
   per-round data resets with the round. A session may see tens of thousands of viewers.
+- For [viewer progress](api-reference.md#viewer-progress), validate the save version, shape and
+  limits before using it. Keep raw saves out of public state, effects, scores and refusal messages.
 - **Must refuse, not throw.** A player's mistake is a `RejectReason` with a short message. An
   exception is a bug in the game; the server may interrupt the match over it.
 - **Must check its input.** Actions and payloads are untrusted, even the ones your `mapEvent`

@@ -14,6 +14,13 @@ type S = { count: number };
 // #region game-module
 interface GameModule<TState> {
   readonly manifest: GameManifest;
+  /** Opt in to host-managed viewer saves. Requires a separate publicState projection. */
+  readonly viewerProgress?: {
+    /** Stable world slug within this creator and game. */
+    readonly world: string;
+    /** One small, versioned JSON value per participant, excluding personal data. */
+    entries(state: Readonly<TState>): Iterable<readonly [actorId: string, data: unknown]>;
+  };
   /** A new round's state. `previous` is the last round's state, to carry things over. */
   createInitialState(seed: number, previous?: Readonly<TState>): TState;
   /** Required for viewer-race. Does this round have a viewer entry or an accepted queued gift? */
@@ -74,6 +81,8 @@ export type _ConfigurableGame = Expect<Equal<ConfigurableGame<S>, Sdk.Configurab
 interface GameContext<TState> {
   readonly sessionId: string;
   readonly state: Readonly<TState>;
+  /** Private input for this action's actor, if supported. Validate before first admission. */
+  readonly viewerProgress?: unknown;
   /** Engine time in epoch ms: wall clock minus time spent paused. Use it, never `Date.now()`. */
   readonly now: number;
   /** The seed of this one step, derived from the round seed and the action id (or tick time). */
@@ -130,6 +139,8 @@ interface ApplyActionInput<TState> {
   sessionSeed: number;
   /** Untrusted until parsed here. */
   action: unknown;
+  /** Host-supplied data for this action's actor. Never take this from the action itself. */
+  viewerProgress?: unknown;
 }
 
 type ApplyActionOutcome<TState> =

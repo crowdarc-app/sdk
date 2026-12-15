@@ -26,6 +26,18 @@ export function defineGame<TState>(module: GameModule<TState>): Readonly<GameMod
     }
   }
 
+  const saves = module.viewerProgress;
+  if (saves !== undefined) {
+    if (
+      typeof saves?.world !== 'string' ||
+      saves.world.length > 48 ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(saves.world) ||
+      typeof saves.entries !== 'function'
+    )
+      throw new Error('viewerProgress requires a world slug (1–48 characters) and entries(state)');
+    if (!module.publicState) throw new Error('viewerProgress requires a publicState projection');
+  }
+
   const lobby = module.lobbyActions;
   if (
     lobby !== undefined &&

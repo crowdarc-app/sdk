@@ -221,6 +221,9 @@ The same actions on the same state at the same engine time with the same seed gi
 result, on any machine, every time. That is what lets the server restore a match after a restart,
 lets a test replay a whole LIVE from a seed, and lets a review check that a game is fair.
 
+If the game uses [viewer progress](api-reference.md#viewer-progress), the saved value supplied
+for each action is part of the input. Use the same values when replaying a match.
+
 So inside a game module:
 
 - **Time** is `ctx.now`, the session's engine clock in epoch ms. It stands still while the match is

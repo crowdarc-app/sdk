@@ -33,6 +33,9 @@ for translations, motion, demos, media and review in both catalogs.
 The starter game is [`games/starter`](../../games/starter): copy it to begin. Message shapes, with
 real examples, are in [docs/events.md](../events.md).
 
+For a game that carries progress across sessions, read the [viewer progress contract](api-reference.md#viewer-progress)
+and try the [two-session example](testing.md#returning-viewers).
+
 ## Where things are
 
 | Package                     | You use it for                                                                                    |
