@@ -23,6 +23,8 @@ export interface SessionOptions<TState> {
   clock: () => number;
   /** How many accepted action ids to remember for duplicate detection (default 50,000). */
   dedupeCapacity?: number;
+  /** Synchronous lookup of private progress for an opted-in game and authenticated actor. */
+  viewerProgress?: (actorId: string) => unknown;
   /** Add presentation data (e.g. actor profiles) to effects before they are broadcast. */
   decorateEffect?: (effect: GameEffect) => GameEffect;
 }
@@ -79,6 +81,7 @@ export class GameSession<TState> {
   private readonly clock: () => number;
   private readonly decorate: (effect: GameEffect) => GameEffect;
   private readonly recent: RecentIds;
+  private readonly progress: SessionOptions<TState>['viewerProgress'];
   private readonly listeners = new Set<SessionListener>();
 
   private _status: SessionStatus = 'lobby';
@@ -95,6 +98,7 @@ export class GameSession<TState> {
   constructor(options: SessionOptions<TState>) {
     this.sessionId = options.sessionId;
     this.game = options.game;
+    this.progress = options.game.viewerProgress ? options.viewerProgress : undefined;
     this.baseSeed = options.seed >>> 0;
     this.clock = options.clock;
     this.decorate = options.decorateEffect ?? ((e) => e);
@@ -249,6 +253,7 @@ export class GameSession<TState> {
       now: this.now(),
       sessionSeed: this.roundSeed,
       action: parsed.data,
+      viewerProgress: this.progress?.(parsed.data.actorId),
     });
     if (outcome.status === 'rejected') {
       return {

@@ -9,6 +9,7 @@ import { gatewayExample } from '../examples/gateway.ts';
 import { createReplica } from '../examples/replica.ts';
 import { rngExample } from '../examples/rng.ts';
 import { sessionExample } from '../examples/session.ts';
+import { progressExample } from '../examples/viewer-progress.ts';
 
 /** Every claim the examples make in their comments (and so in the docs) is checked here. */
 describe('docs/sdk examples do what they say', () => {
@@ -35,6 +36,31 @@ describe('docs/sdk examples do what they say', () => {
       message: 'wait for the next round',
     });
     expect(refused.state).toBe(waiting);
+  });
+
+  it('returns only the right viewer’s stamps and keeps saves private', () => {
+    const { first, saved, second } = progressExample;
+    expect(first.state).toEqual({ '#ana': 1 });
+    expect(saved.get('ana')).toEqual({ v: 1, count: 1 });
+    expect(second.state).toEqual({ '#ana': 3, '#jo': 1 });
+    expect(second.snapshot().state).toEqual({ players: 2 });
+  });
+
+  it('ignores malformed saves and progress supplied in action parameters', () => {
+    const saves = new Map([
+      ['ana', { v: 1, count: -10 }],
+      ['jo', { v: 2, count: 75 }],
+    ]);
+    const session = progressExample.play('today', saves, ['ana', 'jo']);
+    session.submit({
+      schemaVersion: 1,
+      actionId: 'extra',
+      sessionId: 'today',
+      actorId: '__proto__',
+      type: 'stamp-book.collect',
+      params: { viewerProgress: { v: 1, count: 999 } },
+    });
+    expect(session.state).toEqual({ '#ana': 1, '#jo': 1, '#__proto__': 1 });
   });
 
   it('GameSession: versions, messages, a frozen clock while paused, restore as paused', () => {

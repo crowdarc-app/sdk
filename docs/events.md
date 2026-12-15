@@ -35,6 +35,10 @@ for website players. Both use the same event contract.
 **A `LiveEvent` has no authority.** It can only be mapped to a `GameAction`; only the session
 produces state. Clients cannot send actions over the socket at all.
 
+[Viewer progress](sdk/api-reference.md#viewer-progress) is a private input from the host.
+It adds no fields to `LiveEvent`, `GameAction`, `ActionResult` or socket messages. Treat event
+payloads and action parameters as untrusted, even if they contain a field named `viewerProgress`.
+
 ## 2. Conventions
 
 - Every contract carries `schemaVersion: 1` (a literal; bumped only with a documented migration).

@@ -30,6 +30,9 @@ For a creator who plays with keyboard and mouse, start with the
 [first-person controls guide](docs/sdk/3d.md#first-person-controls). It covers prediction,
 input batching and reconnects while the audience continues to participate through chat.
 
+To let a viewer keep progress across matches, see the [returning viewers example](docs/sdk/testing.md#returning-viewers).
+The game defines what to save. Your host supplies storage and verifies each viewer's identity.
+
 For a catalog game, follow the [completion checklist](docs/sdk/game-completion.md).
 It covers gameplay, English and Romanian settings, the playable demo, poster, narrated
 presentation and review on the website and in Studio.

@@ -4,6 +4,18 @@ import { type CounterState, counterManifest, counterModule } from './test-game.t
 import type { GameModule } from './types.ts';
 
 describe('defineGame', () => {
+  it('requires an explicit public projection and a stable scope for viewer saves', () => {
+    const viewerProgress = { world: 'summer-1', entries: () => [] };
+    const game = { ...counterModule, viewerProgress };
+    expect(() => defineGame(game)).toThrow(/publicState/);
+    const safe = { ...game, publicState: () => ({}) };
+    expect(() => defineGame(safe)).not.toThrow();
+    for (const world of ['', 'Name', 'a/b', 'a'.repeat(49)])
+      expect(() => defineGame({ ...safe, viewerProgress: { ...viewerProgress, world } })).toThrow(
+        /world/,
+      );
+  });
+
   it('returns a frozen module for a valid game', () => {
     const game = defineGame(counterModule);
     expect(Object.isFrozen(game)).toBe(true);

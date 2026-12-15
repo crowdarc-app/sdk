@@ -12,6 +12,8 @@ import type { Rng } from './rng.ts';
 export interface GameContext<TState> {
   readonly sessionId: string;
   readonly state: Readonly<TState>;
+  /** Private input for this action's actor, if supported. Validate before first admission. */
+  readonly viewerProgress?: unknown;
   /** Controlled engine time in epoch ms. Never read the real clock inside a game. */
   readonly now: number;
   /** Seed for this single step (derived from the session seed and the action id). */
@@ -71,6 +73,13 @@ export interface ReduceResult<TState> {
  */
 export interface GameModule<TState> {
   readonly manifest: GameManifest;
+  /** Opt in to host-managed viewer saves. Requires a separate publicState projection. */
+  readonly viewerProgress?: {
+    /** Stable world slug within this creator and game. */
+    readonly world: string;
+    /** One small, versioned JSON value per participant, excluding personal data. */
+    entries(state: Readonly<TState>): Iterable<readonly [actorId: string, data: unknown]>;
+  };
   /** `previous` is the last round's state when a new round starts, so a game can carry things over. */
   createInitialState(seed: number, previous?: Readonly<TState>): TState;
   /** Required by viewer-race. Include only real entrants or accepted, queued race gifts. */

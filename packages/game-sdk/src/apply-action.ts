@@ -16,6 +16,8 @@ export interface ApplyActionInput<TState> {
   sessionSeed: number;
   /** Untrusted until parsed here. */
   action: unknown;
+  /** Host-supplied data for this action's actor. Never take this from the action itself. */
+  viewerProgress?: unknown;
 }
 
 export type ApplyActionOutcome<TState> =
@@ -60,7 +62,7 @@ export function applyAction<TState>(
     return { status: 'rejected', state: input.state, reason: 'wrong_session' };
   }
 
-  const ctx = createContext(
+  const step = createContext(
     input.sessionId,
     input.state,
     input.now,
@@ -68,6 +70,10 @@ export function applyAction<TState>(
     action.actionId,
   );
 
+  const ctx =
+    game.viewerProgress && input.viewerProgress !== undefined
+      ? { ...step, viewerProgress: input.viewerProgress }
+      : step;
   const verdict = game.validateAction(ctx, action);
   if (!verdict.ok) {
     return {

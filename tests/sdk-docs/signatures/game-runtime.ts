@@ -20,6 +20,8 @@ interface SessionOptions<TState> {
   clock: () => number;
   /** How many accepted action ids to remember for duplicate detection (default 50,000). */
   dedupeCapacity?: number;
+  /** Synchronous lookup of private progress for an opted-in game and authenticated actor. */
+  viewerProgress?: (actorId: string) => unknown;
   /** Add presentation data (actor profiles) to effects before they are broadcast. */
   decorateEffect?: (effect: GameEffect) => GameEffect;
 }
