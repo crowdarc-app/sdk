@@ -53,8 +53,9 @@ advice; TikTok's own pages decide).
 - **Must offer one way to play.** Chat, the website and the app map to the same actions under the
   same rules. No input gets a rule of its own, apart from the bounded gift bonus below.
 - **Must not reward spam.** Give each player a cooldown per kind of move (the starter: one pull per
-  1.5 s). The gateway's rate limit (5 back to back, then 1.5 per second) protects the server; it is
-  not a game rule.
+  1.5 s). The gateway defaults to five packets back to back, then 1.5 per second. A host
+  can set a separate limit for likes. Enforce your own gameplay limits even when one packet
+  carries several taps.
 - **Should balance teams.** A viewer who does not pick a team joins the smaller one; a smaller team
   gets a capped bonus (the starter: up to 2x; CyberWorld: an underdog bonus that grows with the gap).
   A big team must not win by size alone.

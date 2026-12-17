@@ -40,6 +40,8 @@ export interface GatewayOptions {
   clock: () => number;
   /** Per-actor limit for chat and clicks. Gifts are never rate-limited: they are bounded by game budgets. */
   rateLimit?: RateLimit;
+  /** Separate per-actor limit for like packets. Omit to share rateLimit with other events. */
+  likeRateLimit?: RateLimit;
   /** How many recent event ids to remember for de-duplication (default 100,000). */
   dedupeCapacity?: number;
   /** How many player profiles to remember (default 50,000). */
@@ -196,10 +198,11 @@ export class EventGateway {
       return { status: 'rejected', reason: 'blocked', eventId: event.eventId };
     }
 
+    const likes = event.type === 'like' ? this.options.likeRateLimit : undefined;
     if (
       event.actorId &&
       event.type !== 'gift' &&
-      !this.take(`${event.provider}:${event.actorId}`)
+      !this.take(`${likes ? 'like:' : ''}${event.provider}:${event.actorId}`, likes ?? this.limit)
     ) {
       this.counters.rejected.rate_limited += 1;
       return { status: 'rejected', reason: 'rate_limited', eventId: event.eventId };
@@ -220,11 +223,11 @@ export class EventGateway {
   }
 
   /** Token bucket per actor, on the injected clock. */
-  private take(key: string): boolean {
+  private take(key: string, limit: RateLimit): boolean {
     const now = this.options.clock();
-    const b = this.buckets.get(key) ?? { tokens: this.limit.capacity, at: now };
-    const refill = (Math.max(0, now - b.at) / 1000) * this.limit.refillPerSec;
-    b.tokens = Math.min(this.limit.capacity, b.tokens + refill);
+    const b = this.buckets.get(key) ?? { tokens: limit.capacity, at: now };
+    const refill = (Math.max(0, now - b.at) / 1000) * limit.refillPerSec;
+    b.tokens = Math.min(limit.capacity, b.tokens + refill);
     b.at = now;
     // A large joining wave can keep every bucket active. Scan at most once
     // per second, never once per viewer. Refill is still exact on every read.
@@ -243,7 +246,13 @@ export class EventGateway {
 
   /** Forget actors whose bucket would be full again anyway. */
   private pruneBuckets(now: number) {
-    const full = (this.limit.capacity / this.limit.refillPerSec) * 1000;
+    const likes = this.options.likeRateLimit;
+    const full =
+      1000 *
+      Math.max(
+        this.limit.capacity / this.limit.refillPerSec,
+        likes ? likes.capacity / likes.refillPerSec : 0,
+      );
     for (const [key, b] of this.buckets) if (now - b.at > full) this.buckets.delete(key);
   }
 

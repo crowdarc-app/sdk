@@ -509,6 +509,20 @@ The CLI plays one match and prints it:
 pnpm --filter @games/starter sim -- --seed 7 --viewers 120 --rate 15 --dups 0.05 --reorder 2
 ```
 
+## Rapid likes and chat
+
+To exercise independent limits in a test host, pass `likeRateLimit` alongside `rateLimit` to
+`new EventGateway`. For example, give likes a capacity of 2 and a refill rate of 2 per second,
+and set both chat values to 1. Keep the clock fixed and use one provider and actor.
+
+1. Send three like packets with distinct event IDs. Only the third should be rate-limited.
+2. Submit a valid chat command immediately. It should reach the game's mapper.
+3. Advance the clock by 500 ms. A new like packet should reach the mapper again.
+4. Replay the first packet and check that the gateway reports a duplicate.
+
+Use fresh IDs for each input except the replay. Run the same case without `likeRateLimit`
+to verify the default shared budget. Game cooldowns can still refuse a mapped action.
+
 ## Test events by hand
 
 `Audience` produces comments, likes and gifts. For website players (`web.action`), follows and

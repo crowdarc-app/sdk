@@ -36,6 +36,8 @@ interface GatewayOptions {
   clock: () => number;
   /** Per-actor limit for chat and clicks. Gifts are never rate-limited. */
   rateLimit?: RateLimit;
+  /** Separate per-actor limit for like packets. Omit to share rateLimit with other events. */
+  likeRateLimit?: RateLimit;
   /** Recent event ids remembered for de-duplication (default 100,000). */
   dedupeCapacity?: number;
   /** Player profiles remembered (default 50,000). */

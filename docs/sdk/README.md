@@ -36,6 +36,9 @@ real examples, are in [docs/events.md](../events.md).
 For a game that carries progress across sessions, read the [viewer progress contract](api-reference.md#viewer-progress)
 and try the [two-session example](testing.md#returning-viewers).
 
+For tap-driven games, [test a burst of likes followed by a chat command](testing.md#rapid-likes-and-chat).
+You can configure the [event gateway](api-reference.md#eventgateway) with a separate packet budget for likes.
+
 ## Where things are
 
 | Package                     | You use it for                                                                                    |

@@ -1617,7 +1617,12 @@ The one door between providers and the session. In order: schema check (`invalid
 de-duplication on `provider:externalEventId` (or `eventId`) (`duplicate`), the actor's profile is
 remembered (name through the word filter), blocked actors refused (`blocked`), a per-actor token
 bucket for everything but gifts (`rate_limited`), then `game.mapEvent` and `session.submit` for
-each action. Provider-neutral: it never looks inside a TikTok message.
+each action. The gateway works with normalized events from any provider.
+
+By default, likes share `rateLimit` with chat and other non-gift inputs. To give each viewer
+a separate allowance for likes, set `likeRateLimit` to a `RateLimit` with `capacity` and
+`refillPerSec`. One like packet uses one token, even when it represents many taps.
+See [how to test both budgets](testing.md#rapid-likes-and-chat).
 
 <!-- snippet: tests/sdk-docs/signatures/event-gateway.ts#gateway -->
 ```ts
@@ -1665,6 +1670,8 @@ interface GatewayOptions {
   clock: () => number;
   /** Per-actor limit for chat and clicks. Gifts are never rate-limited. */
   rateLimit?: RateLimit;
+  /** Separate per-actor limit for like packets. Omit to share rateLimit with other events. */
+  likeRateLimit?: RateLimit;
   /** Recent event ids remembered for de-duplication (default 100,000). */
   dedupeCapacity?: number;
   /** Player profiles remembered (default 50,000). */

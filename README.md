@@ -12,6 +12,8 @@ SDK, a complete starter game and a standalone Three.js demo.
 > npm yet. You can write a game, unit-test it, play full headless matches in the simulator and
 > describe how it looks. Submitting a game to run on CrowdArc is not open yet.
 
+If your game uses taps and chat together, see how to [test rapid likes alongside chat](docs/sdk/testing.md#rapid-likes-and-chat).
+
 ## Start
 
 You need Node 22 or later and [pnpm](https://pnpm.io).
