@@ -24,6 +24,7 @@ function setup(
   rateLimit = { capacity: 3, refillPerSec: 1 },
   extra: {
     names?: NameFilter;
+    likeRateLimit?: { capacity: number; refillPerSec: number };
     isBlocked?: (actorId: string) => boolean;
     onIngest?: (raw: unknown, outcome: IngestOutcome, startedAt: number) => void;
   } = {},
@@ -74,6 +75,25 @@ describe('EventGateway', () => {
     expect(gw.ingest(event({ payload: { text: 'gg' } })).status).toBe('ignored');
     expect(gw.ingest(event({ type: 'like', payload: { count: 10 } })).status).toBe('ignored');
     expect(submitted).toHaveLength(0);
+  });
+
+  it('can isolate like packets per viewer without spending chat tokens or charging duplicates', () => {
+    const limit = { capacity: 1, refillPerSec: 1 };
+    const { gw, advance } = setup(limit, { likeRateLimit: { capacity: 2, refillPerSec: 2 } });
+    const like = () => event({ type: 'like', payload: { count: 99 } });
+    const first = like();
+    expect(gw.ingest(first).status).toBe('ignored');
+    expect(gw.ingest(first)).toMatchObject({ reason: 'duplicate' });
+    expect(gw.ingest(like()).status).toBe('ignored');
+    expect(gw.ingest(like())).toMatchObject({ reason: 'rate_limited' });
+    expect(gw.ingest({ ...like(), actorId: 'sim:2' }).status).toBe('ignored');
+    expect(gw.ingest(event()).status).toBe('processed');
+    advance(500);
+    expect(gw.ingest(like()).status).toBe('ignored');
+    expect(gw.ingest(event())).toMatchObject({ reason: 'rate_limited' });
+    const shared = setup(limit).gw;
+    expect(shared.ingest(like()).status).toBe('ignored');
+    expect(shared.ingest(event())).toMatchObject({ reason: 'rate_limited' });
   });
 
   it('rejects malformed input without throwing', () => {

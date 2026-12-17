@@ -368,7 +368,10 @@ of:
 | `rejected`  | Refused before the game saw it.                         | `reason`: `invalid_schema`, `duplicate` or `rate_limited`; `eventId` if known    |
 
 `rate_limited` is a per-actor token bucket (a burst of **5** events, then **1.5 per second**) keyed
-by provider and actor. **Gifts are never rate-limited**: they are bounded by game budgets instead.
+by provider and actor by default. When a host sets `GatewayOptions.likeRateLimit`, each viewer
+has a second bucket for like packets on that provider. A packet carrying ten taps consumes one
+token. Ten separate packets consume ten tokens if available. The game's own scoring rules still
+apply to the tap count. Gifts bypass both buckets and remain subject to game budgets.
 
 ## 4. GameAction
 
