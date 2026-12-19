@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # Clear BLACKSMITH_CI to return to GitHub. Fork PRs stay on GitHub.
+    runs-on: >-
+      ${{ vars.BLACKSMITH_CI == 'true' &&
+          (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) &&
+          'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
