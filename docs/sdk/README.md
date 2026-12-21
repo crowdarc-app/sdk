@@ -33,6 +33,9 @@ for translations, motion, demos, media and review in both catalogs.
 The starter game is [`games/starter`](../../games/starter): copy it to begin. Message shapes, with
 real examples, are in [docs/events.md](../events.md).
 
+A host can deliver a [confirmed gift](../events.md#gift) after a round change. Validate it against
+the current round and apply the usual caps. Keep pending deliveries out of the game's state.
+
 For a game that carries progress across sessions, read the [viewer progress contract](api-reference.md#viewer-progress)
 and try the [two-session example](testing.md#returning-viewers).
 

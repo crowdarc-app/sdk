@@ -503,6 +503,9 @@ when absent. Payloads by type: `comment` `{ text }`, `like` `{ count }`, `follow
 `web.action` whatever the website sends for your game (the server's action endpoint only accepts
 CyberWorld's buttons today, [P5](proposals.md#p5-website-actions-are-cyberworld-shaped)).
 
+For [gifts delivered after a recap](../events.md#gift), `streakEnd` still marks the final event.
+Use the current game state to decide whether the action is allowed.
+
 ### `GameAction`, `RejectReason`, `ActionResult`
 
 <!-- snippet: tests/sdk-docs/signatures/event-contracts.ts#game-action -->

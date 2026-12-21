@@ -96,6 +96,8 @@ must make sure that is all it does.
   matches, no buying items with gifts, nothing exchangeable outside the match. TikTok's virtual
   items may not be used to activate goods or services from a third party.
 - **Must act once per gift streak**: only on the final event (`streakEnd: true`).
+  A host may [delay the first delivery](../events.md#gift) until the next round. Never replay a
+  gift that already affected a previous round or bank unused strength for later.
 
 ## 4. No gambling, no loot boxes
 
