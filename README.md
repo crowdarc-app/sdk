@@ -13,6 +13,7 @@ SDK, a complete starter game and a standalone Three.js demo.
 > describe how it looks. Submitting a game to run on CrowdArc is not open yet.
 
 If your game uses taps and chat together, see how to [test rapid likes alongside chat](docs/sdk/testing.md#rapid-likes-and-chat).
+For round-based games, see [how to handle a gift that arrives during the recap](docs/events.md#gift).
 
 ## Start
 

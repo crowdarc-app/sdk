@@ -174,6 +174,16 @@ never counted twice. `coinValue` only picks a **tier** from the game's table (Pr
 Orbital Strike at 10,000+; damage is fixed per tier, not proportional to spend, and capped by
 per-player and per-team budgets). See the [gift rules for game authors](sdk/rules.md#3-gifts-may-strengthen-a-move-never-decide-the-match).
 
+**Between rounds.** A host can hold a confirmed gift during the results screen and deliver it
+when the next round opens. For example, if a streak ends while the winner of round one is on
+screen, round two can receive one final gift event. Leave round one's result unchanged. Check
+the new round's rules and caps before applying a move.
+
+The standalone event gateway processes events when called. To test deferred delivery, finish
+a round, advance to the next one, then submit the final event through the gateway twice with
+the same provider and external event ID. Check that the second submission is rejected as a
+duplicate and that the move affected the score at most once.
+
 <!-- example: live-event.gift -->
 ```json
 {
