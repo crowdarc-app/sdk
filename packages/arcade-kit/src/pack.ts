@@ -43,6 +43,9 @@ export const PACK_LIMITS = {
   jsonBytes: 64 * 1024,
   images: 160,
   backgrounds: 16,
+  /** Standalone 3D material maps, still subject to aggregate image and runtime budgets. */
+  maps: 16,
+  mapSide: 2048,
   sounds: 24,
   /** 3D models (`.glb`, ADR-041): how many a pack names. */
   models: 32,
@@ -152,6 +155,16 @@ export const PackModelSchema = z.strictObject({
   note: z.string().max(200).optional(),
 });
 
+/** WebP material inputs. Color maps need an sRGB decode, data maps must remain linear. */
+export const PackMapSchema = z.strictObject({
+  file: fileName('webp'),
+  w: z.int().positive().max(PACK_LIMITS.mapSide),
+  h: z.int().positive().max(PACK_LIMITS.mapSide),
+  usage: z.enum(['color', 'data']),
+  rights: z.enum(ASSET_RIGHTS),
+});
+export type PackMap = z.infer<typeof PackMapSchema> & { key: string };
+
 export const PackSchema = z.strictObject({
   id: Key,
   /** The pack's own revision: bump it when its art changes. */
@@ -163,6 +176,7 @@ export const PackSchema = z.strictObject({
   credits: z.string().max(400).optional(),
   images: z.record(Key, PackImageSchema).optional(),
   backgrounds: z.record(Key, PackBackgroundSchema).optional(),
+  maps: z.record(Key, PackMapSchema).optional(),
   sounds: z.record(Key, PackSoundSchema).optional(),
   /** Optional: 3D models for `arcade3d` games (ADR-041). */
   models: z.record(Key, PackModelSchema).optional(),
@@ -222,6 +236,7 @@ export interface Pack {
   note: string;
   images: Readonly<Record<string, PackImage>>;
   backgrounds: Readonly<Record<string, PackBackground>>;
+  maps?: Readonly<Record<string, PackMap>>;
   sounds: Readonly<Record<string, PackSound>>;
   models: Readonly<Record<string, PackModel>>;
 }
@@ -323,6 +338,25 @@ export function parsePack(input: unknown, expectId?: string): PackResult {
     };
   }
 
+  const maps: Record<string, PackMap> = {};
+  const textures = Object.entries(json.maps ?? {});
+  if (textures.length > PACK_LIMITS.maps)
+    problems.push({ at: 'maps', message: `at most ${PACK_LIMITS.maps} maps` });
+  const imageFiles = new Set(
+    [...Object.values(images), ...Object.values(backgrounds)].map((i) => i.file),
+  );
+  for (const [key, info] of textures) {
+    // All three share the art lookup and texture budget. Prevent accidental
+    // use of the wrong transfer curve or double use of a budget reservation.
+    if (Object.hasOwn(images, key) || Object.hasOwn(backgrounds, key) || imageFiles.has(info.file))
+      problems.push({
+        at: `maps.${key}`,
+        message: 'map key and file must be unique among textures',
+      });
+    imageFiles.add(info.file);
+    maps[key] = { key, ...info };
+  }
+
   const sounds: Record<string, PackSound> = {};
   const soundEntries = Object.entries(json.sounds ?? {});
   if (soundEntries.length > PACK_LIMITS.sounds)
@@ -361,6 +395,7 @@ export function parsePack(input: unknown, expectId?: string): PackResult {
       note: json.note ?? '',
       images,
       backgrounds,
+      ...(textures.length && { maps }),
       sounds,
       models,
     },
@@ -393,6 +428,8 @@ export function packFileProblems(
   for (const bg of Object.values(pack.backgrounds))
     pictures.set(bg.file, { w: bg.w, h: bg.h, at: `backgrounds.${bg.key}` });
 
+  for (const map of Object.values(pack.maps ?? {}))
+    pictures.set(map.file, { w: map.w, h: map.h, at: `maps.${map.key}` });
   let imageBytes = 0;
   for (const [file, want] of pictures) {
     const info = files.get(file);

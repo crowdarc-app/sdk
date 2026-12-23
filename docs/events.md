@@ -12,6 +12,11 @@ own actions, effects and public state.
 [7 Realtime protocol](#7-realtime-protocol) · [8 CyberWorld state](#8-cyberworld-public-state) ·
 [9 Limits](#9-limits-at-a-glance) · [10 Keeping it honest](#10-keeping-this-page-honest)
 
+A [local camera frame](sdk/3d.md#local-camera-frames) belongs to one renderer.
+Keep its pixels, landmarks and depth data out of events and public state.
+The binding adds no message type or protocol version. Validate any separately
+defined gameplay actions through the same rules as other inputs.
+
 ## 1. How a message travels
 
 ```text

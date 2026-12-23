@@ -6,7 +6,12 @@ import { CardQueue } from './cards.ts';
 import { budgetsFor, FpsGovernor, resolutionFor, TextureBudget } from './governor.ts';
 import { allowedParticles, allowedZoom, CALM_MOTION, FULL_MOTION, motionFor } from './motion.ts';
 import { Pool } from './pool.ts';
-import { predictedHost, provideHostPrediction } from './three/module.ts';
+import {
+  localHostFrame,
+  predictedHost,
+  provideHostPrediction,
+  provideLocalHost,
+} from './three/module.ts';
 import { GIFT_REACTIONS, giftLevel, levelOfTier } from './tiers.ts';
 
 const actor = (
@@ -479,4 +484,47 @@ it('isolates host prediction by game and preview window and handles overlapping 
   expect(predictedHost('test', state, frame).yaw).toBe(2);
   next();
   expect(predictedHost('test', state, frame)).toBe(state);
+});
+
+describe('local camera exposures', () => {
+  it('scopes frames to one matching surface and expires them on the owning clock', () => {
+    let now = 100;
+    const root = { parentElement: null } as unknown as HTMLElement;
+    const child = { parentElement: root } as unknown as HTMLElement;
+    const canvas = {
+      parentElement: child,
+      ownerDocument: { defaultView: { performance: { now: () => now } } },
+    } as unknown as HTMLCanvasElement;
+    const frame = {
+      canvas: { width: 1080, height: 1920 } as HTMLCanvasElement,
+      at: 100,
+      points: [],
+      trackingMs: 16,
+      light: { warmth: 0, exposure: 1, side: 0 },
+    };
+    const read = vi.fn(() => frame);
+    const off = provideLocalHost(root, 'rally', read);
+    expect(localHostFrame(canvas, 'dance')).toBeNull();
+    expect(read).not.toHaveBeenCalled();
+    expect(localHostFrame(canvas, 'rally')).toBe(frame);
+    expect(
+      localHostFrame({ ...canvas, parentElement: null } as HTMLCanvasElement, 'rally'),
+    ).toBeNull();
+    const removeInner = provideLocalHost(child, 'dance', () => null);
+    expect(localHostFrame(canvas, 'rally')).toBeNull();
+    removeInner();
+    const offNew = provideLocalHost(root, 'rally', read);
+    off();
+    for (const time of [99, 350, NaN]) {
+      now = time;
+      expect(localHostFrame(canvas, 'rally')).toBeNull();
+    }
+    now = 349;
+    expect(localHostFrame(canvas, 'rally')).toBe(frame);
+    frame.canvas.width = 0;
+    expect(localHostFrame(canvas, 'rally')).toBeNull();
+    frame.canvas.width = 1080;
+    offNew();
+    expect(localHostFrame(canvas, 'rally')).toBeNull();
+  });
 });

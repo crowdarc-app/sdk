@@ -24,6 +24,11 @@ function start() {
   stage.scene.background = new Color(0x101834);
   stage.rig.home({ target: { x: 0, y: 0, z: 0 }, yaw: 16, pitch: 48, distance: 18 }, true);
   stage.lights({ sky: 0xc2eaff, ground: 0x7355dc });
+  // #region orbit-focus
+  if (new URLSearchParams(location.search).has('focus')) {
+    stage.look({ focus: { distance: 18, band: 0.6, blur: 5 } });
+  }
+  // #endregion orbit-focus
   const gem = new IcosahedronGeometry(0.23);
   const runners = Array.from({ length: 12 }, (_, index) => {
     const radius = 1.3 + (index % 3) * 0.76;

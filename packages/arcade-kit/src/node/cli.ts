@@ -21,6 +21,7 @@ for (const r of results) {
     console.log(
       `ok   ${r.id}: ${Object.keys(p?.images ?? {}).length} images, ` +
         `${Object.keys(p?.backgrounds ?? {}).length} backgrounds, ` +
+        `${Object.keys(p?.maps ?? {}).length} maps, ` +
         `${Object.keys(p?.sounds ?? {}).length} sounds, ` +
         `${Object.keys(p?.models ?? {}).length} models`,
     );

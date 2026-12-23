@@ -1895,6 +1895,27 @@ const big = audience.gift(start + 3_000, 15_000); // one 15,000-coin gift: a sin
 const noisy = withReordering(withDuplicates(firstSecond, 0.05, 1), 3, 2);
 ```
 
+## Camera and materials
+
+Import the binding functions and `LocalHostFrame` from `@platform/arcade-kit/three`.
+See [local camera frames](3d.md#local-camera-frames) for a typed example.
+
+| API                                       | Contract                                                                                                                                                         |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `provideLocalHost(surface, gameId, read)` | Associates a read callback with one HTML element. Returns a removal function that leaves any later replacement intact.                                           |
+| `localHostFrame(canvas, gameId)`          | Borrows the nearest matching frame. A nearer binding for another game blocks access. Missing, empty, future or at least 250 ms old frames return `null`.         |
+| `LocalHostFrame`                          | Required fields are the premasked `canvas`, capture time `at`, `trackingMs`, `light` and `points`. Head, bounds, tracking status, camera and depth are optional. |
+| `PackMapSchema`                           | The root kit export validates `file`, `w`, `h`, `usage` and `rights`. The loader treats color maps as sRGB and data maps as numeric input.                       |
+| `Look3D.focus`                            | Optional focal distance, half-width of the sharp band in world units and a blur radius limited to 0–12 pixels at 1080 pixels wide. Use `null` to disable.        |
+| `Arcade3DModule.ownParts.lobby`           | Optional replacement for the shared lobby title and instructions on non-player surfaces once state is available. The host must support this option.              |
+| `Arcade3DModule.ownParts.commands`        | Optional flag for modules drawing their own chat words. Other host controls retain their existing defaults.                                                      |
+
+Use normalized coordinates with the origin at the lower left. Positive z points
+toward the camera in units of frame height. Head angles use radians. If present,
+the depth buffer runs top to bottom in RGBA order. R encodes 128 + 635 × z,
+G is coverage, B is the hand channel and A is the occluder channel. Tracking
+time excludes presentation and display latency.
+
 ## Optional competition formats
 
 Games that implement both individual and team competition can add a shared choice to their settings spec. The creator form and practice preview render it alongside the other game settings. Games with fixed rules can omit it.
