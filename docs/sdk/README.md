@@ -9,6 +9,9 @@ the Mobile LIVE app, all in one match that runs on CrowdArc's servers.
 > headless matches in the simulator, draw a [scene](scenes.md) or build a [3D stage](3d.md). Public
 > submissions are closed. See [proposals.md](proposals.md) for planned capabilities.
 
+For animation, see [frame timing](3d.md#frame-timing). The orbit example moves each runner
+by elapsed time so a different refresh rate keeps the same race speed.
+
 For a creator who plays with keyboard and mouse, start with the
 [first-person controls guide](3d.md#first-person-controls). It covers prediction,
 input batching and reconnects while the audience continues to participate through chat.

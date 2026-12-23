@@ -29,6 +29,9 @@ pnpm --filter @games/starter sim     # a full simulated match of the starter gam
 Then read [docs/sdk/README.md](docs/sdk/README.md): the overview, a step-by-step first game, the API
 reference, scenes, testing and the rules every game follows.
 
+The 3D demo shows how to [time motion across different displays](docs/sdk/3d.md#frame-timing).
+Compare `?profile=performance` and `?profile=ultra` on the demo URL to see how the 30 and 60 fps limits affect motion.
+
 For a camera-controlled scene, see [local camera frames](docs/sdk/3d.md#local-camera-frames).
 The renderer can borrow a masked frame from the host page. The host chooses how to request
 permission and track motion. The example runs without camera access.

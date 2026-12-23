@@ -48,8 +48,9 @@ function start() {
     return { runner, radius };
   });
   let elapsed = 0;
-  stage.onFrame((dt) => {
-    elapsed += dt / 1000;
+  stage.onFrame((dtMs) => {
+    // #region orbit-motion
+    elapsed += dtMs / 1000;
     for (const [i, { runner, radius }] of runners.entries()) {
       const theta = (i * Math.PI) / 6 + elapsed * (1 + i / 36);
       runner.position.set(
@@ -59,9 +60,11 @@ function start() {
       );
       runner.rotation.set(theta, theta * 2, 0);
     }
+    // #endregion orbit-motion
     const stats = stage.stats();
     if (stats.frames % 10 === 0) {
       output.value = `${stats.renderProfile} · ${Math.round(stats.fps)} FPS · ${stats.triangles} triangles`;
+      output.title = `Target ${stats.target} fps · Ceiling ${stats.maxFps} fps`;
       output.dataset.frames = String(stats.frames);
     }
   });

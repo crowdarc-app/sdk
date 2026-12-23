@@ -1895,6 +1895,19 @@ const big = audience.gift(start + 3_000, 15_000); // one 15,000-coin gift: a sin
 const noisy = withReordering(withDuplicates(firstSecond, 0.05, 1), 3, 2);
 ```
 
+## 3D frame timing
+
+Import `Stage3D` from `@platform/arcade-kit/three`. See [frame timing](3d.md#frame-timing)
+for a working animation.
+
+| API                     | Meaning                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Stage3DOptions.maxFps` | Optional limit on the sustained draw rate. The render profile still sets the upper bound.                                 |
+| `stage.onFrame(fn)`     | Runs before drawing with the visual step and accumulated animation time in milliseconds. Returns an unsubscribe function. |
+| `stage.stats().fps`     | Frames drawn in the past second.                                                                                          |
+| `stage.stats().target`  | Current adaptive target. A display slightly faster than a reduced target can draw at its refresh rate.                    |
+| `stage.stats().maxFps`  | Ceiling after applying the profile and optional limit.                                                                    |
+
 ## Camera and materials
 
 Import the binding functions and `LocalHostFrame` from `@platform/arcade-kit/three`.

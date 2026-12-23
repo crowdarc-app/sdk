@@ -1298,6 +1298,9 @@ extrapolates from the last `engineTime` while the status is `running` and holds 
 restarts and clock differences between the server and the browser. `engineTime` is optional in the
 schema only for older servers; this server always sends it.
 
+For local animation, the [3D stage](sdk/3d.md#frame-timing) supplies a separate visual
+clock. Use `engineNow()` for shared countdowns even if the display changes refresh rate.
+
 ### Actors in the snapshot
 
 The state names players by id only (a region's `conquerorId`). The snapshot carries `actors`: the
