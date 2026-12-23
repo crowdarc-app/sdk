@@ -37,6 +37,7 @@ import {
   type Rect,
   viewOffsetFor,
 } from '../view3d.ts';
+import { StageCadence } from './cadence.ts';
 import {
   DEFAULT_LOOK,
   Glow,
@@ -215,7 +216,7 @@ export class Stage3D {
   private readonly lostListeners = new Set<() => void>();
   private rect: Rect;
   private raf = 0;
-  private last = Number.NaN;
+  private readonly cadence = new StageCadence();
   private clock = 0;
   private drawn = 0;
   private recent: [number, number][] = [];
@@ -648,7 +649,7 @@ export class Stage3D {
   private wake() {
     if (typeof document !== 'undefined' && !document.hidden && !this.destroyed) {
       // Back from hidden: the pause is not a slow frame.
-      this.last = Number.NaN;
+      this.cadence.reset();
     }
   }
 
@@ -656,11 +657,8 @@ export class Stage3D {
     if (this.destroyed) return;
     this.raf = requestAnimationFrame(this.tick);
     if (this.lost || (typeof document !== 'undefined' && document.hidden)) return;
-    if (Number.isNaN(this.last)) this.last = t - 1000 / 60;
-    const interval = t - this.last;
-    // Draw at the governor's rate: skip a display frame that comes too early (a 2 ms slack).
-    if (interval < 1000 / this.fpsGov.target - 2) return;
-    this.last = t;
+    const interval = this.cadence.interval(t, this.fpsGov.target, this.fpsGov.max);
+    if (!interval) return;
     const dt = Math.min(100, interval);
     this.clock += dt;
     const started = performance.now();
