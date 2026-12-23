@@ -3,6 +3,7 @@ import {
   AgXToneMapping,
   BackSide,
   Color,
+  DepthTexture,
   Fog,
   HalfFloatType,
   Mesh,
@@ -16,6 +17,7 @@ import {
   type Texture,
   type ToneMapping,
   Vector2,
+  Vector3,
   type WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
@@ -23,6 +25,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
 /**
@@ -50,6 +53,15 @@ export interface Look3D {
    * brighter glow. Lower it only on a dark scene (a night arena, a dance floor).
    */
   bloomThreshold: number;
+  /** Optional depth-aware focus on opaque high-quality stages. Distances are world units. */
+  focus?: {
+    /** Positive distance from the lens to the focal plane. */
+    distance: number;
+    /** Distance to either side kept sharp, including depth-writing cutouts. */
+    band: number;
+    /** Maximum defocus radius at 1080 pixels wide. Clamped to 0–12 pixels. */
+    blur: number;
+  } | null;
 }
 
 export const DEFAULT_LOOK: Readonly<Look3D> = {
@@ -82,16 +94,83 @@ export function studioEnvironment(renderer: WebGLRenderer): { texture: Texture; 
   return { texture: target.texture, bytes: (img.width ?? 768) * (img.height ?? 1024) * 8 };
 }
 
-/** The glow pipeline: the scene into a multisampled half-float target, bloom, then the output. */
+/** Normalize optional focus without changing a caller's settings. */
+export function focusRange(focus: NonNullable<Look3D['focus']>) {
+  const positive = (v: number) => (Number.isFinite(v) ? Math.max(0, v) : 0);
+  const distance = Math.max(0.001, positive(focus.distance));
+  return { distance, band: positive(focus.band), blur: Math.min(12, positive(focus.blur)) };
+}
+
+function focusMaterial(camera: PerspectiveCamera, focus: NonNullable<Look3D['focus']>) {
+  const { distance, band, blur } = focusRange(focus);
+  return new ShaderMaterial({
+    uniforms: {
+      tDiffuse: { value: null },
+      depth: { value: null },
+      inverseProjection: { value: camera.projectionMatrixInverse },
+      focal: { value: new Vector3(distance, band, blur) },
+    },
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: `
+      varying vec2 v;
+      void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }
+    `,
+    fragmentShader: `
+      uniform sampler2D tDiffuse,depth;
+      uniform mat4 inverseProjection;
+      uniform vec3 focal;
+      varying vec2 v;
+      float viewDistance(vec2 uv) {
+        vec4 p=inverseProjection*vec4(uv*2.-1.,texture2D(depth,uv).r*2.-1.,1.);
+        return -p.z/max(p.w,.000001);
+      }
+      void main(){
+        float z=viewDistance(v);
+        float coc=clamp((abs(z-focal.x)-focal.y)/max(z,.001),0.,1.);
+        vec4 sampleColor=texture2D(tDiffuse,v);
+        if(coc*focal.z<.35) {gl_FragColor=sampleColor;return;}
+        vec2 pixel=1./vec2(textureSize(tDiffuse,0));
+        vec2 radius=coc*focal.z*pixel/(1080.*pixel.x);
+        vec2 dir=vec2(1.,0.);
+        float total=1.;
+        // A golden-angle disk in scene-linear space. Do not scatter
+        // foreground colours into the distant side of a silhouette.
+        for(int i=1;i<=12;++i){
+          dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+          vec2 uv=v+dir*radius*sqrt(float(i)/12.);
+          float w=smoothstep(.57,.98,viewDistance(uv)/z);
+          sampleColor+=texture2D(tDiffuse,uv)*w;
+          total+=w;
+        }
+        gl_FragColor=sampleColor/total;
+      }`,
+  });
+}
+
+/** The glow pipeline: the scene into a multisampled half-float target, optional focus, bloom, output. */
 export class Glow {
   readonly composer: EffectComposer;
   private readonly bloom: UnrealBloomPass;
+  // A disabled pass retains its targets if it ran earlier. A new focus-only
+  // pipeline, in contrast, has never allocated the pyramid.
+  private bloomPixels = 0;
+  get drewBloom() {
+    return this.bloomPixels > 0;
+  }
   private readonly render: RenderPass;
+  private readonly output = new OutputPass();
+  private readonly focus: ShaderPass | null;
 
   constructor(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, look: Look3D) {
     const size = renderer.getDrawingBufferSize(new Vector2());
     const target = new WebGLRenderTarget(size.x, size.y, { type: HalfFloatType, samples: 4 });
     this.composer = new EffectComposer(renderer, target);
+    // RenderPass always draws into the same multisampled buffer. The only
+    // other full-size pass is a screen-space filter, with no depth test.
+    this.composer.writeBuffer.samples = 0;
+    this.composer.writeBuffer.depthBuffer = false;
+    if (look.focus) this.composer.readBuffer.depthTexture = new DepthTexture(size.x, size.y);
     this.render = new RenderPass(scene, camera);
     this.bloom = new UnrealBloomPass(
       new Vector2(size.x, size.y),
@@ -100,27 +179,48 @@ export class Glow {
       look.bloomThreshold,
     );
     this.composer.addPass(this.render);
+    this.focus = look.focus ? new ShaderPass(focusMaterial(camera, look.focus)) : null;
+    if (this.focus) this.composer.addPass(this.focus);
     this.composer.addPass(this.bloom);
-    this.composer.addPass(new OutputPass());
+    this.composer.addPass(this.output);
+    this.set(look);
     this.resize(renderer);
   }
 
   set(look: Look3D): void {
+    this.bloom.enabled = look.bloom > 0;
     this.bloom.strength = look.bloom;
     this.bloom.threshold = look.bloomThreshold;
+    if (this.focus && look.focus) {
+      const { distance, band, blur } = focusRange(look.focus);
+      this.focus.material.uniforms.focal?.value.set(distance, band, blur);
+    }
   }
 
   resize(renderer: WebGLRenderer): void {
     const css = renderer.getSize(new Vector2());
     this.composer.setPixelRatio(renderer.getPixelRatio());
     this.composer.setSize(css.x, css.y);
+    const target = this.composer.renderTarget2;
+    if (this.bloomPixels !== target.width * target.height) this.bloomPixels = 0;
   }
 
   draw(dtMs: number): void {
+    // A final OutputPass can swap even when rendering straight to screen.
+    // Restore the scene buffer before pairing its depth with the focus pass.
+    if (this.composer.readBuffer !== this.composer.renderTarget2) this.composer.swapBuffers();
+    const depth = this.focus?.material.uniforms.depth;
+    if (depth) depth.value = this.composer.readBuffer.depthTexture;
     this.composer.render(dtMs / 1000);
+    if (this.bloom.enabled) {
+      const target = this.composer.renderTarget2;
+      this.bloomPixels = target.width * target.height;
+    }
   }
 
   dispose(): void {
+    this.focus?.dispose();
+    this.output.dispose();
     this.bloom.dispose();
     this.composer.dispose();
   }

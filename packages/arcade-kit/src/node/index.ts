@@ -88,7 +88,10 @@ export function checkPackDir(dir: string, id: string): PackDirResult {
       });
   }
   // A licensed model names its source, author and licence in the pack's README (ADR-041).
-  const licensed = Object.values(parsed.pack.models).filter((m) => m.rights === 'licensed');
+  const licensed = [
+    ...Object.values(parsed.pack.models).map((m) => ({ ...m, group: 'models' })),
+    ...Object.values(parsed.pack.maps ?? {}).map((m) => ({ ...m, group: 'maps' })),
+  ].filter((m) => m.rights === 'licensed');
   if (licensed.length > 0) {
     let readme = '';
     try {
@@ -99,12 +102,13 @@ export function checkPackDir(dir: string, id: string): PackDirResult {
     for (const m of licensed)
       if (!readme.includes(m.file))
         extra.push({
-          at: `models.${m.key}`,
+          at: `${m.group}.${m.key}`,
           message: `is licensed: README.md must name ${m.file} with its source, author and licence`,
         });
   }
   const used = new Set([
     ...Object.values(parsed.pack.images).map((i) => i.file),
+    ...Object.values(parsed.pack.maps ?? {}).map((m) => m.file),
     ...Object.values(parsed.pack.backgrounds).map((b) => b.file),
     ...Object.values(parsed.pack.sounds).map((s) => s.file),
     ...Object.values(parsed.pack.models).map((m) => m.file),

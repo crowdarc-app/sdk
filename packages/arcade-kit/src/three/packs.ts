@@ -2,6 +2,7 @@ import {
   LinearMipmapLinearFilter,
   type Material,
   type Mesh,
+  NoColorSpace,
   SRGBColorSpace,
   type Texture,
   TextureLoader,
@@ -169,6 +170,14 @@ export class PackBook3D implements Art3D {
       if (!wants(id, p.key)) continue;
       jobs.push(this.loadTexture(source, id, p));
     }
+    for (const p of Object.values(pack.maps ?? {})) {
+      if (!wants(id, p.key)) continue;
+      if (!assetCleared(p.rights)) {
+        this.problems.push(`${id}/${p.file}: rights ${p.rights}, never loaded`);
+        continue;
+      }
+      jobs.push(this.loadTexture(source, id, p));
+    }
     for (const m of Object.values(pack.models)) {
       if (!wants(id, m.key)) continue;
       if (!assetCleared(m.rights)) {
@@ -183,7 +192,7 @@ export class PackBook3D implements Art3D {
   private async loadTexture(
     source: PackSource,
     pack: string,
-    p: { key: string; file: string; w: number; h: number },
+    p: { key: string; file: string; w: number; h: number; usage?: 'data' | 'color' },
   ): Promise<void> {
     const budgetKey = `pack:${pack}/${p.file}`;
     if (!this.budget.take(budgetKey, mipTextureBytes(p.w, p.h))) {
@@ -209,7 +218,7 @@ export class PackBook3D implements Art3D {
         tex.dispose();
         throw new Error('page left');
       }
-      tex.colorSpace = SRGBColorSpace;
+      tex.colorSpace = p.usage === 'data' ? NoColorSpace : SRGBColorSpace;
       tex.minFilter = LinearMipmapLinearFilter;
       tex.anisotropy = 4;
       this.put(this.textures, pack, p.key, tex);

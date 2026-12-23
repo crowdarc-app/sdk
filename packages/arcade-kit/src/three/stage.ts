@@ -108,7 +108,7 @@ export interface Stage3DStats {
   paused: boolean;
   /** The look in use: environment light, tone mapping, and whether the glow draws now. */
   look: { environment: boolean; toneMapping: Look3D['toneMapping']; glow: boolean; sky: boolean };
-  /** The glow's buffers on the GPU, MB (0 when it has never been drawn). Not in `textureMb`. */
+  /** Estimated GPU memory for postprocessing in MiB, separate from `textureMb`. */
   glowMb: number;
   /** WebGL is drawn on the CPU (no GPU), and the share of the frame's size the 3D is drawn at. */
   software: { renderer: boolean; scale: number };
@@ -236,7 +236,7 @@ export class Stage3D {
     this.watchDpr();
     this.renderer.setPixelRatio(this.resolution());
     this.renderer.setSize(this.width, this.height, true);
-    this.glow?.resize(this.renderer);
+    this.resizeGlow();
   };
   private readonly onLost = (e: Event) => {
     e.preventDefault();
@@ -416,7 +416,7 @@ export class Stage3D {
     this.renderer.setPixelRatio(this.resolution());
     // The canvas is design px in CSS; the page's frame scales it.
     this.renderer.setSize(this.width, height, true);
-    this.glow?.resize(this.renderer);
+    this.resizeGlow();
   }
 
   setCalm(calm: boolean): void {
@@ -482,8 +482,14 @@ export class Stage3D {
    * phones or over a camera). Only the fields given change.
    */
   look(o: Partial<Look3D>): Readonly<Look3D> {
+    // Only creating/removing a focus pass changes the attachment layout.
+    // Racking focus during play reuses the allocated buffers.
+    if ('focus' in o && !!o.focus !== !!this.lookNow.focus) {
+      this.releaseGlow();
+    }
     this.lookNow = { ...this.lookNow, ...o };
     this.applyLook();
+    if (this.glow && !this.canUseGlow()) this.releaseGlow();
     this.glow?.set(this.lookNow);
     return this.lookNow;
   }
@@ -550,7 +556,14 @@ export class Stage3D {
       paused: typeof document !== 'undefined' && document.hidden,
       software: { renderer: this.cpu, scale: this.drawScale },
       glowMb: this.glow
-        ? round2(glowBytes(this.renderer.getDrawingBufferSize(PX).x * PX.y) / 2 ** 20)
+        ? round2(
+            glowBytes(
+              this.renderer.getDrawingBufferSize(PX).x * PX.y,
+              !!this.lookNow.focus,
+              this.glow.drewBloom,
+            ) /
+              2 ** 20,
+          )
         : 0,
       look: {
         environment: this.scene.environment !== null,
@@ -667,9 +680,33 @@ export class Stage3D {
       this.applyQuality();
       this.renderer.setPixelRatio(this.resolution());
       this.renderer.setSize(this.width, this.height, true);
-      this.glow?.resize(this.renderer);
+      this.resizeGlow();
       for (const fn of this.qualityListeners) fn(level);
     }
+  }
+
+  private canUseGlow() {
+    // Compositing over a camera needs canvas alpha. Large previews
+    // can otherwise allocate four times the targets of an OBS stream.
+    const { x, y } = this.renderer.getDrawingBufferSize(PX);
+    return (
+      this.qualityNow.post &&
+      (this.lookNow.bloom > 0 || !!this.lookNow.focus) &&
+      !this.transparent &&
+      x * y <= GLOW_MAX_PIXELS
+    );
+  }
+
+  private releaseGlow() {
+    this.glow?.dispose();
+    this.glow = null;
+    this.glowOn = false;
+  }
+
+  private resizeGlow() {
+    if (!this.glow) return;
+    if (this.canUseGlow()) this.glow.resize(this.renderer);
+    else this.releaseGlow();
   }
 
   private draw(dt: number) {
@@ -690,14 +727,7 @@ export class Stage3D {
     );
     this.skyMesh?.position.copy(cam.position);
     this.renderer.info.reset();
-    // The glow: high quality only (PCs), never over a camera (it would lose the transparency),
-    // and only up to an OBS-sized picture (a 2× preview would need four times the memory).
-    const px = this.renderer.getDrawingBufferSize(PX);
-    this.glowOn =
-      this.qualityNow.post &&
-      this.lookNow.bloom > 0 &&
-      !this.transparent &&
-      px.x * px.y <= GLOW_MAX_PIXELS;
+    this.glowOn = this.canUseGlow();
     if (this.glowOn) {
       this.glow ??= new Glow(this.renderer, this.scene, cam, this.lookNow);
       this.glow.draw(dt);
@@ -716,10 +746,13 @@ const PX = new Vector2();
 /** The largest picture the glow is drawn for: 1080 × 1920 and a little more. */
 export const GLOW_MAX_PIXELS = 2_600_000;
 /**
- * GPU memory of the glow's buffers at this many pixels: the scene in half float, multisampled 4×
- * and resolved, and the bloom's half-size and smaller passes. Not part of the game's art budget.
+ * Estimate a 4× MSAA RGBA16F scene with depth plus a single-sample
+ * resolve, including its depth renderbuffer even without a depth texture.
+ * Focus writes a second color target. Bloom adds half-size and smaller
+ * textures only after it has drawn. The driver can vary.
  */
-export const glowBytes = (pixels: number) => Math.round(pixels * (8 * 4 + 8 + 8 * 0.7));
+export const glowBytes = (pixels: number, focus = false, bloom = true) =>
+  Math.round(pixels * ((8 + 4) * 5 + (focus ? 8 : 0) + (bloom ? 8 * 0.92 : 0)));
 const TMP = new Vector3();
 
 /** Free the GPU side of everything under `root`: geometries, materials and their textures. */

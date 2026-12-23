@@ -14,6 +14,29 @@ import type { SoftwareDraw, Stage3D } from './stage.ts';
 export type { ArcadeInputs, Room } from '../inputs.ts';
 
 /**
+ * One synchronized, local camera exposure. Borrow the buffers only while
+ * rendering. Never put this data into a match, event, recording or report.
+ * Stage x/y use a lower-left origin. Positive z points towards the lens in
+ * units of the portrait frame height. Angles on head are in radians.
+ */
+export interface LocalHostFrame {
+  /** Premasked subject in the exact orientation of the playfield. */
+  canvas: HTMLCanvasElement;
+  /** Monotonic capture timestamp, in the rendering window's time base. */
+  at: number;
+  /** Capture to inference completion. This excludes the display. */
+  trackingMs: number;
+  light: { warmth: number; exposure: number; side: number };
+  /** Top-down RGBA. R = 128 + z * 635, G = coverage, B = hand, A = occluder. */
+  depth?: { width: number; height: number; data: Uint8Array };
+  points: readonly { part: string; x: number; y: number; z: number }[];
+  head?: { x: number; y: number; radius: number; yaw: number; roll: number };
+  bounds?: { x: number; y: number; width: number; height: number };
+  tracking?: 'ready' | 'slow' | 'lost' | 'multiple';
+  camera?: { verticalFov: number };
+}
+
+/**
  * How a first-party game plugs a three.js renderer into the platform (ADR-041): the `arcade3d`
  * renderer, next to `scene` and `arcade` (ADR-030). A game owns an `Arcade3DModule` in its own
  * folder (`games/<game>/three/`) and registers it with its host page.
@@ -38,7 +61,7 @@ export interface Arcade3DKit {
   stage: Stage3D;
   /** The 3D models of the module's packs (`.glb`, cleared rights only): `instance(key)` or null. */
   models: ModelBook;
-  /** Pack images and backgrounds as textures (`texture(key)`, null: draw without). */
+  /** Pack images, backgrounds and material maps as textures (`texture(key)`, null: draw without). */
   art: Art3D;
   /** Viewers' faces (their photo through our avatar proxy, or a generated face) in one atlas. */
   photos: FacePhotos;
@@ -74,7 +97,7 @@ export interface Arcade3DKit {
 
 /** Pack art as three.js textures (ADR-041). */
 export interface Art3D {
-  /** An image or background of the module's packs, or null (missing, not wanted, over budget). */
+  /** An image, background or material map from the module's packs, or null (missing, not wanted, over budget). */
   texture(key: string, pack?: string): import('three').Texture | null;
   /** Goes up whenever art arrived. */
   readonly version: number;
@@ -111,10 +134,10 @@ export interface Arcade3DModule {
   broadcastLayout?: 'arena';
   /** The game id this module draws. */
   gameId: string;
-  /** Packs to load first: their images, backgrounds, models and (named) sounds. */
+  /** Packs to load first: their images, backgrounds, material maps, models and (named) sounds. */
   packs?: readonly string[];
   /**
-   * Which of the packs' images, backgrounds and models to load on this device and for this match
+   * Which of the packs' images, backgrounds, maps and models to load on this device and for this match
    * (default: all). Leave out on a phone what the game can draw without (`profile`): a phone's
    * models budget is 4 MB, a desktop's 8 MB.
    */
@@ -136,6 +159,10 @@ export interface Arcade3DModule {
    * beside a host camera in a top corner (`inputs().camera`), so it does not push the room down.
    */
   ownParts?: {
+    /** The module presents the configured chat words in its own broadcast HUD. */
+    commands?: boolean;
+    /** Draw both the pre-match title and lobby lesson on non-player surfaces once state arrives. */
+    lobby?: boolean;
     moments?: boolean;
     /** The game supplies its own waiting instructions. Hide teaching panels when play starts. */
     instructions?: boolean;
@@ -181,4 +208,50 @@ export function provideHostPrediction<T>(
 export function predictedHost<T>(gameId: string, authoritative: T, target?: Window): T {
   const source = ((target ?? globalThis) as HostWindow).__arcadeHostPrediction;
   return source?.gameId === gameId ? ((source.read() as T | null) ?? authoritative) : authoritative;
+}
+
+type LocalSource = { gameId: string; read(): LocalHostFrame | null };
+// A camera belongs to a particular host surface, never to the entire window.
+// Two matches of the same game may share a document (e.g. Studio previews).
+const sources = new WeakMap<HTMLElement, LocalSource>();
+
+/**
+ * Register a local cutout for the stage under this element. The host owns
+ * camera permission, acquisition, masking and stopping the stream. Remove the
+ * source before stopping it or when leaving the match. No global, network or
+ * recording fallback is installed.
+ */
+export function provideLocalHost(
+  surface: HTMLElement,
+  gameId: string,
+  read: () => LocalHostFrame | null,
+) {
+  const source = { gameId, read };
+  sources.set(surface, source);
+  return () => {
+    if (sources.get(surface) === source) sources.delete(surface);
+  };
+}
+
+/**
+ * Read a borrowed exposure for one draw. Walk only to the nearest camera
+ * boundary and fail closed on missing, mismatched or stale frames. Read
+ * from the owning window's clock so a same-origin frame can have its own
+ * performance time origin.
+ */
+export function localHostFrame(canvas: HTMLCanvasElement, gameId: string): LocalHostFrame | null {
+  let el: HTMLElement | null = canvas;
+  while (el) {
+    const source = sources.get(el);
+    if (source) {
+      if (source.gameId !== gameId) return null;
+      const frame = source.read();
+      const clock = canvas.ownerDocument.defaultView?.performance;
+      if (!frame || !clock || !frame.canvas.width || !frame.canvas.height) return null;
+      const age = clock.now() - frame.at;
+      return age >= 0 && age < 250 ? frame : null;
+    }
+    el = el.parentElement;
+  }
+  return null;
 }
